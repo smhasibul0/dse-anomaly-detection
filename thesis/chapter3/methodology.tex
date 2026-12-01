@@ -94,9 +94,13 @@ two series are not spliced, so the DSE index sample begins in 2013.
 Intraday DSE data are not freely available; the only historical source found is a paid
 commercial feed. This thesis therefore uses daily data only.
 
-The DSE sources have been identified and the download and quality-check scripts
-written, but the full pull has not yet been run, because the DSE website was not reachable
-from the development environment. The pull will be run from a team member's machine. The
+A first pull was run from Google Colab. For DSEX and for 19 of the 20 listed stocks it
+returned the same 481 trading days, from 14 October 2024 to 13 October 2026, and nothing
+earlier; the twentieth stock (LHBL) returned no data. The cut-off matches a known limitation
+of \texttt{bdshare} versions before 1.2.10, which read only the new dsebd.org archive and
+return nothing for dates before it begins. Later versions fill the earlier dates from the
+old DSE site. The pull will be repeated with such a version, and until then the DSE data
+have not been tested against the criteria below. The
 study proceeds with DSE daily data if DSEX has at least 3{,}000 rows from 2013 and at least
 ten stocks have ten or more years of data with under 2\% missing days outside floor-price
 periods. Otherwise the target market changes to India, using the NIFTY~50 index and

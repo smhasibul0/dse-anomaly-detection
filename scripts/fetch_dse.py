@@ -11,6 +11,7 @@ import argparse
 import time
 from pathlib import Path
 
+import bdshare
 import pandas as pd
 from bdshare import get_historical_data, get_market_info_more_data
 
@@ -47,6 +48,19 @@ def fetch_chunked(fn, start, end, pause, **kw):
     return pd.concat(parts, ignore_index=True) if parts else pd.DataFrame()
 
 
+def report_coverage(name, df, start, date_col):
+    """Warn when a series starts long after the requested start date. bdshare before
+    1.2.10 read only dsebd.org's archive, which begins around October 2024, and older
+    dates came back empty without an error."""
+    if not len(df):
+        print(f"  WARNING {name}: no rows at all")
+        return
+    first = pd.to_datetime(df[date_col]).min()
+    if first - pd.Timestamp(start) > pd.Timedelta(days=60):
+        print(f"  WARNING {name}: data start {first.date()}, requested {start}. "
+              "Check that bdshare >= 1.2.10 is installed and old.dsebd.org is reachable.")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--start", default="2013-01-01")
@@ -57,6 +71,7 @@ def main():
     args = ap.parse_args()
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
+    print(f"bdshare {getattr(bdshare, '__version__', '?')}")
 
     print("DSEX (market summary, close only)")
     idx = fetch_chunked(get_market_info_more_data, args.start, args.end, args.pause)
@@ -65,6 +80,7 @@ def main():
         idx["date"] = pd.to_datetime(idx["date"])
         idx = idx.drop_duplicates("date").sort_values("date")
         idx.to_csv(out / "dsex.csv", index=False)
+    report_coverage("DSEX", idx, args.start, "date")
 
     for sym in args.symbols:
         print(sym)
@@ -74,6 +90,7 @@ def main():
         df["date"] = pd.to_datetime(df["date"])
         df = df.drop_duplicates("date").sort_values("date")
         df.to_csv(out / f"{sym}.csv", index=False)
+        report_coverage(sym, df, args.start, "date")
 
 
 if __name__ == "__main__":

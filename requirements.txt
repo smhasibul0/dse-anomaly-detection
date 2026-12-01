@@ -6,7 +6,7 @@ arch>=7.0
 yfinance>=0.2.50
 matplotlib>=3.8
 pyyaml>=6.0
-bdshare>=1.2.8           # DSE day-end archive (scripts/fetch_dse.py)
+bdshare>=1.2.10          # DSE day-end archive; 1.2.10+ backfills dates before ~Oct 2024 from the old site
 # Deep models and baselines (scripts/02_ae_pipeline_check.py):
 torch>=2.3
 scikit-learn>=1.5
