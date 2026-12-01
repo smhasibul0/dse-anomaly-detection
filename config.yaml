@@ -22,6 +22,11 @@ splits:
   offline_fallback:
     train_end: "2012-12-31"
     val_end: "2015-12-31"
+  # DSE dates are fixed after the pull and QC (thesis Section 3.5); scripts refuse to run on
+  # the DSE until both are set.
+  dse:
+    train_end: null
+    val_end: null
 
 garch:
   returns_scale: 100           # percent log returns, keeps the optimiser well conditioned
@@ -64,3 +69,11 @@ detector:
 
 regimes:
   volatile_quantile: 0.75      # a day is volatile if sigma_t > this quantile of training sigma
+
+# Transfer protocol (thesis Section 3.9). Source detectors are trained on the pooled
+# training blocks of the source indices and early-stopped on their pooled validation
+# blocks. Fine-tuning continues training all weights on the target training block.
+transfer:
+  fine_tune_lr: 0.0005
+  fine_tune_max_epochs: 100
+  fine_tune_patience: 10
