@@ -4,8 +4,9 @@
 
 \section{Overview of the Chapter}
 Section~\ref{sec:prelim} reports a preliminary run of the volatility models and statistical
-labels on S\&P~500 data. It was run to test the pipeline and the leakage rules before any
-DSE data were available, and its numbers are not the thesis results. The chapter then
+labels on S\&P~500 data, and Section~\ref{sec:pipeline} a first run of the detectors on the
+same data with injected anomalies. Both were run to test the pipeline and the leakage rules
+before any DSE data were available, and their numbers are not the thesis results. The chapter then
 states the expected outcome for each hypothesis. The main results will be added once the
 experiments have been run.
 
@@ -140,6 +141,131 @@ flagged, moving flags away from crisis periods towards days that were unusual fo
 period, which is the effect the autoencoder comparison will test. All three need to be
 checked on DSE data.
 
+\section{Preliminary Results: Detector Pipeline Check}\label{sec:pipeline}
+This section reports a first run of the detectors on the same S\&P~500 data, with anomalies
+injected into the test block. It was run to check that the training, scoring, thresholding
+and evaluation code work end to end. Window length and network size have not been tuned,
+the data are not the thesis data and the DSE labelling rules are not yet fixed, so these
+numbers are not thesis results. The code is \texttt{scripts/02\_ae\_pipeline\_check.py} and
+the outputs are in \texttt{reports/ae\_pipeline\_check/}.
+
+\subsection{Setup}
+The splits and the GJR volatility model are those of Section~\ref{sec:prelim}. Eighteen
+anomalies were injected into the 754 test days with the settings of Chapter~\ref{ch:method}
+and injection seed 1042: six spikes (4.0 to 6.0~$\sigma_t$), six level shifts (1.1 to
+1.8~$\sigma_t$ per day, 23 days in total) and six volatility bursts ($f$ from 2.2 to 2.6,
+45 days in total), so 74 test days are anomalous. Both autoencoders read 20-day windows
+and have 8 hidden units. Training, validation and threshold setting use the clean series;
+only the test windows contain injected anomalies. Each detector with a random component
+was run with seeds 0 to 4.
+
+A first version with 32 hidden units, more than the window length, kept lowering its
+validation loss for 300 epochs, from 0.89 to 0.23 on standardized inputs. This suggests it
+was learning to copy its input, which would let it reconstruct anomalies as well. With 8
+hidden units the loss still fell, from 0.90 to 0.68 over 300 epochs. In the reported runs
+the raw-input model stopped early with one seed, after 80 epochs, and reached the 100-epoch
+limit with the other four. The standardized-input model reached the limit with every seed.
+
+\subsection{Detection Scores}
+Table~\ref{tab:pipeline} gives the scores on the test block. The two threshold rules have
+no random component and were run once.
+
+\begin{table}[H]
+\caption{Pipeline check: test-block scores with injected anomalies (S\&P~500, 2016 to 2018).}
+\label{tab:pipeline}
+\begin{center}
+\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lccccr}
+\hline
+Method & Event $F_1$ & Point $F_1$ & F1-PA & PA\%K AUC & Flags \\
+\hline
+Raw z-score rule           & 0.462 & 0.169 & 0.311 & 0.201 & 9 \\
+GJR residual rule          & 0.483 & 0.165 & 0.286 & 0.183 & 11 \\
+Isolation forest (raw)     & 0.157 (0.073) & 0.047 (0.017) & 0.160 (0.088) & 0.074 (0.026) & 18.2 \\
+LSTM-AE (raw)              & 0.375 (0.023) & 0.202 (0.025) & 0.387 (0.016) & 0.256 (0.026) & 32.8 \\
+LSTM-AE (standardized) & 0.521 (0.033) & 0.246 (0.029) & 0.578 (0.096) & 0.317 (0.044) & 29.8 \\
+\hline
+\end{tabular}
+\end{center}
+\small Mean over seeds 0 to 4, standard deviation in brackets. Flags is the number of
+flagged test days.
+\end{table}
+
+The autoencoder on standardized residuals scored highest on every $F_1$ measure. Its mean
+event-based $F_1$ was 0.52 against 0.38 for the same network on raw returns, and the gap is
+several times the standard deviation across seeds. Event recall was 0.58 against 0.44,
+and event precision 0.48 against 0.33. The two threshold rules flagged only 9 and 11 days,
+so their event precision was high (0.75 and 0.64) and their recall low (0.33 and 0.39).
+They still beat the raw-input autoencoder on event $F_1$, which agrees with the finding
+that simple detectors are often competitive~\cite{schmidl2022anomaly}. The isolation forest
+performed worst on every measure.
+
+Figure~\ref{fig:pipeline} shows why the raw-input model loses precision. Its flags gather
+in early 2016, February to April 2018 and the last quarter of 2018, the periods that make
+up the volatile regime below, and many of them fall on days with large real returns and no
+injected anomaly. The standardized-input model's flags are spread more evenly.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{chapter4/figures/ae_pipeline_check.png}
+\caption[Pipeline check: injected anomalies and autoencoder scores.]{Test block with
+injected anomalies shaded (top), and reconstruction errors of the autoencoder on raw returns
+(middle) and on GJR-standardized residuals (bottom) for seed 0. Dashed lines are the
+thresholds set on the validation block; red points are flagged days.}
+\label{fig:pipeline}
+\end{figure}
+
+The detectors differ by anomaly type. For seed 0, both autoencoders found all six spikes.
+The standardized-input model found five of the six volatility bursts and the raw-input
+model two. Level shifts of 1 to 2~$\sigma_t$ were almost never found: one of six by the
+raw-input model and none by the standardized one.
+
+\subsection{Calm and Volatile Regimes}
+Table~\ref{tab:pipeline-regime} splits the test block at the 75th percentile of training
+conditional volatility. The volatile regime holds 101 of the 754 test days and only 3 of
+the 18 events, so its recall figures rest on very few events.
+
+\begin{table}[H]
+\caption{Pipeline check by regime: false-alarm rate on non-anomalous days and event recall.}
+\label{tab:pipeline-regime}
+\begin{center}
+\small\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lcccc}
+\hline
+ & \multicolumn{2}{c}{False-alarm rate} & \multicolumn{2}{c}{Event recall} \\
+Method & Calm & Volatile & Calm (15) & Volatile (3) \\
+\hline
+Raw z-score rule           & 0.2\% & 1.1\%  & 0.27 & 0.67 \\
+GJR residual rule          & 0.7\% & 0.0\%  & 0.40 & 0.33 \\
+Isolation forest (raw)     & 0.8\% & 11.8\% & 0.00 & 0.60 \\
+LSTM-AE (raw)              & 1.3\% & 14.9\% & 0.33 & 1.00 \\
+LSTM-AE (standardized)     & 1.9\% & 5.9\%  & 0.53 & 0.80 \\
+\hline
+\end{tabular}
+\end{center}
+\small Means over seeds 0 to 4 for the three detectors with a random component. Numbers in
+brackets are events per regime.
+\end{table}
+
+On non-anomalous volatile days the raw-input autoencoder raised a false alarm on 14.9\% of
+days, against 5.9\% for the standardized-input model. In calm periods the standardized
+model raised slightly more false alarms (1.9\% against 1.3\%) but found more events (0.53
+against 0.33). This is the pattern H1 predicts. The raw-input model's perfect recall in the
+volatile regime covers only three events, and it comes with the highest false-alarm rate.
+
+\subsection{Evaluation Gap and Limits of the Check}
+Point adjustment raised every detector's score. For the standardized-input autoencoder,
+F1-PA was 0.58 against a point-wise $F_1$ of 0.25; for the raw-input model it was 0.39 against
+0.20. This is the gap that H3 concerns, here on multi-day injected events.
+
+The check has clear limits. It uses one market, one draw of injected anomalies and 18
+events. Window length and network size were not tuned, and nine of the ten autoencoder runs
+stopped at the 100-epoch limit rather than by early stopping. The validation loss used for early stopping kept
+falling in longer runs, so a different criterion for choosing these settings is needed
+before the DSE experiments. Level shifts of this size were close to undetectable for all
+methods. The comparison is therefore evidence that the pipeline works and that the
+expected effect of standardization can appear. It is not yet evidence for H1.
+
 \section{Expected Outcomes}
 The main experiments have not been run. This section states what each hypothesis predicts
 and what result would count against it, so that the results can be judged against
@@ -173,8 +299,11 @@ data, baseline results, the raw versus standardized autoencoder comparison, tran
 results, the regime analysis and the evaluation gap.}
 
 \section{Summary of the Chapter}
-The preliminary run confirmed that the pipeline works end to end and led to three design
-decisions: choose the volatility model on validation diagnostics with a fixed rule, test
-re-estimation of it before labels are fixed, and expect volatility standardization to move flags away from crisis
-periods. The expected outcomes above set the criteria against which the main results will be
+The preliminary runs confirmed that the pipeline works end to end. The volatility run led
+to three design decisions: choose the volatility model on validation diagnostics with a
+fixed rule, test re-estimation of it before labels are fixed, and expect volatility
+standardization to move flags away from crisis periods. The detector check showed the
+standardized-input autoencoder ahead of the raw-input one, with fewer false alarms in
+volatile periods, and showed that validation reconstruction loss cannot be used on its own
+to choose the autoencoder's settings. The expected outcomes above set the criteria against which the main results will be
 judged.

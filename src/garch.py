@@ -51,3 +51,23 @@ def std_t_threshold(nu: float, tail_prob: float) -> float:
     """|z| cutoff for a two-sided tail prob under a unit-variance Student-t."""
     q = stats.t.ppf(1 - tail_prob / 2, df=nu)
     return float(q * np.sqrt((nu - 2) / nu))
+
+
+def refilter(ret: pd.Series, train_res, name: str, mean="Constant", dist="t"):
+    """Run frozen training parameters over another return series (e.g. one with injected
+    anomalies). sigma_t still depends only on returns up to t-1."""
+    return arch_model(ret, mean=mean, dist=dist, **SPECS[name]).fix(train_res.params)
+
+
+def select_on_validation(diag: pd.DataFrame, alpha: float = 0.05) -> tuple[str, pd.Series]:
+    """Validation-only model choice (thesis Section 3.6).
+
+    `diag` is indexed by (model, block) with the columns returned by `diagnostics`. A model
+    passes if every Ljung-Box and ARCH-LM p-value on the validation block exceeds alpha;
+    among passing models the largest smallest p-value wins. If none pass, the largest
+    smallest p-value wins anyway. Returns (chosen model, smallest p-value per model).
+    """
+    cols = [c for c in diag.columns if c.startswith(("LB_", "ARCH_LM"))]
+    min_p = diag.xs("val", level="block")[cols].min(axis=1)
+    passing = min_p[min_p > alpha]
+    return (passing if not passing.empty else min_p).idxmax(), min_p
