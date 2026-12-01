@@ -14,7 +14,7 @@ repository is set up, and a first volatility model run on S\&P~500 data has shap
 design.
 
 \section{Work Plan}
-The work proceeds in five phases, each ending with a milestone that must be reached before
+The work proceeds in five phases, numbered 0 to 4, each ending with a milestone that must be reached before
 the next phase depends on it. Table~\ref{tab:plan} lists them in order.
 
 \begin{table}[H]
@@ -25,19 +25,19 @@ the next phase depends on it. Table~\ref{tab:plan} lists them in order.
 \hline
  & Phase & Work & Milestone \\
 \hline
-1 & Validation & DSE data sources identified (download not yet run); literature review
+0 & Validation & DSE data sources identified (download not yet run); literature review
 of 23 papers; first GARCH run; code repository and seed policy & Scope agreed with the
 supervisor \\
-2 & Proposal and setup & Research questions and hypotheses; global and DSE data collection;
+1 & Proposal and setup & Research questions and hypotheses; global and DSE data collection;
 DSE quality check & Proposal defended; DSE data pass the go/no-go criteria, or the
 fallback market is chosen \\
-3 & Data and labels & Cleaning (missing days, halts, floor prices, bonus shares, price
+2 & Data and labels & Cleaning (missing days, halts, floor prices, bonus shares, price
 limits); GARCH, EGARCH and GJR fits with diagnostics; known-event, residual and injected
 labels & Labelling rules fixed before any detector is trained \\
-4 & Models and experiments & Baselines; raw versus standardized autoencoder; transfer
+3 & Models and experiments & Baselines; raw versus standardized autoencoder; transfer
 from global indices to the DSE; five-seed evaluation; regime analysis & All results
 reported over five seeds \\
-5 & Writing and submission & Thesis book; code release; data release if licensing allows;
+4 & Writing and submission & Thesis book; code release; data release if licensing allows;
 IEEE paper draft & Thesis submitted \\
 \hline
 \end{tabular}

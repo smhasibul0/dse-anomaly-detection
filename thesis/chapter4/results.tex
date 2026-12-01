@@ -77,49 +77,65 @@ richer specification may remove it. The more important result is out of sample. 
 model with the lowest training BIC, fails badly on the test block: its squared residuals are
 strongly autocorrelated (p $< 10^{-9}$). GJR passes on both validation and test, and plain
 GARCH fails on validation. Selecting the volatility model by training BIC alone would have
-chosen the model that generalises worst, which is why model selection in this thesis uses
-validation diagnostics. The Jarque-Bera test rejects normality of the residuals for every
+chosen the model that generalises worst, so training BIC is not used for model selection in
+this thesis. The Jarque-Bera test rejects normality of the residuals for every
 model and block, which supports the Student-$t$ assumption.
 
 \subsection{Statistical Labels}
-The labelling rule of Chapter~\ref{ch:method} with $p = 0.002$ was applied to the EGARCH
-residuals, the model chosen by training BIC in this run, giving a cutoff of $|z_t| > 3.75$.
-The naive rule on raw returns used the normal cutoff $|z| > 3.09$ for the same tail
-probability. Over 5{,}030 days a correctly specified model would flag about ten.
-Figure~\ref{fig:first-garch} shows the returns, the conditional volatility and the flagged
-days.
+The volatility model for labels was chosen with the validation rule of
+Section~\ref{sec:vol-model}: a model passes if every Ljung-Box and ARCH-LM p-value on the
+validation block exceeds 0.05, and among passing models the one whose smallest validation
+p-value is largest is kept. Plain GARCH fails on validation. EGARCH and GJR both pass, with
+smallest p-values of 0.21 and 0.36, so GJR is chosen. Validation alone would not have
+excluded EGARCH, whose failure appears only on the test block; the rule prefers GJR by its
+wider margin. The rule was set after this run and will be applied unchanged to the DSE.
+
+The labelling rule of Chapter~\ref{ch:method} with $p = 0.002$ was applied to the GJR
+residuals ($\nu = 10.4$), giving a cutoff of $|z_t| > 3.68$. The naive rule on raw returns
+used the normal cutoff $|z| > 3.09$ for the same tail probability. Over 5{,}030 days a
+correctly specified model would flag about ten. Figure~\ref{fig:first-garch} shows the
+returns, the conditional volatility and the flagged days.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{chapter4/figures/first_garch.png}
-\caption{S\&P~500 daily returns with raw z-score flags (top), EGARCH conditional volatility
-with parameters frozen from the training block (middle), and GARCH-standardized residuals
-with flags beyond $|z|>3.75$ (bottom). Shading marks the training, validation and test
+\caption[S\&P~500 returns, GJR conditional volatility and flagged days.]{S\&P~500 daily returns with raw z-score flags (top), GJR conditional volatility
+with parameters frozen from the training block (middle), and GJR-standardized residuals
+with flags beyond $|z|>3.68$ (bottom). Shading marks the training, validation and test
 blocks.}
 \label{fig:first-garch}
 \end{figure}
 
 The raw rule flagged 54 days, and 41 of them (76\%) fall in its three busiest years: 25 in
 2008, 9 in 2009 and 7 in 2011. The rule mostly marks high-volatility periods rather than
-individual days. The GARCH rule flagged 17 days, and its three busiest years hold 8 of them
-(47\%). Its largest flags include 27 February 2007 (a global sell-off that began in
-Shanghai), 29 September 2008 (the day the US House rejected the first bank rescue bill),
-24 June 2016 (the day after the UK's Brexit referendum) and 5 February 2018 (a sharp rise in
-US equity volatility). Of these four, the raw rule flags only the 2008 and 2018 days; the
-2007 and 2016 moves were large for their own calm periods but not large compared with 2008.
+individual days. The GJR rule flagged 9 days, close to the ten expected, and none of them
+in 2008, 2009 or 2011. All nine are falls. The largest are 27 February 2007 (a global
+sell-off that began in Shanghai, $z=-6.8$), 24 June 2016 (the day after the UK's Brexit
+referendum, $-6.2$) and 10 October 2018 ($-5.9$). The raw rule flags none of the three,
+because each move was large for its own calm period but small next to 2008. Two days are flagged by
+both rules: 14 April 2000, during the fall in technology stocks, and 5 February 2018, a
+sharp rise in US equity volatility.
 
-One result shows a limit of the frozen-parameter setup. Eight of the 17 GARCH flags fall
-in the 754 test days, where about 1.5 would be expected. In 2017 the filtered volatility
-fell below anything seen in the training period (Figure~\ref{fig:first-garch}, middle
-panel), so moderate moves in 2017 and early 2018 produced large standardized residuals. The
-parameters, fixed at the end of 2012, do not adapt to this calmer regime. This is the
-leakage-safe design behaving as intended, but it means the volatility model must be re-estimated on a rolling or expanding
-window before statistical labels are fixed.
+The GJR rule also misses a day the raw rule catches. On 29 September 2008, when the US
+House rejected the first bank rescue bill, the log return was $-9.2\%$, but conditional
+volatility was already 2.6\% and the standardized residual was $-3.58$, just inside the
+cutoff. A residual-based label marks days that are unusual for their own period, so it
+will miss some days that matter because of their size. This is one reason the thesis keeps
+known market events as a separate label source.
+
+One result shows a limit of the frozen-parameter setup. Five of the 9 GJR flags fall in
+the 754 test days, where about 1.5 would be expected. In 2017 the filtered volatility fell
+below anything seen in the training period (Figure~\ref{fig:first-garch}, middle panel),
+so moderate moves produced large standardized residuals. A 1.8\% fall on 17 May 2017, for
+example, gave $z=-4.1$. The parameters,
+fixed at the end of 2012, do not adapt to this calmer regime. This is the leakage-safe
+design behaving as intended, but it is why Section~\ref{sec:vol-model} compares the frozen
+filter with rolling and expanding re-estimation before statistical labels are fixed.
 
 \subsection{Implications for the Main Experiments}
 The preliminary run supports three decisions. The volatility model is chosen on validation
-diagnostics, with GJR as the first candidate for the DSE. Statistical labels need periodic
-re-estimation of the volatility model. Volatility standardization changes which days are
+diagnostics with a fixed rule, which picked GJR here. The frozen-parameter filter must be
+compared with rolling and expanding re-estimation before statistical labels are fixed. Volatility standardization changes which days are
 flagged, moving flags away from crisis periods towards days that were unusual for their own
 period, which is the effect the autoencoder comparison will test. All three need to be
 checked on DSE data.
@@ -131,7 +147,7 @@ expectations fixed in advance.
 
 \textbf{H1 (GARCH standardization).} The preliminary run shows that a threshold on raw
 returns concentrates its flags in crisis years, while a threshold on standardized residuals
-spreads them across the sample. If H1 holds, the raw-input autoencoder will show the same
+places none in them. If H1 holds, the raw-input autoencoder will show the same
 pattern: more false alarms in the volatile regime and lower event-based F1 than the
 standardized-input autoencoder. If the two autoencoders perform the same, or the raw model
 does better on events labelled from market records, H1 is rejected for that label source.
@@ -158,7 +174,7 @@ results, the regime analysis and the evaluation gap.}
 
 \section{Summary of the Chapter}
 The preliminary run confirmed that the pipeline works end to end and led to three design
-decisions: choose the volatility model on validation diagnostics, re-estimate it before
-labels are fixed, and expect volatility standardization to move flags away from crisis
+decisions: choose the volatility model on validation diagnostics with a fixed rule, test
+re-estimation of it before labels are fixed, and expect volatility standardization to move flags away from crisis
 periods. The expected outcomes above set the criteria against which the main results will be
 judged.

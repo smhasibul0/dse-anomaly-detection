@@ -13,6 +13,6 @@ random seeds, with time-based splits and a separate analysis of calm and volatil
 DSE data are taken from the DSEX index from 2013 and liquid stocks, with corrections for
 floor-price periods and bonus-share adjustments. A preliminary run on S\&P~500 data from
 1999 to 2018 supports the design: the volatility model with the best training fit failed
-residual tests on the test period, while a rule based on GARCH-standardized residuals
-flagged 17 days spread across the sample, against 54 days concentrated in crisis years for
-a rule on raw returns.
+residual tests on the test period. A rule on residuals from the GJR model, chosen on
+validation diagnostics, flagged 9 days, none of them in the 2008 to 2009 crisis, against 54
+days concentrated in crisis years for a rule on raw returns.

@@ -26,20 +26,27 @@ Both asymmetric models beat plain GARCH by about 120 BIC points: negative shocks
 - **The BIC winner (EGARCH) is the worst out of sample:** on the 2016 to 2018 test block its squared residuals are strongly autocorrelated. GJR passes on val and test. Lesson for the paper: select the volatility model on validation diagnostics, not training BIC alone.
 - Jarque-Bera rejects normality everywhere (expected; that is why Student-t is used).
 
-## First-look statistical labels
+## Model selection (validation only)
 
-Rule: flag a day if |z| exceeds the fitted Student-t two-sided 0.2% cutoff (|z| > 3.75 for EGARCH). Compared with a naive z-score on raw returns using the same tail probability (|z| > 3.09).
+Rule (in `config.yaml`, set after this run, applied unchanged to DSE): a model passes if every Ljung-Box (z, z²) and ARCH-LM p-value on the validation block is above 0.05; among passing models, keep the one whose smallest validation p-value is largest. GARCH fails on val (min p 0.004). EGARCH (0.21) and GJR (0.36) both pass, so **GJR** is chosen. Note: validation alone does not catch EGARCH's test failure; the rule picks GJR by margin.
 
-| | Flags | Share in busiest 3 years |
+## First-look statistical labels (GJR residuals)
+
+Rule: flag a day if |z| exceeds the fitted Student-t two-sided 0.2% cutoff (|z| > 3.68 for GJR, ν = 10.4). Compared with a naive z-score on raw returns using the same tail probability (|z| > 3.09). About 10 flags expected over 5,030 days if the model were exact.
+
+| | Flags | In 2008, 2009, 2011 |
 |---|---|---|
-| Raw-return z-score | 54 | 76% (25 of them in 2008 alone) |
-| GARCH-standardized | 17 | 47% |
+| Raw-return z-score | 54 | 41 (76%; 25 in 2008 alone) |
+| GJR-standardized | 9 | 0 |
 
-Top GARCH flags line up with known events: 2007-02-27 (Shanghai sell-off), 2016-06-24 (Brexit), 2018-02-05 (volatility spike), 2018-10-10, 2008-09-29 (TARP vote). Raw z-scores miss most of these because they happened in calm periods.
+- All 9 GJR flags are falls. Largest: 2007-02-27 (Shanghai sell-off, z = -6.8), 2016-06-24 (Brexit, -6.2), 2018-10-10 (-5.9). The raw rule flags none of these.
+- Both rules flag 2000-04-14 and 2018-02-05.
+- GJR misses 2008-09-29 (TARP vote, log return -9.2%): volatility was already 2.6%, so z = -3.58, just inside the cutoff. Known-event labels are needed for days like this.
+- An earlier version of this run used EGARCH (the training-BIC winner) and gave 17 flags, 8 in the test years. It is superseded.
 
-**Caveat:** 7 of the 17 GARCH flags fall in the 754 test days, where about 1.5 would be expected. With parameters frozen since 2012, the model underestimates how low volatility got in 2017, so ordinary moves look extreme. This is the leakage-safe setup working as intended, and it shows why Phase 2 needs rolling or expanding re-fits before freezing statistical labels.
+**Caveat:** 5 of the 9 GJR flags fall in the 754 test days, where about 1.5 would be expected. With parameters frozen since 2012, filtered volatility in 2017 fell below anything seen in training, so ordinary moves look extreme (a 1.8% fall on 2017-05-17 gives z = -4.1). Compare frozen vs rolling/expanding re-fits on validation before freezing statistical labels.
 
 ## Next steps this suggests
-1. Add an expanding-window re-fit (e.g. yearly) and compare flag counts on test.
-2. Try GJR as the default volatility model; re-check on DSE data.
-3. Draft `docs/labeling_rules.md` (threshold, event list, injection protocol) and freeze it before Phase 3.
+1. Add an expanding-window re-fit (e.g. yearly) and compare flag counts with the frozen filter on validation.
+2. Re-check the GJR choice on DSE data with the same selection rule.
+3. Draft `docs/labeling_rules.md` (threshold, event list, injection protocol, re-fit scheme) and freeze it before Phase 3.

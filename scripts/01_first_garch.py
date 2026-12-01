@@ -58,8 +58,19 @@ pd.set_option("display.width", 200, "display.precision", 4)
 print("\n[fit] training-split estimates\n", params)
 print("\n[diag] p-values (> 0.05 = no evidence of leftover structure)\n", diag)
 
-# 3. Pick the model with the lowest training BIC ------------------------
-best = params["BIC"].idxmin()
+# 3. Pick the volatility model on validation diagnostics ----------------
+# Training BIC is reported but not used: in the first run the BIC winner
+# (EGARCH) failed the test-block diagnostics. See config.yaml.
+best_bic = params["BIC"].idxmin()
+test_cols = [c for c in diag.columns if c.startswith(("LB_", "ARCH_LM"))]
+val_min_p = diag.xs("val", level="block")[test_cols].min(axis=1)
+passing = val_min_p[val_min_p > g["select_alpha"]]
+if passing.empty:
+    print(f"[select] no model passes on validation at {g['select_alpha']}; using the largest min p-value")
+    passing = val_min_p
+best = passing.idxmax()
+print("\n[select] smallest validation p-value per model\n", val_min_p.round(4).to_string())
+print(f"[select] chosen: {best} (training-BIC winner: {best_bic})")
 tr, full = fits[best]
 nu = float(tr.params["nu"])
 z = full.std_resid.rename("z")
@@ -83,7 +94,7 @@ by_year = flags.groupby(flags.index.year)[["flag_garch", "flag_raw"]].sum()
 by_year.to_csv(OUT / "flags_per_year.csv")
 expected = tp * len(flags)
 summary = {
-    "source": source, "best_model_by_BIC": best, "nu": nu,
+    "source": source, "selected_model": best, "best_model_by_BIC": best_bic, "nu": nu,
     "thr_garch_|z|": thr_garch, "thr_raw_|z|": thr_raw,
     "n_days": len(flags), "expected_flags_if_model_exact": expected,
     "n_flag_garch": int(flags.flag_garch.sum()), "n_flag_raw": int(flags.flag_raw.sum()),
@@ -108,13 +119,13 @@ ax[0].set_title(f"S&P 500 daily returns, raw z-score flags ({int(flags.flag_raw.
 ax[0].legend(loc="lower left", ncol=4, fontsize=8)
 ax[1].plot(vol, lw=0.8, color="#1f5fa8")
 ax[1].set_ylabel("cond. vol (%)")
-ax[1].set_title(f"{best}(1,1) conditional volatility, params frozen from train")
+ax[1].set_title(f"{best} conditional volatility, params frozen from train")
 ax[2].plot(z, lw=0.5, color="#333")
 ax[2].plot(flags.z[flags.flag_garch], "o", ms=3, color="#c0392b")
 for s in (1, -1):
     ax[2].axhline(s * thr_garch, ls="--", lw=0.8, color="#c0392b")
 ax[2].set_ylabel("standardized resid")
-ax[2].set_title(f"GARCH-standardized residuals, |z| > {thr_garch:.2f} flags ({int(flags.flag_garch.sum())})")
+ax[2].set_title(f"{best}-standardized residuals, |z| > {thr_garch:.2f} flags ({int(flags.flag_garch.sum())})")
 fig.tight_layout()
 fig.savefig(OUT / "first_garch.png", dpi=130)
 print(f"\n[done] outputs in {OUT.relative_to(ROOT)}")

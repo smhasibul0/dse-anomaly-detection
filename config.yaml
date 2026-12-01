@@ -24,6 +24,12 @@ garch:
   dist: "t"                    # Student-t innovations
   models: ["GARCH", "EGARCH", "GJR"]
   diag_lags: [10, 20]
+  # Model selection uses the validation block only, never training BIC alone.
+  # A model passes if every Ljung-Box (z, z^2) and ARCH-LM p-value on
+  # validation is above select_alpha. Among passing models, keep the one whose
+  # smallest validation p-value is largest. Rule set after the first S&P 500
+  # run; applied unchanged to DSE data.
+  select_alpha: 0.05
 
 labels_first_look:
   # Two-sided tail probability under the fitted standardized Student-t.
