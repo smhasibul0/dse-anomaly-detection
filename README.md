@@ -16,6 +16,8 @@ python scripts/01_first_garch.py
 
 Click the badge above, or open `notebooks/00_colab_setup.ipynb` in Colab. Set `REPO_URL` in the first cell. For a private repo, also add a GitHub token as a Colab secret named `GITHUB_TOKEN`. Then run all cells. The notebook clones the repo, installs requirements, fixes the seed, mounts Google Drive, pulls and checks the DSE data, and runs the first GARCH fit on `^GSPC`.
 
+For the detector, open `notebooks/01_colab_detector.ipynb` instead ([open in Colab](https://colab.research.google.com/github/smhasibul0/dse-anomaly-detection/blob/claude/lstm-autoencoder/notebooks/01_colab_detector.ipynb)). It downloads every dataset to Drive (global indices via `scripts/fetch_global.py`, DSE via `scripts/fetch_dse.py` plus QC), reproduces the thesis pipeline check on the bundled S&P 500 (`--bundled`), and runs the volatility models and the LSTM autoencoder pipeline check on each index in `RUN_TICKERS`.
+
 Data is kept in `MyDrive/dse-anomaly/data/` so it survives between sessions. Scripts find it through the `PROJECT_DATA_DIR` environment variable. Without that variable, they use `./data`.
 
 ## Layout
@@ -34,6 +36,7 @@ reports/              tables and figures written by scripts
 literature/literature_review.csv   shared reading table
 docs/                 seed policy, DSE data sources (and, next, the frozen labeling rules)
 notebooks/00_colab_setup.ipynb   Colab entry point
+notebooks/01_colab_detector.ipynb  Colab: datasets to Drive, models and detector runs
 notebooks/            otherwise exploration only; anything reused moves to src/
 ```
 

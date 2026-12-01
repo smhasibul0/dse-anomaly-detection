@@ -4,6 +4,7 @@ Usage (from the repo root):  python scripts/01_first_garch.py
 Writes tables and a figure to reports/first_garch/ and the filtered series
 to data/processed/.
 """
+import argparse
 import sys
 from pathlib import Path
 
@@ -25,12 +26,21 @@ from src.seeds import set_seed  # noqa: E402
 
 cfg = yaml.safe_load((ROOT / "config.yaml").read_text())
 set_seed(cfg["seed"])
-OUT = ROOT / "reports" / "first_garch"
-OUT.mkdir(parents=True, exist_ok=True)
+ap = argparse.ArgumentParser()
+ap.add_argument("--ticker", default=cfg["data"]["ticker"], help="Yahoo Finance symbol, e.g. ^FTSE")
+ap.add_argument("--bundled", action="store_true",
+                help="use the S&P 500 copy bundled with arch (reproduces the thesis numbers)")
+args = ap.parse_args()
 
 # 1. Data ---------------------------------------------------------------
 d = cfg["data"]
-prices, source = load_prices(d["ticker"], d["start"], d["end"], d["allow_offline_fallback"])
+prices, source = load_prices(args.ticker, d["start"], d["end"], d["allow_offline_fallback"], args.bundled)
+# The bundled S&P 500 run (the thesis preliminary results) writes to reports/first_garch/;
+# a run on downloaded data writes to reports/first_garch/<TICKER>/.
+OUT = ROOT / "reports" / "first_garch"
+if source != "offline_fallback":
+    OUT = OUT / args.ticker.strip("^")
+OUT.mkdir(parents=True, exist_ok=True)
 ret = log_returns(prices, cfg["garch"]["returns_scale"])
 sp = cfg["splits"][source]
 split = split_by_date(ret, sp["train_end"], sp["val_end"])
@@ -81,7 +91,7 @@ flags = pd.DataFrame({"ret": ret, "z": z, "z_raw": z_raw, "cond_vol": vol, "spli
 flags["flag_garch"] = flags["z"].abs() > thr_garch
 flags["flag_raw"] = flags["z_raw"].abs() > thr_raw
 PROCESSED.mkdir(parents=True, exist_ok=True)
-flags.to_csv(PROCESSED / f"{d['ticker'].strip('^')}_{best}_filtered.csv")
+flags.to_csv(PROCESSED / f"{args.ticker.strip('^')}_{best}_filtered.csv")
 flags[flags.flag_garch].sort_values("z", key=abs, ascending=False).to_csv(OUT / "flagged_days_garch.csv")
 
 by_year = flags.groupby(flags.index.year)[["flag_garch", "flag_raw"]].sum()
@@ -109,7 +119,7 @@ for a in ax:
 ax[0].plot(ret, lw=0.5, color="#333")
 ax[0].plot(flags.ret[flags.flag_raw], "o", ms=3, color="#c0392b", label="raw |z| flag")
 ax[0].set_ylabel("log return (%)")
-ax[0].set_title(f"S&P 500 daily returns, raw z-score flags ({int(flags.flag_raw.sum())})")
+ax[0].set_title(f"{args.ticker} daily returns, raw z-score flags ({int(flags.flag_raw.sum())})")
 ax[0].legend(loc="lower left", ncol=4, fontsize=8)
 ax[1].plot(vol, lw=0.8, color="#1f5fa8")
 ax[1].set_ylabel("cond. vol (%)")
