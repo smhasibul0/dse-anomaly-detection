@@ -28,13 +28,11 @@ from sklearn.ensemble import IsolationForest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from src.data import load_prices, log_returns, split_by_date  # noqa: E402
-from src.garch import diagnostics, fit_on_train, refilter, select_on_validation, std_t_threshold  # noqa: E402
-from src.inject import inject  # noqa: E402
+from src.evaluate import evaluate, regime_mask  # noqa: E402
+from src.garch import std_t_threshold  # noqa: E402
 from src.lstm_ae import score, train_ae  # noqa: E402
-from src.metrics import all_scores, runs  # noqa: E402
+from src.market import load_returns, prepare  # noqa: E402
 from src.seeds import set_seed  # noqa: E402
-from src.windows import windows_ending_in  # noqa: E402
 
 cfg = yaml.safe_load((ROOT / "config.yaml").read_text())
 set_seed(cfg["seed"])
@@ -43,112 +41,64 @@ ap.add_argument("--ticker", default=cfg["data"]["ticker"], help="Yahoo Finance s
 ap.add_argument("--bundled", action="store_true",
                 help="use the S&P 500 copy bundled with arch (reproduces the thesis numbers)")
 args = ap.parse_args()
-D, g = cfg["detector"], cfg["garch"]
+D = cfg["detector"]
 
-# 1. Data and volatility model (same as scripts/01_first_garch.py) -------
-d = cfg["data"]
-prices, source = load_prices(args.ticker, d["start"], d["end"], d["allow_offline_fallback"], args.bundled)
+# 1. Data, volatility model and injected test block ---------------------
+ret, split, source = load_returns(args.ticker, cfg, args.bundled)
 # The bundled S&P 500 run (the thesis preliminary results) writes to reports/ae_pipeline_check/;
 # a run on downloaded data writes to reports/ae_pipeline_check/<TICKER>/.
 OUT = ROOT / "reports" / "ae_pipeline_check"
 if source != "offline_fallback":
     OUT = OUT / args.ticker.strip("^")
 OUT.mkdir(parents=True, exist_ok=True)
-ret = log_returns(prices, g["returns_scale"])
-sp = cfg["splits"][source]
-split = split_by_date(ret, sp["train_end"], sp["val_end"])
-is_train, is_val, is_test = split == "train", split == "val", split == "test"
 
-fits, diag_rows = {}, []
-for name in g["models"]:
-    tr, full = fit_on_train(ret, is_train, name, g["mean"], g["dist"])
-    fits[name] = (tr, full)
-    for blk in ["train", "val", "test"]:
-        diag_rows.append({"model": name, "block": blk,
-                          **diagnostics(full.std_resid[split == blk], g["diag_lags"])})
-diag = pd.DataFrame(diag_rows).set_index(["model", "block"])
-vol_name, _ = select_on_validation(diag, g["select_alpha"])
-tr, full = fits[vol_name]
-sigma_clean = full.conditional_volatility
-mu = float(tr.params["mu"])
-print(f"[data] source={source} n={len(ret)}  volatility model={vol_name}")
-
-# 2. Inject anomalies into the test block --------------------------------
-inj_cfg = cfg["injection"]
-ret_inj, label, events = inject(ret, sigma_clean, is_test, inj_cfg, cfg["seed"] + inj_cfg["seed_offset"])
-full_inj = refilter(ret_inj, tr, vol_name, g["mean"], g["dist"])
+m = prepare(args.ticker, ret, split, source, cfg, inject_seed=cfg["seed"] + cfg["injection"]["seed_offset"])
+vol_name, events = m.vol_name, m.events
 events.to_csv(OUT / "injected_events.csv", index=False)
-print(f"[inject] {len(events)} events, {int(label.sum())} anomalous days of {int(is_test.sum())} test days")
+print(f"[data] source={source} n={len(ret)}  volatility model={vol_name}")
+print(f"[inject] {len(events)} events, {int(m.label.sum())} anomalous days of {int(m.mask('test').sum())} test days")
 
-# 3. Inputs: identical except for standardization ------------------------
-m_tr, s_tr = ret[is_train].mean(), ret[is_train].std()
-inputs = {
-    # clean series for train/val windows, injected series for test windows
-    "raw": ((ret - m_tr) / s_tr, (ret_inj - m_tr) / s_tr),
-    "std": (full.std_resid, full_inj.std_resid),
-}
 w = D["window"]
-test_days = windows_ending_in(ret, w, is_test)[1]
-y = label.reindex(test_days).to_numpy()
-
-# Regimes from the clean conditional volatility, cut-off from the training block
-cut = float(sigma_clean[is_train].quantile(cfg["regimes"]["volatile_quantile"]))
-volatile = (sigma_clean.reindex(test_days) > cut).to_numpy()
-
-
-def regime_rows(pred, method, seed):
-    rows = []
-    for reg, m in (("calm", ~volatile), ("volatile", volatile)):
-        normal = m & ~y
-        ev_in = [i for i, (a, b) in enumerate(runs(y)) if m[a]]
-        hit = sum(pred[a:b + 1].any() for i, (a, b) in enumerate(runs(y)) if i in ev_in)
-        rows.append({"method": method, "seed": seed, "regime": reg, "days": int(m.sum()),
-                     "false_alarm_rate": pred[normal].mean() if normal.any() else np.nan,
-                     "events": len(ev_in), "event_recall": hit / len(ev_in) if ev_in else np.nan})
-    return rows
-
-
+test_days = m.windows("raw", "test", w)[1]
+y = m.label.reindex(test_days).to_numpy()
+volatile = regime_mask(m, test_days, cfg["regimes"]["volatile_quantile"])
 results, regimes, scores_seed0 = [], [], {}
 
-# 4. Statistical baselines (no training, fixed cut-offs) -----------------
+
+def record(pred, method, seed):
+    row, reg = evaluate(pred, y, volatile, method=method, seed=seed)
+    results.append(row)
+    regimes.extend(reg)
+
+
+# 2. Statistical baselines (no training, fixed cut-offs) -----------------
 tp = cfg["labels_first_look"]["tail_prob"]
-z_raw_inj = inputs["raw"][1].reindex(test_days).to_numpy()
-pred = np.abs(z_raw_inj) > stats.norm.ppf(1 - tp / 2)
-results.append({"method": "raw z-score rule", "seed": None, **all_scores(pred, y)})
-regimes += regime_rows(pred, "raw z-score rule", None)
+record(np.abs(m.inputs_inj["raw"].reindex(test_days).to_numpy()) > stats.norm.ppf(1 - tp / 2),
+       "raw z-score rule", None)
+record(np.abs(m.inputs_inj["std"].reindex(test_days).to_numpy()) > std_t_threshold(m.nu, tp),
+       f"{vol_name} residual rule", None)
 
-thr = std_t_threshold(float(tr.params["nu"]), tp)
-pred = np.abs(full_inj.std_resid.reindex(test_days).to_numpy()) > thr
-results.append({"method": f"{vol_name} residual rule", "seed": None, **all_scores(pred, y)})
-regimes += regime_rows(pred, f"{vol_name} residual rule", None)
-
-# 5. Isolation forest and the two autoencoders, five seeds ---------------
+# 3. Isolation forest and the two autoencoders, five seeds ---------------
 q = D["threshold_quantile"]
-x_raw_clean, x_raw_inj = inputs["raw"]
-if_tr = windows_ending_in(x_raw_clean, w, is_train)[0][..., 0]
-if_va = windows_ending_in(x_raw_clean, w, is_val)[0][..., 0]
-if_te = windows_ending_in(x_raw_inj, w, is_test)[0][..., 0]
+if_tr = m.windows("raw", "train", w)[0][..., 0]
+if_va = m.windows("raw", "val", w)[0][..., 0]
+if_te = m.windows("raw", "test", w, injected=True)[0][..., 0]
 log_rows = []
 for seed in D["model_seeds"]:
     iso = IsolationForest(n_estimators=200, random_state=seed).fit(if_tr)
     tau = np.quantile(-iso.score_samples(if_va), q)
-    pred = -iso.score_samples(if_te) > tau
-    results.append({"method": "isolation forest (raw)", "seed": seed, **all_scores(pred, y)})
-    regimes += regime_rows(pred, "isolation forest (raw)", seed)
+    record(-iso.score_samples(if_te) > tau, "isolation forest (raw)", seed)
 
-    for key, (clean, injected) in inputs.items():
+    for key in ("raw", "std"):
         t0 = time.time()
-        xtr = windows_ending_in(clean, w, is_train)[0]
-        xva = windows_ending_in(clean, w, is_val)[0]
-        xte = windows_ending_in(injected, w, is_test)[0]
+        xtr, xva = m.windows(key, "train", w)[0], m.windows(key, "val", w)[0]
+        xte = m.windows(key, "test", w, injected=True)[0]
         model, log = train_ae(xtr, xva, seed, D["hidden"], D["layers"], D["lr"], D["batch"],
                               D["max_epochs"], D["patience"])
         s_val, s_test = score(model, xva), score(model, xte)
         tau = np.quantile(s_val, q)
-        pred = s_test > tau
         method = f"LSTM-AE ({key})"
-        results.append({"method": method, "seed": seed, **all_scores(pred, y)})
-        regimes += regime_rows(pred, method, seed)
+        record(s_test > tau, method, seed)
         best = min(log, key=lambda r: r[2])
         log_rows.append({"method": method, "seed": seed, "epochs": len(log), "best_epoch": best[0],
                          "val_loss": best[2], "seconds": round(time.time() - t0, 1)})
@@ -184,7 +134,7 @@ print("\n[seed 0] event recall by anomaly type\n", per_type)
 
 # 7. Figure (seed 0) ------------------------------------------------------
 fig, ax = plt.subplots(3, 1, figsize=(12, 8), sharex=True)
-r_te = ret_inj.reindex(test_days)
+r_te = m.ret_inj.reindex(test_days)
 ax[0].plot(r_te, lw=0.6, color="#333")
 for a in ax:
     for e in events.itertuples():

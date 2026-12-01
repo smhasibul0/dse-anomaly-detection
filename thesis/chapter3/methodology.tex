@@ -286,10 +286,24 @@ evaluated on the DSE test block in three settings:
 \end{enumerate}
 
 The volatility model is always estimated on the DSE training block for DSE inputs, because
-GARCH parameters describe one market's volatility and are not meant to transfer. The
+GARCH parameters describe one market's volatility and are not meant to transfer. In the same
+way, raw returns are scaled by each market's own training-block mean and standard
+deviation. The
 threshold $\tau$ is set on the DSE validation block in all three settings. Both the raw and
 the standardized autoencoder go through the same protocol, which also shows whether
 standardization makes inputs from different markets more alike and so eases transfer.
+
+Windows are cut within each market before the source training sets are pooled, so no
+window spans two markets. The source detector is early-stopped on the pooled validation
+windows of the source indices. Fine-tuning updates all weights, with half the base learning
+rate ($5\times10^{-4}$) and the same early-stopping rule, now on the target validation block.
+The target-only detector uses the base training settings. The two threshold rules of
+Section~\ref{sec:labels} are applied to the target as reference points.
+
+To measure directly how far apart the markets are, the pooled source training inputs and
+the target training inputs are compared with the two-sample Kolmogorov-Smirnov statistic and
+the Wasserstein distance, separately for raw and standardized inputs. If standardization
+makes markets more alike, both distances should be smaller for standardized inputs.
 
 \section{Evaluation Metrics}
 Detectors are scored against labelled anomalous events. Precision, recall and $F_1$ are
