@@ -7,6 +7,6 @@ yfinance>=0.2.50
 matplotlib>=3.8
 pyyaml>=6.0
 bdshare>=1.2.8           # DSE day-end archive (scripts/fetch_dse.py)
-# Phase 3 (deep models), uncomment when needed:
-# torch>=2.3
-# scikit-learn>=1.5
+# Deep models and baselines (scripts/02_ae_pipeline_check.py):
+torch>=2.3
+scikit-learn>=1.5

@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from src.data import load_prices, log_returns, split_by_date  # noqa: E402
 from src.paths import PROCESSED  # noqa: E402
-from src.garch import diagnostics, fit_on_train, std_t_threshold  # noqa: E402
+from src.garch import diagnostics, fit_on_train, select_on_validation, std_t_threshold  # noqa: E402
 from src.seeds import set_seed  # noqa: E402
 
 cfg = yaml.safe_load((ROOT / "config.yaml").read_text())
@@ -62,13 +62,7 @@ print("\n[diag] p-values (> 0.05 = no evidence of leftover structure)\n", diag)
 # Training BIC is reported but not used: in the first run the BIC winner
 # (EGARCH) failed the test-block diagnostics. See config.yaml.
 best_bic = params["BIC"].idxmin()
-test_cols = [c for c in diag.columns if c.startswith(("LB_", "ARCH_LM"))]
-val_min_p = diag.xs("val", level="block")[test_cols].min(axis=1)
-passing = val_min_p[val_min_p > g["select_alpha"]]
-if passing.empty:
-    print(f"[select] no model passes on validation at {g['select_alpha']}; using the largest min p-value")
-    passing = val_min_p
-best = passing.idxmax()
+best, val_min_p = select_on_validation(diag, g["select_alpha"])
 print("\n[select] smallest validation p-value per model\n", val_min_p.round(4).to_string())
 print(f"[select] chosen: {best} (training-BIC winner: {best_bic})")
 tr, full = fits[best]

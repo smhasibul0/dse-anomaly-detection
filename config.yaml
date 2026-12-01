@@ -35,3 +35,27 @@ labels_first_look:
   # Two-sided tail probability under the fitted standardized Student-t.
   # 0.002 means about 1 flag per 500 days if the model were exactly right.
   tail_prob: 0.002
+
+# Detector pipeline (thesis Sections 3.7.3, 3.8, 3.10, 3.11). Values below are first
+# defaults for the S&P 500 pipeline check; window and network size are to be tuned on the
+# validation block of the raw-return model and then reused for the standardized one.
+injection:
+  seed_offset: 1000            # injection seed = seed + 1000 = 1042
+  min_gap: 20                  # clean days kept between events (>= window length)
+  spike:       {n: 6, k: [3.0, 6.0]}                 # one day, +/- k sigma_t
+  level_shift: {n: 6, m: [1.0, 2.0], len: [3, 5]}    # +/- m sigma_t on each day
+  vol_burst:   {n: 6, f: [2.0, 3.0], len: [5, 10]}   # variance raised about f^2 times
+
+detector:
+  window: 20
+  hidden: 8                    # smaller than the window, so the network cannot simply copy it
+  layers: 1
+  lr: 0.001
+  batch: 64
+  max_epochs: 100
+  patience: 10
+  threshold_quantile: 0.99     # tau = this quantile of validation-block scores
+  model_seeds: [0, 1, 2, 3, 4]
+
+regimes:
+  volatile_quantile: 0.75      # a day is volatile if sigma_t > this quantile of training sigma
