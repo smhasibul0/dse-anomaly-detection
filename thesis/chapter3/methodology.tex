@@ -61,7 +61,9 @@ detector, and labels are fixed before any detector is trained.}
 \subsection{Global Market Data}
 Global index data come from Yahoo Finance through the \texttt{yfinance} Python package. The
 first index used is the S\&P~500 (\texttt{\^{}GSPC}), daily, from January 2010 to December
-2025. Further developed-market indices will be added as transfer sources. The final
+2025. With this start date the source training block (2010 to 2018) does not contain the
+2008 crisis, so a detector trained on it has not seen a crash of that size. Whether to start
+earlier is decided when the list of source indices is fixed. Further developed-market indices will be added as transfer sources. The final
 list will be fixed together with the labelling rules, before any detector is trained.
 
 The preliminary results in Chapter~4 were produced before Yahoo Finance could be reached
@@ -134,7 +136,7 @@ calm and volatile periods and the floor-price periods can be excluded or reporte
 separately without emptying any block. The dates are written into the configuration file
 before any detector is trained.
 
-\section{Volatility Modelling and Standardization}
+\section{Volatility Modelling and Standardization}\label{sec:vol-model}
 Each return is modelled as a constant mean plus an innovation, $r_t = \mu + \varepsilon_t$,
 with $\varepsilon_t = \sigma_t e_t$ and $e_t$ drawn from a Student-$t$ distribution with
 $\nu$ degrees of freedom, scaled to unit variance. Three models for the conditional variance
@@ -163,9 +165,16 @@ is $z_t = (r_t - \mu)/\sigma_t$. All models are fitted with the \texttt{arch} Py
 Model adequacy is checked on each block separately with Ljung-Box tests~\cite{ljung1978measure}
 on $z_t$ and $z_t^2$ at 10 and 20 lags, an ARCH-LM test at 10 lags, and a Jarque-Bera test
 of normality. The volatility model used for labels and inputs is chosen on the validation
-diagnostics, not on training-sample BIC alone, because the preliminary results in
-Chapter~4 show that the two can disagree. Before labels are fixed, the frozen-parameter
-filter will be compared with rolling or expanding re-estimation.
+block, not on training-sample BIC, because the preliminary results in Chapter~4 show that
+the two can disagree. A model passes if every Ljung-Box and ARCH-LM p-value on validation
+exceeds 0.05. Among passing models, the one whose smallest validation p-value is largest is
+kept. The Jarque-Bera test is not part of the rule, since normality is rejected by design
+under Student-$t$ innovations.
+
+The frozen-parameter filter is the default. Before labels are fixed, it will be compared
+with rolling and expanding re-estimation, in which parameters are re-fitted at fixed
+intervals on data up to the re-fit date only. The comparison uses the validation block, and
+the chosen scheme is written into the configuration file with the labelling rules.
 
 \section{Anomaly Label Construction}
 
@@ -189,12 +198,13 @@ national or global news. Each event is entered with its date and a source. An ev
 span several days, in which case it is labelled as one segment. The event list is compiled
 from the records alone, without looking at detector output.
 
-\subsection{Injected Anomalies}
+\subsection{Injected Anomalies}\label{sec:injection}
 For controlled tests, synthetic anomalies are inserted into copies of the test series:
 single-day spikes, short level shifts and short bursts of raised volatility. Magnitudes are
 expressed as multiples of the local conditional standard deviation, so an injected anomaly
-is equally hard to find in calm and volatile periods. Injection uses its own random seed
-(the base seed plus 1000), so changing a model's seed never changes the injected test set.
+is equally hard to find in calm and volatile periods. Injection uses its own random seed,
+1042 (the base seed of 42 plus 1000), so changing a model's seed never changes the injected
+test set.
 Injected anomalies are used only to test detectors, never to train them.
 
 \subsection{Fixing the Rules in Advance}
@@ -266,7 +276,7 @@ for values of $K$ from 0 to 100. Because point adjustment can make random scores
 competitive~\cite{kim2022towards}, the gap between F1-PA and the stricter scores is
 reported as a result in its own right.
 
-\section{Multiple Seeds and Regime Analysis}
+\section{Multiple Seeds and Regime Analysis}\label{sec:seeds}
 Every deep model is trained with five fixed seeds (0 to 4), chosen before any results, and
 results are reported as mean and standard deviation over all five. No seed is dropped after
 its result is seen.
@@ -281,8 +291,9 @@ The design prevents information from the evaluation period reaching any fitted c
 \begin{itemize}
     \item Data are split by date only, never at random.
     \item Volatility models, scalers, detectors and thresholds are fitted on training or
-    validation data only. Later volatility estimates use rolling or expanding re-fits that
-    see only past data.
+    validation data only. If rolling or expanding re-estimation replaces the frozen
+    filter (Section~\ref{sec:vol-model}), each re-fit uses only data up to the re-fit
+    date.
     \item Labelling rules are fixed before any detector is trained.
     \item Hyperparameters are chosen on validation data, and the test block is used once
     per final configuration.
@@ -290,8 +301,11 @@ The design prevents information from the evaluation period reaching any fitted c
 
 \section{Reproducibility}
 All settings, including split dates, model specifications and label thresholds, are kept in
-one configuration file (\texttt{config.yaml}) in the project repository. Random seeds are
-fixed at 42 for Python, NumPy and PyTorch. The code is public at
+one configuration file (\texttt{config.yaml}) in the project repository. Seeds have three
+roles. The base seed, 42, is set for Python, NumPy and PyTorch at the start of every
+script and covers data handling. Anomaly injection uses 1042
+(Section~\ref{sec:injection}). Each deep model is trained once with each of the model
+seeds 0 to 4 (Section~\ref{sec:seeds}). The code is public at
 \url{https://github.com/smhasibul0/dse-anomaly-detection}, and package versions are pinned
 in its \texttt{requirements.txt}. Every result is logged with its seed and configuration.
 
