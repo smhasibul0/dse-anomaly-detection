@@ -11,6 +11,7 @@ rules for the DSE are not yet fixed.
 Usage (from the repo root):  python scripts/02_ae_pipeline_check.py
 Writes to reports/ae_pipeline_check/.
 """
+import argparse
 import sys
 import time
 from pathlib import Path
@@ -37,13 +38,22 @@ from src.windows import windows_ending_in  # noqa: E402
 
 cfg = yaml.safe_load((ROOT / "config.yaml").read_text())
 set_seed(cfg["seed"])
-OUT = ROOT / "reports" / "ae_pipeline_check"
-OUT.mkdir(parents=True, exist_ok=True)
+ap = argparse.ArgumentParser()
+ap.add_argument("--ticker", default=cfg["data"]["ticker"], help="Yahoo Finance symbol, e.g. ^FTSE")
+ap.add_argument("--bundled", action="store_true",
+                help="use the S&P 500 copy bundled with arch (reproduces the thesis numbers)")
+args = ap.parse_args()
 D, g = cfg["detector"], cfg["garch"]
 
 # 1. Data and volatility model (same as scripts/01_first_garch.py) -------
 d = cfg["data"]
-prices, source = load_prices(d["ticker"], d["start"], d["end"], d["allow_offline_fallback"])
+prices, source = load_prices(args.ticker, d["start"], d["end"], d["allow_offline_fallback"], args.bundled)
+# The bundled S&P 500 run (the thesis preliminary results) writes to reports/ae_pipeline_check/;
+# a run on downloaded data writes to reports/ae_pipeline_check/<TICKER>/.
+OUT = ROOT / "reports" / "ae_pipeline_check"
+if source != "offline_fallback":
+    OUT = OUT / args.ticker.strip("^")
+OUT.mkdir(parents=True, exist_ok=True)
 ret = log_returns(prices, g["returns_scale"])
 sp = cfg["splits"][source]
 split = split_by_date(ret, sp["train_end"], sp["val_end"])

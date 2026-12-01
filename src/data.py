@@ -5,8 +5,24 @@ import pandas as pd
 from src.paths import RAW
 
 
-def load_prices(ticker: str, start: str, end: str, allow_offline_fallback: bool = True):
-    """Return (adjusted close Series, source name). Caches the raw download in data/raw/."""
+def load_bundled_sp500():
+    """S&P 500 adjusted close, 1999 to 2018, bundled with the `arch` package (no network)."""
+    import arch.data.sp500
+
+    return arch.data.sp500.load()["Adj Close"].rename("close"), "offline_fallback"
+
+
+def load_prices(ticker: str, start: str, end: str, allow_offline_fallback: bool = True,
+                force_bundled: bool = False):
+    """Return (adjusted close Series, source name). Caches the raw download in data/raw/.
+
+    force_bundled=True skips the download and uses the S&P 500 copy bundled with `arch`,
+    which reproduces the preliminary results in the thesis (only valid for ^GSPC).
+    """
+    if force_bundled:
+        if ticker != "^GSPC":
+            raise ValueError("the bundled copy is the S&P 500 only (^GSPC)")
+        return load_bundled_sp500()
     cache = RAW / f"{ticker.strip('^')}_{start}_{end}.csv"
     if cache.exists():
         s = pd.read_csv(cache, index_col=0, parse_dates=True).iloc[:, 0]
@@ -24,11 +40,10 @@ def load_prices(ticker: str, start: str, end: str, allow_offline_fallback: bool 
     except Exception as exc:  # network blocked, rate limited, etc.
         if not allow_offline_fallback:
             raise
+        if ticker != "^GSPC":
+            raise RuntimeError(f"download of {ticker} failed ({exc}); no offline copy exists") from exc
         print(f"[data] yfinance failed ({exc}); using arch's bundled S&P 500 copy")
-        import arch.data.sp500
-
-        s = arch.data.sp500.load()["Adj Close"].rename("close")
-        return s, "offline_fallback"
+        return load_bundled_sp500()
 
 
 def log_returns(prices: pd.Series, scale: float = 100.0) -> pd.Series:
