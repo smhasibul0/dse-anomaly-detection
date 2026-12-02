@@ -1,0 +1,6 @@
+market,role,data,days,first,last,vol_model
+^GSPC,source,yfinance,4022,2010-01-05,2025-12-30,GARCH
+^FTSE,source,yfinance,4037,2010-01-05,2025-12-30,GARCH
+^GDAXI,source,yfinance,4058,2010-01-05,2025-12-30,GJR
+^N225,source,yfinance,3912,2010-01-05,2025-12-30,EGARCH
+^NSEI,target,yfinance,3927,2010-01-05,2025-12-30,EGARCH
