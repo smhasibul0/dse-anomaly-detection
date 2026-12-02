@@ -99,8 +99,14 @@ returned the same 481 trading days, from 14 October 2024 to 13 October 2026, and
 earlier; the twentieth stock (LHBL) returned no data. The cut-off matches a known limitation
 of \texttt{bdshare} versions before 1.2.10, which read only the new dsebd.org archive and
 return nothing for dates before it begins. Later versions fill the earlier dates from the
-old DSE site. The pull will be repeated with such a version, and until then the DSE data
-have not been tested against the criteria below. The
+old DSE site. A second pull, run with the corrected script on 3 December 2026, returned
+DSEX from its launch in late January 2013 to 2 December 2026: 3{,}302 trading days with a DSEX
+value. The rows before the launch, from 1 January 2013, carry only the older DGEN
+index and are not used. The longest break between trading days is 67 calendar days,
+and one daily move exceeds 10\%. The old site supplied index history but not stock history:
+the 19 stocks again returned only two years, 479 days from 3 December 2024. Against the
+criteria below, DSEX passes and the stock criterion fails, so the DSE stock histories have to
+come from another source before stock-level experiments can run. The
 study proceeds with DSE daily data if DSEX has at least 3{,}000 rows from 2013 and at least
 ten stocks have ten or more years of data with under 2\% missing days outside floor-price
 periods. Otherwise the target market changes to India, using the NIFTY~50 index and

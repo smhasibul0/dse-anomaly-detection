@@ -85,14 +85,17 @@ def main():
         dsex = pd.read_csv(dsex_path, parse_dates=["date"]).sort_values("date")
         calendar = dsex["date"]
         s = dsex.set_index("date")["DSEX Index"].replace(0, np.nan)
+        # The market-summary file starts before DSEX existed (launched January 2013): the
+        # first rows carry only DGEN. Count DSEX from its first value.
+        s = s.loc[s.first_valid_index():]
         r = np.log(s).diff()
         gaps = calendar.diff().dt.days
         rows.append({
             "series": "DSEX",
-            "first": calendar.min().date(),
-            "last": calendar.max().date(),
-            "rows": len(dsex),
-            "years": round((calendar.max() - calendar.min()).days / 365.25, 1),
+            "first": s.index.min().date(),
+            "last": s.index.max().date(),
+            "rows": int(s.notna().sum()),
+            "years": round((s.index.max() - s.index.min()).days / 365.25, 1),
             "missing_vs_calendar": int(s.isna().sum()),
             "longest_flat_close_run": longest_run(s.diff().eq(0)),
             "max_calendar_gap_days": int(gaps.max()),
