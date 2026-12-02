@@ -1,0 +1,17 @@
+setting,input,regime,days,events,false_alarm_rate,event_recall
+threshold rule,raw,calm,864.0,16.0,0.0025031289111389237,0.5625
+threshold rule,raw,volatile,123.0,2.0,0.017543859649122806,1.0
+threshold rule,std,calm,864.0,16.0,0.0012515644555694619,0.375
+threshold rule,std,volatile,123.0,2.0,0.0,0.5
+zero-shot,raw,calm,864.0,16.0,0.0,0.0125
+zero-shot,raw,volatile,123.0,2.0,0.0,0.0
+fine-tuned,raw,calm,864.0,16.0,0.0,0.025
+fine-tuned,raw,volatile,123.0,2.0,0.0,0.1
+target-only,raw,calm,864.0,16.0,0.0,0.025
+target-only,raw,volatile,123.0,2.0,0.0,0.0
+zero-shot,std,calm,864.0,16.0,0.003254067584480601,0.45
+zero-shot,std,volatile,123.0,2.0,0.010526315789473684,0.1
+fine-tuned,std,calm,864.0,16.0,0.00425531914893617,0.425
+fine-tuned,std,volatile,123.0,2.0,0.008771929824561403,0.1
+target-only,std,calm,864.0,16.0,0.0022528160200250315,0.4
+target-only,std,volatile,123.0,2.0,0.005263157894736842,0.4

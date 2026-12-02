@@ -5,8 +5,9 @@
 \section{Overview of the Chapter}
 Section~\ref{sec:prelim} reports a preliminary run of the volatility models and statistical
 labels on S\&P~500 data, and Section~\ref{sec:pipeline} a first run of the detectors on the
-same data with injected anomalies. Both were run to test the pipeline and the leakage rules
-before any DSE data were available, and their numbers are not the thesis results. The chapter then
+same data with injected anomalies. Section~\ref{sec:transfer-prelim} repeats the detector check
+on downloaded S\&P~500 data and runs the transfer experiment with India as the target. All were
+run before any usable DSE data were available, and their numbers are not the thesis results. The chapter then
 states the expected outcome for each hypothesis. The main results will be added once the
 experiments have been run.
 
@@ -266,6 +267,106 @@ before the DSE experiments. Level shifts of this size were close to undetectable
 methods. The comparison is therefore evidence that the pipeline works and that the
 expected effect of standardization can appear. It is not yet evidence for H1.
 
+\section{Preliminary Results: Downloaded Indices and Transfer to India}\label{sec:transfer-prelim}
+This section reports the first runs on downloaded data: the detector pipeline check on
+the S\&P~500 from 2010 to 2025, and the transfer experiment of Section~\ref{sec:transfer}
+with the four candidate source indices and the NIFTY~50 as target. India is the fallback
+market of Section~\ref{sec:dse-data}, used here because the DSE pull is not yet complete.
+The runs were made in Google Colab on a T4 GPU; outputs are in
+\texttt{reports/ae\_pipeline\_check/GSPC/} and \texttt{reports/transfer/NSEI/}. Window length
+and network size are the untuned values of Section~\ref{sec:pipeline}, so these are not thesis
+results.
+
+\subsection{Data and Splits}
+Daily closes for the S\&P~500, FTSE~100, DAX, Nikkei~225 and NIFTY~50 were downloaded from
+Yahoo Finance for 2010 to 2025, between 3{,}912 and 4{,}058 trading days per index. All five
+use the same split: training to 2018, validation 2019 to 2021 and test 2022 to 2025. The
+validation rule of Section~\ref{sec:vol-model} chose a different volatility model for different
+markets: plain GARCH for the S\&P~500 and FTSE~100, GJR for the DAX and EGARCH for the Nikkei~225
+and the NIFTY~50. Eighteen anomalies were injected into each test block with the settings of
+Chapter~\ref{ch:method}.
+
+\subsection{Raw-Input Detectors Flag Almost Nothing}
+The clearest result is a failure of the raw-input detectors. On the S\&P~500 the raw-input
+autoencoder flagged 3.8 test days on average over five seeds, and its event-based $F_1$ was
+0.26 against 0.53 for the standardized-input model. The isolation forest flagged no test day
+at all. On the NIFTY~50 every raw-input autoencoder, whether zero-shot, fine-tuned or trained
+on India alone, flagged between 0 and 2 test days per seed, with mean event-based $F_1$
+between 0.02 and 0.06 (Table~\ref{tab:transfer}).
+
+The cause is the validation block. It covers 2019 to 2021 and so contains the COVID-19 crash
+of March 2020. Raw inputs are scaled by the training-block standard deviation, so training
+inputs have unit variance. The best validation loss of the raw-input autoencoder trained on
+each market was 2.07 to 2.14 on the S\&P~500 and 1.73 to 1.80 on the NIFTY~50, which shows that
+the validation windows were far more volatile than the training data. The threshold, the
+99th percentile of validation scores, was therefore set by crash-period reconstruction errors,
+and the calmer test years rarely reached it. The standardized-input models did not have this
+problem: their validation losses were 0.83 to 0.86 and 0.92 to 0.95, below one, because the
+volatility model removes most of the change in scale between periods.
+
+This is the effect H1 is about, appearing through the threshold rather than through the
+false-alarm rate. A detector on raw returns calibrated in one volatility regime does not carry
+over to another. It also matters for the DSE, whose split dates have not yet been set: a
+validation block much more volatile or much calmer than the test block will produce the same
+failure for raw inputs.
+
+\subsection{Transfer to the NIFTY~50}
+
+\begin{table}[H]
+\caption[Transfer to the NIFTY~50: test-block scores.]{Transfer to the NIFTY~50: test-block scores with injected anomalies (2022 to 2025).}
+\label{tab:transfer}
+\begin{center}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llcccr}
+\hline
+Setting & Input & Event $F_1$ & Point $F_1$ & F1-PA & Flags \\
+\hline
+Threshold rule & raw          & 0.698         & 0.340         & 0.678         & 20 \\
+Threshold rule & standardized & 0.538         & 0.193         & 0.500         & 9 \\
+Zero-shot      & raw          & 0.021 (0.047) & 0.005 (0.012) & 0.025 (0.057) & 0.2 \\
+Fine-tuned     & raw          & 0.061 (0.090) & 0.016 (0.024) & 0.065 (0.131) & 0.6 \\
+Target-only    & raw          & 0.042 (0.058) & 0.011 (0.015) & 0.011 (0.015) & 0.4 \\
+Zero-shot      & standardized & 0.544 (0.031) & 0.203 (0.016) & 0.522 (0.052) & 12.6 \\
+Fine-tuned     & standardized & 0.511 (0.042) & 0.189 (0.016) & 0.528 (0.055) & 12.6 \\
+Target-only    & standardized & 0.530 (0.069) & 0.194 (0.028) & 0.513 (0.175) & 10.6 \\
+\hline
+\end{tabular}
+\end{center}
+\small Mean over seeds 0 to 4, standard deviation in brackets. Sources: S\&P~500, FTSE~100, DAX
+and Nikkei~225. Each threshold rule was run once.
+\end{table}
+
+For standardized inputs the three transfer settings scored almost the same. The detector
+trained only on the pooled global indices and applied to India unchanged reached a mean
+event-based $F_1$ of 0.54, against 0.53 for the same network trained on India alone and 0.51
+after fine-tuning. The differences are smaller than the spread across seeds, so this run
+gives no evidence that transfer helps or hurts. It does show that a detector trained without
+any Indian data lost nothing against one trained on India, which is the condition under which
+transfer is worth using for a market with short or unreliable history.
+
+Standardization made the source and target inputs only slightly more alike. Between the pooled
+source training inputs and the NIFTY~50 training inputs, the Kolmogorov-Smirnov statistic fell
+from 0.031 for raw inputs to 0.025 for standardized ones, and the Wasserstein distance from
+0.061 to 0.049. Both distances are small either way, which may be why zero-shot transfer
+worked; a frontier market such as the DSE may be further from the sources.
+
+The simplest detector did best. A fixed cut-off on raw returns, scaled by the training-block
+standard deviation, reached an event-based $F_1$ of 0.70 on the NIFTY~50 and 0.55 on the
+S\&P~500, ahead of every autoencoder. Its threshold comes from the training block and a fixed
+tail probability, not from validation scores, so the volatile validation period did not affect
+it. The autoencoders must at least match this rule once their settings are tuned, or the
+thesis must report that they do not.
+
+The regime split says little here. In the NIFTY~50 test block only 123 of 987 days were
+volatile by the training-block cut-off, and only 2 of the 18 events fell in them.
+
+\subsection{Limits}
+India is the fallback market, not the DSE. Each result rests on one draw of 18 injected
+anomalies. The autoencoders are untuned, and the standardized-input models stopped at the
+100-epoch limit in most runs. The raw-input failure depends on the choice of validation
+years; a different split could reduce it, and the thesis will report it as a property of
+threshold calibration rather than of the raw-input network itself.
+
 \section{Expected Outcomes}
 The main experiments have not been run. This section states what each hypothesis predicts
 and what result would count against it, so that the results can be judged against
@@ -305,5 +406,8 @@ fixed rule, test re-estimation of it before labels are fixed, and expect volatil
 standardization to move flags away from crisis periods. The detector check showed the
 standardized-input autoencoder ahead of the raw-input one, with fewer false alarms in
 volatile periods, and showed that validation reconstruction loss cannot be used on its own
-to choose the autoencoder's settings. The expected outcomes above set the criteria against which the main results will be
+to choose the autoencoder's settings. On downloaded data with 2019 to 2021 as the validation
+block, raw-input detectors calibrated on validation scores flagged almost nothing in the test
+years, standardized inputs held up, zero-shot transfer to India matched a detector trained on
+India alone, and a fixed threshold on raw returns beat every autoencoder. The expected outcomes above set the criteria against which the main results will be
 judged.
