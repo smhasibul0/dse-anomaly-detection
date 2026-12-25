@@ -35,6 +35,8 @@ scripts/04_dse_volatility.py  DSEX mean equation, volatility model and re-fit sc
 scripts/05_tune_detector.py   window and hidden size, chosen on DSEX validation with injected anomalies
 scripts/06_ae_vs_magnitude.py autoencoder score against the plain size of the move (returns only)
 scripts/07_network_vs_baselines.py  LSTM against the magnitude score and a linear autoencoder, with volume
+scripts/08_event_labels.py    known-event list to labelled trading days (dates only, no prices)
+labels/                       known events, events left out, labelled days; rules in docs/labeling_rules.md
 src/volume.py, src/baselines.py     volume input and volume anomalies; reference detectors
 scripts/01_first_garch.py   first end-to-end GARCH run
 reports/              tables and figures written by scripts

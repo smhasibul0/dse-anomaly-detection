@@ -260,11 +260,27 @@ training-block mean and standard deviation and flags days beyond the normal quan
 the same tail probability.
 
 \subsection{Known Market Events}
-Days with a documented market event are labelled from public records: market-wide crashes,
-regulatory actions such as BSEC orders that introduce or lift floor prices, and major
-national or global news. Each event is entered with its date and a source. An event can
-span several days, in which case it is labelled as one segment. The event list is compiled
-from the records alone, without looking at detector output.
+Days with a documented event are labelled from press reports. An event is included if a published source dates it, if it
+concerns the whole market or country, and if it is one of five types: a regulatory order on floor prices or daily price limits
+that covers all or at least 100 securities, or the reopening of the exchange after an unscheduled closure; a general election,
+a change of government or the start of a nationwide curfew, lockdown or blockade campaign; a change of regime in lending-rate or exchange-rate policy;
+a shock abroad that moved stock markets on several continents; and an attack, accident or epidemic of national
+importance, defined by a declared day of national mourning or the first confirmed cases of a pandemic. An event that meets
+these conditions stays in the list even if the DSEX hardly moved, and a large move is not a reason to add one.
+
+The label covers the first trading day on which prices could react and the next one. Events whose labelled days overlap or
+follow each other are joined. The labels are computed from event dates and the trading calendar alone, without prices or
+detector output.
+
+Days that the press reported as a record move, or as the largest in at least two years, are listed separately as
+market reports. They were chosen because the price moved, so a price-based detector finds them more easily. The main
+results leave them out, and a second set of results includes them.
+
+The draft list has 54 entries, 7 of them market reports. After joining, the main list has 15 events in the training
+block, 9 in validation and 23 in the test block, 5 of the last during the floor-price period. It was drafted from press
+reports by an AI assistant that had already seen the largest DSEX moves, so the draft was not fully blind to prices; the fixed
+inclusion rules are meant to limit that. Every entry is being checked against its source by a member of the team, and the list is not final until that is
+done. Events considered and left out are recorded with the reason.
 
 \subsection{Injected Anomalies}\label{sec:injection}
 For controlled tests, synthetic anomalies are inserted into copies of the test series:

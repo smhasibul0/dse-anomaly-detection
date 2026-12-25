@@ -1,0 +1,55 @@
+id,type,event,event_date,reaction_day,last_day,block,floor_price
+E01,disaster,Rana Plaza collapse,2013-04-24,2013-04-24,2013-04-25,train,False
+E02,politics,Opposition blockade campaign before the election begins,2013-11-26,2013-11-26,2013-11-27,train,False
+E03,politics,10th general election,2014-01-05,2014-01-06,2014-01-07,train,False
+E04,politics,Indefinite nationwide blockade called by the BNP,2015-01-05,2015-01-05,2015-01-06,train,False
+E05,global,"""Black Monday"": Chinese shares fall 8.5% and world markets plunge",2015-08-24,2015-08-24,2015-08-25,train,False
+E06,global,UK votes to leave the EU,2016-06-24,2016-06-26,2016-06-27,train,False
+E07,disaster,Holey Artisan cafe attack,2016-07-01,2016-07-10,2016-07-11,train,False
+E08,disaster,US-Bangla plane crash in Kathmandu,2018-03-12,2018-03-12,2018-03-13,train,False
+E09,politics,11th general election,2018-12-30,2019-01-01,2019-01-02,train,False
+E10,disaster,Chawkbazar fire,2019-02-20,2019-02-24,2019-02-25,train,False
+E11,economy,Central bank orders a 9% cap on lending rates from 1 April 2020,2020-02-24,2020-02-24,2020-02-25,train,False
+E12,disaster,First Covid cases confirmed in Bangladesh,2020-03-08,2020-03-08,2020-03-09,train,False
+E13,market_report,Largest fall since the DSEX began in 2013,2020-03-09,2020-03-09,2020-03-09,train,False
+E14,global,WHO declares a pandemic; worst day on Wall Street since 1987 follows,2020-03-11,2020-03-12,2020-03-15,train,False
+E15,regulation,Floor prices imposed on all listed securities,2020-03-19,2020-03-19,2020-03-22,train,True
+E16,regulation,Exchange reopens after the Covid closure (shut 26 March to 30 May 2020),2020-05-31,2020-05-31,2020-06-01,train,True
+E17,politics,"Nationwide Covid lockdown announced, from 5 April 2021",2021-04-03,2021-04-04,2021-04-05,val,True
+E18,regulation,Floor prices lifted for all remaining securities,2021-06-17,2021-06-20,2021-06-21,val,False
+E19,politics,"Nationwide hard lockdown announced, later set from 1 July 2021",2021-06-25,2021-06-27,2021-06-28,val,False
+E20,global,Russia invades Ukraine,2022-02-24,2022-02-24,2022-02-27,val,False
+E21,market_report,Largest fall in two years,2022-03-07,2022-03-07,2022-03-07,val,False
+E22,regulation,Lower daily price limit cut from 10% to 2% for all securities,2022-03-08,2022-03-09,2022-03-10,val,False
+E23,regulation,Lower daily price limit raised from 2% to 5% for all securities,2022-04-20,2022-04-21,2022-04-24,val,False
+E24,regulation,Lower daily price limit cut from 5% to 2% for all securities,2022-05-25,2022-05-26,2022-05-29,val,False
+E25,regulation,Floor prices reimposed on all listed securities,2022-07-28,2022-07-31,2022-08-01,val,True
+E26,regulation,"Floor prices lifted for 169 securities, with a 1% lower limit",2022-12-21,2022-12-22,2022-12-26,val,True
+E27,regulation,Floor prices reimposed on the 169 securities,2023-03-01,2023-03-02,2023-03-05,test,True
+E28,global,Silicon Valley Bank fails,2023-03-10,2023-03-12,2023-03-13,test,True
+E29,economy,"Lending-rate cap to go, SMART reference rate adopted",2023-06-18,2023-06-18,2023-06-19,test,True
+E30,politics,"Three-day nationwide blockade called by the BNP, first of a campaign",2023-10-29,2023-10-29,2023-10-30,test,True
+E31,politics,12th general election,2024-01-07,2024-01-08,2024-01-09,test,True
+E32,regulation,Floor prices lifted for all but 35 securities,2024-01-18,2024-01-21,2024-01-22,test,False
+E33,regulation,"Lower daily price limit cut from 10% to 3%, all but six securities",2024-04-24,2024-04-25,2024-04-28,test,False
+E34,economy,"Crawling peg introduced, taka devalued, SMART rate scrapped",2024-05-08,2024-05-09,2024-05-12,test,False
+E35,politics,Nationwide curfew; exchange shut 21 to 23 July,2024-07-19,2024-07-24,2024-07-25,test,False
+E37,market_report,Largest rise in more than 43 months,2024-08-06,2024-08-06,2024-08-06,test,False
+E36,politics,"Sheikh Hasina resigns, government falls",2024-08-05,2024-08-06,2024-08-07,test,False
+E38,market_report,Largest rise since the DSEX began,2024-08-08,2024-08-08,2024-08-08,test,False
+E39,regulation,"Lower daily price limit restored from 3% to 10%, all but two securities",2024-08-28,2024-08-29,2024-09-01,test,False
+E40,global,"US ""reciprocal"" tariffs announced, 37% on Bangladesh",2025-04-02,2025-04-06,2025-04-07,test,False
+E41,global,US pauses the tariffs for 90 days,2025-04-09,2025-04-10,2025-04-13,test,False
+E42,market_report,"Largest fall in 56 months, after Indian strikes on Pakistan",2025-05-07,2025-05-07,2025-05-07,test,False
+E43,economy,Market-based exchange rate announced,2025-05-14,2025-05-14,2025-05-15,test,False
+E44,global,Israel attacks Iran,2025-06-13,2025-06-15,2025-06-16,test,False
+E45,global,Ceasefire between Israel and Iran,2025-06-24,2025-06-24,2025-06-25,test,False
+E46,disaster,Air force jet crashes into Milestone School,2025-07-21,2025-07-21,2025-07-22,test,False
+E47,disaster,Osman Hadi dies after being shot; state mourning declared,2025-12-18,2025-12-21,2025-12-22,test,False
+E48,politics,13th general election,2026-02-12,2026-02-15,2026-02-16,test,False
+E49,global,"US and Israel attack Iran, war begins",2026-02-28,2026-03-01,2026-03-02,test,False
+E50,market_report,Largest fall in six years,2026-03-03,2026-03-03,2026-03-03,test,False
+E51,market_report,"Largest fall in six years, again",2026-03-08,2026-03-08,2026-03-08,test,False
+E52,global,Two-week ceasefire between the US and Iran,2026-04-08,2026-04-08,2026-04-09,test,False
+E53,global,US and Iran announce an interim deal,2026-06-14,2026-06-15,2026-06-16,test,False
+E54,global,"US strikes Iran again; ceasefire called ""over""",2026-07-08,2026-07-08,2026-07-09,test,False

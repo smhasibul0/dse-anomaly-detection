@@ -40,7 +40,8 @@ Events that were considered and left out are listed in `labels/dse_events_exclud
 An event that meets the rule stays in even if the DSEX hardly moved, and a large DSEX move is **not** a reason to add one.
 
 ### Market reports, kept separate
-Days that the press reported as a record or multi-year largest rise or fall of the DSEX are listed as type
+Days that the press reported as a record, or as the largest in at least two years,
+rise or fall of the DSEX are listed as type
 **market_report**. They were chosen because the price moved, so a price-based detector finds them more easily.
 Scores are given without them (main result) and with them.
 
@@ -48,6 +49,7 @@ Scores are given without them (main result) and with them.
 - Reaction day: the first trading day on which prices could react. That is the same day if the news was public before
   the close, otherwise the next trading day. If the time is not known, the same day is used.
 - Label: the reaction day and the next trading day.
+- A market report labels only the day of the move.
 - Events whose labelled days overlap or touch are joined into one event.
 - Trading days are the days with a DSEX value.
 
@@ -55,7 +57,8 @@ Scores are given without them (main result) and with them.
 The list was drafted by Claude from press reports and has to be checked by a team member against the sources. Whoever
 drafts or checks it should not look at detector output. When drafting, Claude had already seen the list of DSEX moves above 4%
 (`dse_split_report.py`) and the first-look flags for 2013 to 2022, so the draft is not fully blind to prices. The type rule above
-is there to limit that.
+is there to limit that. Changes to daily price limits and market reports before 2020 were not searched for systematically, so the
+list is likely to be less complete for 2013 to 2019. The test block starts in 2023 and is not affected.
 
 ## 3. Injected anomalies
 Settings in `config.yaml` (`injection`, `volume`): six events of each type (spike, level shift, volatility burst) in

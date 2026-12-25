@@ -1,0 +1,98 @@
+first_day,last_day,days,events,block,floor_price,list
+2013-04-24,2013-04-25,2,E01,train,False,main
+2013-11-26,2013-11-27,2,E02,train,False,main
+2014-01-06,2014-01-07,2,E03,train,False,main
+2015-01-05,2015-01-06,2,E04,train,False,main
+2015-08-24,2015-08-25,2,E05,train,False,main
+2016-06-26,2016-06-27,2,E06,train,False,main
+2016-07-10,2016-07-11,2,E07,train,False,main
+2018-03-12,2018-03-13,2,E08,train,False,main
+2019-01-01,2019-01-02,2,E09,train,False,main
+2019-02-24,2019-02-25,2,E10,train,False,main
+2020-02-24,2020-02-25,2,E11,train,False,main
+2020-03-08,2020-03-09,2,E12,train,False,main
+2020-03-12,2020-03-15,2,E14,train,False,main
+2020-03-19,2020-03-22,2,E15,train,True,main
+2020-05-31,2020-06-01,2,E16,train,True,main
+2021-04-04,2021-04-05,2,E17,val,True,main
+2021-06-20,2021-06-21,2,E18,val,False,main
+2021-06-27,2021-06-28,2,E19,val,False,main
+2022-02-24,2022-02-27,2,E20,val,False,main
+2022-03-09,2022-03-10,2,E22,val,False,main
+2022-04-21,2022-04-24,2,E23,val,False,main
+2022-05-26,2022-05-29,2,E24,val,False,main
+2022-07-31,2022-08-01,2,E25,val,True,main
+2022-12-22,2022-12-26,2,E26,val,True,main
+2023-03-02,2023-03-05,2,E27,test,True,main
+2023-03-12,2023-03-13,2,E28,test,True,main
+2023-06-18,2023-06-19,2,E29,test,True,main
+2023-10-29,2023-10-30,2,E30,test,True,main
+2024-01-08,2024-01-09,2,E31,test,True,main
+2024-01-21,2024-01-22,2,E32,test,False,main
+2024-04-25,2024-04-28,2,E33,test,False,main
+2024-05-09,2024-05-12,2,E34,test,False,main
+2024-07-24,2024-07-25,2,E35,test,False,main
+2024-08-06,2024-08-07,2,E36,test,False,main
+2024-08-29,2024-09-01,2,E39,test,False,main
+2025-04-06,2025-04-07,2,E40,test,False,main
+2025-04-10,2025-04-13,2,E41,test,False,main
+2025-05-14,2025-05-15,2,E43,test,False,main
+2025-06-15,2025-06-16,2,E44,test,False,main
+2025-06-24,2025-06-25,2,E45,test,False,main
+2025-07-21,2025-07-22,2,E46,test,False,main
+2025-12-21,2025-12-22,2,E47,test,False,main
+2026-02-15,2026-02-16,2,E48,test,False,main
+2026-03-01,2026-03-02,2,E49,test,False,main
+2026-04-08,2026-04-09,2,E52,test,False,main
+2026-06-15,2026-06-16,2,E53,test,False,main
+2026-07-08,2026-07-09,2,E54,test,False,main
+2013-04-24,2013-04-25,2,E01,train,False,with market reports
+2013-11-26,2013-11-27,2,E02,train,False,with market reports
+2014-01-06,2014-01-07,2,E03,train,False,with market reports
+2015-01-05,2015-01-06,2,E04,train,False,with market reports
+2015-08-24,2015-08-25,2,E05,train,False,with market reports
+2016-06-26,2016-06-27,2,E06,train,False,with market reports
+2016-07-10,2016-07-11,2,E07,train,False,with market reports
+2018-03-12,2018-03-13,2,E08,train,False,with market reports
+2019-01-01,2019-01-02,2,E09,train,False,with market reports
+2019-02-24,2019-02-25,2,E10,train,False,with market reports
+2020-02-24,2020-02-25,2,E11,train,False,with market reports
+2020-03-08,2020-03-09,2,E12 E13,train,False,with market reports
+2020-03-12,2020-03-15,2,E14,train,False,with market reports
+2020-03-19,2020-03-22,2,E15,train,True,with market reports
+2020-05-31,2020-06-01,2,E16,train,True,with market reports
+2021-04-04,2021-04-05,2,E17,val,True,with market reports
+2021-06-20,2021-06-21,2,E18,val,False,with market reports
+2021-06-27,2021-06-28,2,E19,val,False,with market reports
+2022-02-24,2022-02-27,2,E20,val,False,with market reports
+2022-03-07,2022-03-07,1,E21,val,False,with market reports
+2022-03-09,2022-03-10,2,E22,val,False,with market reports
+2022-04-21,2022-04-24,2,E23,val,False,with market reports
+2022-05-26,2022-05-29,2,E24,val,False,with market reports
+2022-07-31,2022-08-01,2,E25,val,True,with market reports
+2022-12-22,2022-12-26,2,E26,val,True,with market reports
+2023-03-02,2023-03-05,2,E27,test,True,with market reports
+2023-03-12,2023-03-13,2,E28,test,True,with market reports
+2023-06-18,2023-06-19,2,E29,test,True,with market reports
+2023-10-29,2023-10-30,2,E30,test,True,with market reports
+2024-01-08,2024-01-09,2,E31,test,True,with market reports
+2024-01-21,2024-01-22,2,E32,test,False,with market reports
+2024-04-25,2024-04-28,2,E33,test,False,with market reports
+2024-05-09,2024-05-12,2,E34,test,False,with market reports
+2024-07-24,2024-07-25,2,E35,test,False,with market reports
+2024-08-06,2024-08-08,3,E37 E36 E38,test,False,with market reports
+2024-08-29,2024-09-01,2,E39,test,False,with market reports
+2025-04-06,2025-04-07,2,E40,test,False,with market reports
+2025-04-10,2025-04-13,2,E41,test,False,with market reports
+2025-05-07,2025-05-07,1,E42,test,False,with market reports
+2025-05-14,2025-05-15,2,E43,test,False,with market reports
+2025-06-15,2025-06-16,2,E44,test,False,with market reports
+2025-06-24,2025-06-25,2,E45,test,False,with market reports
+2025-07-21,2025-07-22,2,E46,test,False,with market reports
+2025-12-21,2025-12-22,2,E47,test,False,with market reports
+2026-02-15,2026-02-16,2,E48,test,False,with market reports
+2026-03-01,2026-03-03,3,E49 E50,test,False,with market reports
+2026-03-08,2026-03-08,1,E51,test,False,with market reports
+2026-04-08,2026-04-09,2,E52,test,False,with market reports
+2026-06-15,2026-06-16,2,E53,test,False,with market reports
+2026-07-08,2026-07-09,2,E54,test,False,with market reports
