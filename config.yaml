@@ -81,6 +81,18 @@ detector:
   threshold_quantile: 0.99     # tau = this quantile of validation-block scores
   model_seeds: [0, 1, 2, 3, 4]
 
+# Choosing window and hidden size (thesis Section 3.8.2). Agreed 2026-12-25 and committed
+# before the first tuning run. Uses the DSEX validation block and the raw-return model only;
+# the chosen pair is then reused for the standardized input and for the source markets.
+# Rule: highest mean event F1; among pairs within one standard error (over model seeds) of
+# the best, the smallest hidden size, then the shortest window.
+tuning:
+  windows: [5, 10, 20]         # none longer than injection.min_gap
+  hidden: [2, 4, 8, 16]        # only pairs with hidden < window are run
+  injection_seeds: [2042, 2043, 2044, 2045, 2046, 2047, 2048, 2049, 2050, 2051,
+                    2052, 2053, 2054, 2055, 2056, 2057, 2058, 2059, 2060, 2061]
+  events_per_type: 3           # validation has 484 days, about half the test block
+
 regimes:
   volatile_quantile: 0.75      # a day is volatile if sigma_t > this quantile of training sigma
 

@@ -265,7 +265,9 @@ expressed as multiples of the local conditional standard deviation, so an inject
 is equally hard to find in calm and volatile periods. Injection uses its own random seed,
 1042 (the base seed of 42 plus 1000), so changing a model's seed never changes the injected
 test set.
-Injected anomalies are used only to test detectors, never to train them.
+No detector is trained on injected anomalies. They are used to test detectors and, in separate
+draws placed in the validation block, to choose the autoencoder's window length and size
+(Section~\ref{sec:tuning}).
 
 The current settings are six events of each type in the test block, with at least 20 clean
 days between events so that no input window contains two of them. A spike adds $\pm k\sigma_t$
@@ -297,7 +299,7 @@ Section~\ref{sec:labels}. The isolation forest uses the same validation-quantile
 as the autoencoder. Including simple baselines matters because large evaluations of time-series anomaly
 detectors find that simple methods are often competitive~\cite{schmidl2022anomaly}.
 
-\subsection{Autoencoder on Raw versus GARCH-Standardized Returns}
+\subsection{Autoencoder on Raw versus GARCH-Standardized Returns}\label{sec:tuning}
 The main model is an LSTM encoder-decoder autoencoder~\cite{malhotra2016lstm}. It reads a
 sliding window of $w$ consecutive daily inputs, compresses it into a fixed-length vector and
 reconstructs the window. It is trained on the training block only, so it learns
@@ -320,8 +322,20 @@ window length, hyperparameters, training data and seeds are identical, so any di
 results comes from the input. The window length and network size are chosen on the
 validation block of the raw-return model and then reused unchanged for the standardized one.
 Validation reconstruction loss alone is not a reliable guide for this choice: on daily
-returns it keeps falling as the network learns to reproduce noise (Chapter~4). The
-selection criterion will be fixed before the DSE experiments.
+returns it keeps falling as the network learns to reproduce noise (Chapter~4).
+
+The settings are therefore chosen by detection performance on the DSEX validation block, using
+injected anomalies. An earlier version of this design used injected anomalies for testing only.
+The rule was changed, and the new one written into the configuration file, before any detector
+was run on DSE data. Windows of 5, 10 and 20 days are combined with 2, 4, 8 and 16 hidden units, keeping only
+pairs with fewer hidden units than days. Each pair is trained with the five model seeds on clean
+training data, and its threshold is set on the clean validation scores. It is then scored on 20 copies of the validation block, each with three
+events of each type and its own injection seed (2042 to 2061), none of which is the test seed.
+The pair with the highest mean event-based $F_1$ is the reference. Among pairs within one standard error of it, measured
+over model seeds, the one with the fewest hidden units is chosen, and then the shortest window. The
+threshold and the injected copies share the same validation days, so these scores only rank
+settings and are not reported as detection results.
+
 A Transformer-based variant~\cite{xu2022anomaly} will be added only if time allows.
 
 \section{Transfer Learning Protocol}\label{sec:transfer}
