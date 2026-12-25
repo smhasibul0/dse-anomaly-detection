@@ -78,7 +78,7 @@ def yahoo_volume(ticker, ret):
         v = arch.data.sp500.load()["Volume"].astype(float)
     else:
         try:
-            v = load_volume(ticker, cfg["data"]["start"], cfg["data"]["end"])
+            v = load_volume(ticker, cfg["data"]["start"], cfg["data"]["end"], cfg["volume"]["yahoo_max_ratio"])
         except Exception as exc:
             print(f"[volume] {ticker}: not available ({exc})")
             return None

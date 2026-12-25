@@ -105,6 +105,8 @@ volume:
   min_days: 15                 # at least this many of them must have volume
   inject_k: [3.0, 6.0]         # volume on half of the injected events: x exp(k * sd), sd = the
                                # training sd of the daily change its last 5 days do not explain
+  yahoo_max_ratio: 30          # index volume more than 30 times above or below its 20-day median
+                               # is a recording error and counts as missing (2026-12-26)
   max_missing: 0.02            # a source index with more missing volume days is dropped
 
 regimes:

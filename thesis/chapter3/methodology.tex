@@ -73,9 +73,12 @@ first index used is the S\&P~500 (\texttt{\^{}GSPC}), daily, from January 2010 t
 earlier is decided when the list of source indices is fixed. Further developed-market indices will be added as transfer sources. The final
 list will be fixed together with the labelling rules, before any detector is scored on the DSE test block.
 
-Daily trading volume of the source indices comes from the same place and is used as the second detector input. It has not
-yet been downloaded. An index with no volume on more than 2\% of its days will not be used as a source for detectors that read
-volume.
+Daily trading volume of the indices comes from the same place and is used as the second detector input. Yahoo Finance
+records a few days at about 1\% of their usual volume (16 and 17 March 2021 for the FTSE~100 and the DAX, 4 March 2024 for the
+DAX), while genuine half-day sessions stay above 8\%. A day whose volume is more than 30 times above or below the median of the
+previous 20 days is therefore treated as missing. An index with volume missing on more than 2\% of its days is not used in
+detectors that read volume. All four source indices pass, with at most 0.4\% of days missing. The NIFTY~50 does not: it has no
+volume before 2013 and 20\% of its days are missing, so the India fallback can only be run on returns.
 
 The preliminary results in Chapter~4 were produced before Yahoo Finance could be reached
 from the development environment. They use the copy of S\&P~500 daily prices that ships with

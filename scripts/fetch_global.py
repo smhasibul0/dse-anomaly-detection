@@ -32,7 +32,7 @@ for t in tickers:
     try:
         s, source = load_prices(t, d["start"], d["end"], allow_offline_fallback=False)
         s = s.dropna()
-        v = load_volume(t, d["start"], d["end"]).reindex(s.index)
+        v = load_volume(t, d["start"], d["end"], cfg["volume"]["yahoo_max_ratio"]).reindex(s.index)
         missing = ~(v > 0)
         sp = cfg["splits"]["yfinance"]
         block = {"train": missing[:sp["train_end"]], "val": missing[(missing.index > sp["train_end"]) & (missing.index <= sp["val_end"])],

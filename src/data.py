@@ -46,13 +46,24 @@ def load_prices(ticker: str, start: str, end: str, allow_offline_fallback: bool 
         return load_bundled_sp500()
 
 
-def load_volume(ticker: str, start: str, end: str) -> pd.Series:
+def drop_bad_volume(v: pd.Series, max_ratio: float, days: int = 20, min_days: int = 15) -> pd.Series:
+    """Set a day's volume to missing if it is zero, or more than `max_ratio` times above or below
+    the median of the previous `days` days. Yahoo has a few days recorded at about 1% of their
+    real volume (FTSE and DAX, 16 and 17 March 2021; DAX, 4 March 2024); half-day sessions stay
+    above 8%. Uses past values only."""
+    x = v.astype(float).where(v > 0)
+    ratio = x / x.shift(1).rolling(days, min_periods=min_days).median()
+    return x.mask((ratio > max_ratio) | (ratio < 1 / max_ratio))
+
+
+def load_volume(ticker: str, start: str, end: str, max_ratio: float) -> pd.Series:
     """Daily volume of a Yahoo Finance index, cached next to the prices as
     <TICKER>_<start>_<end>_volume.csv. Units differ between exchanges; the detectors only use
-    volume relative to its own recent level (src/volume.py). Zeros mean missing."""
+    volume relative to its own recent level (src/volume.py). The cache holds the values as
+    downloaded; zeros and recording errors are set to missing on reading (drop_bad_volume)."""
     cache = RAW / f"{ticker.strip('^')}_{start}_{end}_volume.csv"
     if cache.exists():
-        return pd.read_csv(cache, index_col=0, parse_dates=True).iloc[:, 0]
+        return drop_bad_volume(pd.read_csv(cache, index_col=0, parse_dates=True).iloc[:, 0], max_ratio)
     import yfinance as yf
 
     df = yf.download(ticker, start=start, end=end, auto_adjust=True, progress=False)
@@ -61,7 +72,7 @@ def load_volume(ticker: str, start: str, end: str) -> pd.Series:
     s = df["Volume"].squeeze().rename("volume")
     RAW.mkdir(parents=True, exist_ok=True)
     s.to_csv(cache)
-    return s
+    return drop_bad_volume(s, max_ratio)
 
 
 def log_returns(prices: pd.Series, scale: float = 100.0) -> pd.Series:
