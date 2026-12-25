@@ -6,8 +6,10 @@
 Section~\ref{sec:prelim} reports a preliminary run of the volatility models and statistical
 labels on S\&P~500 data, and Section~\ref{sec:pipeline} a first run of the detectors on the
 same data with injected anomalies. Section~\ref{sec:transfer-prelim} repeats the detector check
-on downloaded S\&P~500 data and runs the transfer experiment with India as the target. All were
-run before any usable DSE data were available, and their numbers are not the thesis results. The chapter then
+on downloaded S\&P~500 data and runs the transfer experiment with India as the target. These three were
+run before any usable DSE data were available, and their numbers are not the thesis results.
+Section~\ref{sec:dse-vol} gives the first fits on DSE data, which fix the volatility model for the
+main experiments. The chapter then
 states the expected outcome for each hypothesis. The main results will be added once the
 experiments have been run.
 
@@ -201,7 +203,7 @@ They still beat the raw-input autoencoder on event $F_1$, which agrees with the 
 that simple detectors are often competitive~\cite{schmidl2022anomaly}. The isolation forest
 performed worst on every measure.
 
-Figure~\ref{fig:pipeline} shows why the raw-input model loses precision. Its flags gather
+Figure~\ref{fig:pipeline-check} shows why the raw-input model loses precision. Its flags gather
 in early 2016, February to April 2018 and the last quarter of 2018, the periods that make
 up the volatile regime below, and many of them fall on days with large real returns and no
 injected anomaly. The standardized-input model's flags are spread more evenly.
@@ -213,7 +215,7 @@ injected anomaly. The standardized-input model's flags are spread more evenly.
 injected anomalies shaded (top), and reconstruction errors of the autoencoder on raw returns
 (middle) and on GJR-standardized residuals (bottom) for seed 0. Dashed lines are the
 thresholds set on the validation block; red points are flagged days.}
-\label{fig:pipeline}
+\label{fig:pipeline-check}
 \end{figure}
 
 The detectors differ by anomaly type. For seed 0, both autoencoders found all six spikes.
@@ -271,7 +273,7 @@ expected effect of standardization can appear. It is not yet evidence for H1.
 This section reports the first runs on downloaded data: the detector pipeline check on
 the S\&P~500 from 2010 to 2025, and the transfer experiment of Section~\ref{sec:transfer}
 with the four candidate source indices and the NIFTY~50 as target. India is the fallback
-market of Section~\ref{sec:dse-data}, used here because the DSE pull is not yet complete.
+market of Section~\ref{sec:dse-data}, used here because the DSE pull was not complete when the runs were made.
 The runs were made in Google Colab on a T4 GPU; outputs are in
 \texttt{reports/ae\_pipeline\_check/GSPC/} and \texttt{reports/transfer/NSEI/}. Window length
 and network size are the untuned values of Section~\ref{sec:pipeline}, so these are not thesis
@@ -306,8 +308,8 @@ volatility model removes most of the change in scale between periods.
 
 This is the effect H1 is about, appearing through the threshold rather than through the
 false-alarm rate. A detector on raw returns calibrated in one volatility regime does not carry
-over to another. It also matters for the DSE, whose split dates have not yet been set: a
-validation block much more volatile or much calmer than the test block will produce the same
+over to another. It also guided the choice of DSE split dates (Chapter~\ref{ch:method}): a
+validation block much more volatile or much calmer than the test block would produce the same
 failure for raw inputs.
 
 \subsection{Transfer to the NIFTY~50}
@@ -367,8 +369,116 @@ anomalies. The autoencoders are untuned, and the standardized-input models stopp
 years; a different split could reduce it, and the thesis will report it as a property of
 threshold calibration rather than of the raw-input network itself.
 
+\section{DSE Split Dates and Volatility Model}\label{sec:dse-vol}
+This section reports the first fits on DSE data. They use the DSEX training and validation
+blocks only (Table~\ref{tab:dse-blocks}); test-block returns are removed before any model is
+fitted. The script is \texttt{scripts/04\_dse\_volatility.py}, and its outputs are saved in the
+folder \texttt{reports/dse\_volatility/}.
+
+\subsection{Returns Are Autocorrelated}
+With the constant mean used for the other markets, no model passes the validation rule of
+Section~\ref{sec:vol-model}. The variance equations are not the problem: on validation the
+smallest Ljung-Box p-value for $z_t^2$ is above 0.5 for all three. The failure is in $z_t$
+itself, where the 10-lag test gives p-values of about 0.001 on validation and below
+$10^{-26}$ on training. DSEX returns are partly predictable from the previous day. Their
+first-order autocorrelation is 0.14 in training and 0.11 in validation, and between 0.12 and
+0.26 in every year from 2014 to 2020.
+
+The rule was written with a constant mean in mind, so the mean equation was changed after
+this failure was seen. Table~\ref{tab:dse-mean} compares autoregressive means of order 0
+to 5. One lag has the lowest training BIC for all three models, 59 to 61 points below the
+constant mean, with $\phi$ about 0.20. The validation rule was then applied again without
+change.
+
+\begin{table}[H]
+\caption{Mean equation for DSEX: training BIC, and 10-lag Ljung-Box p-value of $z_t$ on validation.}
+\label{tab:dse-mean}
+\begin{center}
+\small
+\begin{tabular}{crrrrrr}
+\hline
+ & \multicolumn{2}{c}{GARCH} & \multicolumn{2}{c}{EGARCH} & \multicolumn{2}{c}{GJR} \\
+AR lags & BIC & p & BIC & p & BIC & p \\
+\hline
+0 & 4126.4 & 0.001 & 4098.1 & 0.002 & 4117.0 & 0.001 \\
+1 & 4067.5 & 0.048 & 4038.8 & 0.100 & 4055.8 & 0.091 \\
+2 & 4074.2 & 0.068 & 4045.7 & 0.124 & 4062.6 & 0.116 \\
+3 & 4073.2 & 0.420 & 4043.3 & 0.633 & 4061.2 & 0.599 \\
+4 & 4073.9 & 0.756 & 4043.6 & 0.883 & 4061.8 & 0.865 \\
+5 & 4074.6 & 0.576 & 4043.7 & 0.728 & 4062.3 & 0.754 \\
+\hline
+\end{tabular}
+\end{center}
+\small All rows are fitted on the same observations, so BIC values are comparable.
+\end{table}
+
+\subsection{Model Choice}
+With the AR(1) mean, EGARCH and GJR pass on validation, with smallest p-values of 0.100 and
+0.091, and GARCH narrowly fails at 0.048. EGARCH is therefore chosen. It also has the lowest
+training BIC (4048.9, against 4065.7 for GJR and 4077.3 for GARCH). The margin over GJR is
+small. EGARCH won on training BIC for the S\&P~500 as well and then failed on its test block
+(Section~\ref{sec:prelim}), so the DSE choice will be checked once on the test block when the
+final results are produced.
+
+In the chosen model $\beta$ is 0.943, $\gamma$ is $-0.072$ and $\nu$ is 11.7. The negative
+$\gamma$ means that falls raise volatility more than rises, as on the S\&P~500, where the
+estimate was $-0.137$. The AR(1) mean does not remove all the autocorrelation in training: the 10-lag
+test on $z_t$ still rejects there (p $< 10^{-6}$). At least four or five lags are needed
+before that value rises towards 0.05, and BIC does not support them.
+
+\subsection{Frozen Parameters Are Kept}
+Table~\ref{tab:dse-refit} compares the frozen EGARCH filter with quarterly re-estimation on the
+validation block. Both re-estimated versions gave a lower log score than the frozen filter, so
+by the rule of Section~\ref{sec:vol-model} the frozen filter stays. The same holds for GARCH and
+GJR.
+
+\begin{table}[H]
+\caption{Re-estimation schemes for AR(1)-EGARCH on the DSEX validation block.}
+\label{tab:dse-refit}
+\begin{center}
+\begin{tabular}{lrrrr}
+\hline
+Scheme & Smallest p-value & SD of $z_t$ & Log score & DM p-value \\
+\hline
+Frozen    & 0.100 & 1.009 & $-1.1230$ & -- \\
+Expanding & 0.099 & 1.001 & $-1.1244$ & 0.99 \\
+Rolling   & 0.096 & 1.000 & $-1.1279$ & 0.91 \\
+\hline
+\end{tabular}
+\end{center}
+\small DM p-value: one-sided Diebold-Mariano test that the scheme has a higher log score than the
+frozen filter.
+\end{table}
+
+\subsection{First Look at Statistical Flags}
+With $p=0.002$ the cutoff is $|z_t|>3.60$. Over the 2{,}361 training and validation days about
+five flags are expected, and the rule gives five: 25 May 2015, 9 March 2020, 9 August 2020,
+3 January 2021 and 10 October 2022. The raw rule flags 26 days, of which 11 are in 2013 and 10
+in 2020 (Figure~\ref{fig:dse-vol}). This is the pattern seen on the S\&P~500, now on the
+target market.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{chapter4/figures/dse_volatility.png}
+\caption[DSEX returns, EGARCH volatility and flagged days.]{DSEX training and validation
+(shaded) blocks: returns with raw z-score flags (top), AR(1)-EGARCH conditional volatility with
+frozen parameters (middle), and standardized residuals with flags beyond $|z|>3.60$ (bottom).}
+\label{fig:dse-vol}
+\end{figure}
+
+The largest move in the sample is not flagged. On 19 March 2020, the day floor prices were
+introduced~\cite{tbs2021floorlifted}, DSEX rose by 9.8\% in log terms. The days before had been so
+turbulent that the standardized residual was only 3.2. A regulatory intervention of
+this size has to come from the known-event labels, which is the reason for keeping them as a
+separate source.
+
+\subsection{What Remains Before Detectors Run on the DSE}
+Two rules are still open: the list of known market events, and the criterion for choosing the
+autoencoder's window length and size. No detector will be scored on the DSE test block until
+both are fixed.
+
 \section{Expected Outcomes}
-The main experiments have not been run. This section states what each hypothesis predicts
+The detector experiments on the DSE have not been run. This section states what each hypothesis predicts
 and what result would count against it, so that the results can be judged against
 expectations fixed in advance.
 
@@ -395,8 +505,7 @@ also be informative: it would suggest that point adjustment matters less when mo
 last a single day.
 
 \section{Main Results}
-\todo{To be added after the experiments: volatility model selection on DSE
-data, baseline results, the raw versus standardized autoencoder comparison, transfer
+\todo{To be added after the experiments: baseline results, the raw versus standardized autoencoder comparison, transfer
 results, the regime analysis and the evaluation gap.}
 
 \section{Summary of the Chapter}
@@ -409,5 +518,7 @@ volatile periods, and showed that validation reconstruction loss cannot be used 
 to choose the autoencoder's settings. On downloaded data with 2019 to 2021 as the validation
 block, raw-input detectors calibrated on validation scores flagged almost nothing in the test
 years, standardized inputs held up, zero-shot transfer to India matched a detector trained on
-India alone, and a fixed threshold on raw returns beat every autoencoder. The expected outcomes above set the criteria against which the main results will be
+India alone, and a fixed threshold on raw returns beat every autoencoder. On DSEX, returns are
+autocorrelated, so the mean equation has one autoregressive lag; the validation rule then chose
+EGARCH, and re-estimating it every quarter did not improve on frozen parameters. The expected outcomes above set the criteria against which the main results will be
 judged.

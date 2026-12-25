@@ -13,7 +13,9 @@ complete: DSE data sources have been identified, 23 papers have been reviewed, t
 repository is set up, and a first volatility model run on S\&P~500 data has shaped the
 design. The detection and transfer code has also been written and run: the detectors on S\&P~500
 data with injected anomalies, and the transfer experiment with India as the target
-(Section~\ref{sec:transfer-prelim}).
+(Section~\ref{sec:transfer-prelim}). DSEX has since been downloaded from its launch in 2013,
+and its split dates and volatility model are fixed (Section~\ref{sec:dse-vol}). The stock
+histories are still incomplete.
 
 \section{Work Plan}
 The work proceeds in five phases, numbered 0 to 4, each ending with a milestone that must be reached before
@@ -27,7 +29,7 @@ the next phase depends on it. Table~\ref{tab:plan} lists them in order.
 \hline
  & Phase & Work & Milestone \\
 \hline
-0 & Validation & DSE data sources identified (download not yet run); literature review
+0 & Validation & DSE data sources identified; literature review
 of 23 papers; first GARCH run; code repository and seed policy & Scope agreed with the
 supervisor \\
 1 & Proposal and setup & Research questions and hypotheses; global and DSE data collection;
@@ -91,5 +93,6 @@ All three members write the thesis, with one member responsible for final integr
 \section{Concluding Remarks}
 The preliminary run already shows the problem the thesis addresses: on raw returns, a
 statistical rule flags crisis years, while on standardized returns it flags days that were
-unusual for their own period. The next step is the DSE data pull, followed by the labelling
-rules, which will be fixed before any detector is trained.
+unusual for their own period. The same contrast appears on DSEX. The next step is to finish the
+labelling rules and the tuning criterion, which will be fixed before any detector is trained on
+DSE data.

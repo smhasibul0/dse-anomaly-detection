@@ -22,16 +22,21 @@ splits:
   offline_fallback:
     train_end: "2012-12-31"
     val_end: "2015-12-31"
-  # DSE dates are fixed after the pull and QC (thesis Section 3.5); scripts refuse to run on
-  # the DSE until both are set.
+  # Fixed 2026-12-25 from scripts/dse_split_report.py, before any DSE volatility model or
+  # detector was fitted (thesis Section 3.5). Of the nine candidate splits this one has the
+  # closest block volatilities: val/train 0.94 and test/val 0.94 (annualised std).
   dse:
-    train_end: null
-    val_end: null
+    train_end: "2020-12-31"
+    val_end: "2022-12-31"
 
 garch:
   returns_scale: 100           # percent log returns, keeps the optimiser well conditioned
   mean: "Constant"
   dist: "t"                    # Student-t innovations
+  # DSEX returns are autocorrelated and no constant-mean model passes the validation rule,
+  # so the DSE mean equation is AR(1). Lag chosen by training BIC over 0 to 5
+  # (scripts/04_dse_volatility.py). Other markets keep the constant mean.
+  dse_mean_lags: 1
   models: ["GARCH", "EGARCH", "GJR"]
   diag_lags: [10, 20]
   # Model selection uses the validation block only, never training BIC alone.
@@ -40,6 +45,15 @@ garch:
   # smallest validation p-value is largest. Rule set after the first S&P 500
   # run; applied unchanged to DSE data.
   select_alpha: 0.05
+  # Re-estimation schemes compared on the validation block (thesis Section 3.6). Rule
+  # written before the comparison was run: the frozen filter stays unless a scheme passes
+  # the same diagnostics AND its mean one-day-ahead log score beats the frozen filter's in
+  # a one-sided Diebold-Mariano test (Newey-West variance) at refit.alpha.
+  refit:
+    every: 63                  # trading days between re-fits, about one quarter
+    rolling_window: 1000       # trading days used by the rolling scheme
+    alpha: 0.05
+    hac_lags: 5
 
 labels_first_look:
   # Two-sided tail probability under the fitted standardized Student-t.
@@ -69,6 +83,13 @@ detector:
 
 regimes:
   volatile_quantile: 0.75      # a day is volatile if sigma_t > this quantile of training sigma
+
+  # Market-wide BSEC floor prices: first and last trading day under each rule. Dates from
+  # press reports of the orders (thesis Section 3.4), still to be checked against the orders.
+  # Used for block counts now; the detector scripts do not yet report this regime.
+  dse_floor_price:
+    - ["2020-03-19", "2021-06-17"]
+    - ["2022-07-31", "2024-01-18"]
 
 # Transfer protocol (thesis Section 3.9). Source detectors are trained on the pooled
 # training blocks of the source indices and early-stopped on their pooled validation

@@ -92,10 +92,11 @@ def prepare(name: str, ret: pd.Series, split: pd.Series, source: str, cfg: dict,
     """Fit the volatility models, choose one on validation, build both inputs and (if
     inject_seed is given) a test block with injected anomalies."""
     g = cfg["garch"]
+    lags = g["dse_mean_lags"] if source == "dse" else 0
     is_train = split == "train"
     fits, diag_rows = {}, []
     for vol in g["models"]:
-        tr, full = fit_on_train(ret, is_train, vol, g["mean"], g["dist"])
+        tr, full = fit_on_train(ret, is_train, vol, g["mean"], g["dist"], lags)
         fits[vol] = (tr, full)
         for blk in BLOCKS:
             diag_rows.append({"model": vol, "block": blk,
@@ -108,12 +109,15 @@ def prepare(name: str, ret: pd.Series, split: pd.Series, source: str, cfg: dict,
     m_tr, s_tr = ret[is_train].mean(), ret[is_train].std()
     if inject_seed is not None:
         ret_inj, label, events = inject(ret, sigma, split == "test", cfg["injection"], inject_seed)
-        z_inj = refilter(ret_inj, tr, vol_name, g["mean"], g["dist"]).std_resid
+        z_inj = refilter(ret_inj, tr, vol_name, g["mean"], g["dist"], lags).std_resid
     else:
         ret_inj, label, events, z_inj = ret, pd.Series(False, index=ret.index), pd.DataFrame(), full.std_resid
+    # an AR mean leaves the first `lags` days without a residual; drop them from every series
+    k = slice(lags, None)
     return Market(
-        name=name, source=source, ret=ret, ret_inj=ret_inj, split=split, vol_name=vol_name, vol_fit=tr, sigma=sigma,
-        inputs={"raw": (ret - m_tr) / s_tr, "std": full.std_resid},
-        inputs_inj={"raw": (ret_inj - m_tr) / s_tr, "std": z_inj},
-        label=label, events=events, nu=float(tr.params["nu"]),
+        name=name, source=source, ret=ret.iloc[k], ret_inj=ret_inj.iloc[k], split=split.iloc[k],
+        vol_name=vol_name, vol_fit=tr, sigma=sigma.iloc[k],
+        inputs={"raw": ((ret - m_tr) / s_tr).iloc[k], "std": full.std_resid.iloc[k]},
+        inputs_inj={"raw": ((ret_inj - m_tr) / s_tr).iloc[k], "std": z_inj.iloc[k]},
+        label=label.iloc[k], events=events, nu=float(tr.params["nu"]),
     )

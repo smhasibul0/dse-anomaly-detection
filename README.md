@@ -31,6 +31,7 @@ src/data.py           download (yfinance, with offline fallback), log returns, t
 src/garch.py          GARCH / EGARCH / GJR fit on train, frozen-param filter, diagnostics
 scripts/fetch_dse.py  pull DSEX + DSE stocks (bdshare, unadjusted)
 scripts/qc_dse.py     DSE quality report, bonus-adjustment detection, back-adjusted prices
+scripts/04_dse_volatility.py  DSEX mean equation, volatility model and re-fit scheme (train + validation only)
 scripts/01_first_garch.py   first end-to-end GARCH run
 reports/              tables and figures written by scripts
 literature/literature_review.csv   shared reading table

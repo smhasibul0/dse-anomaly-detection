@@ -1,0 +1,11 @@
+,value
+model,EGARCH
+ar_lags,1
+scheme,frozen
+bic_winner,EGARCH
+min_val_p,0.10037618252162755
+nu,11.72425522792226
+cutoff_z,3.600883570250055
+flags_z,5
+flags_raw,26
+expected_flags,4.722

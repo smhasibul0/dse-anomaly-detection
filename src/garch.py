@@ -19,11 +19,20 @@ SPECS = {
 }
 
 
-def fit_on_train(ret: pd.Series, is_train: pd.Series, name: str, mean="Constant", dist="t"):
+def model_kw(name: str, mean="Constant", dist="t", lags: int = 0) -> dict:
+    """Arguments for arch_model. lags > 0 replaces the constant mean with an AR(lags) mean;
+    the first `lags` residuals and volatilities are then NaN."""
+    kw = dict(mean=mean, dist=dist, **SPECS[name])
+    if lags:
+        kw.update(mean="AR", lags=lags)
+    return kw
+
+
+def fit_on_train(ret: pd.Series, is_train: pd.Series, name: str, mean="Constant", dist="t", lags: int = 0):
     """Fit on train rows, then filter the whole series with the frozen params."""
-    spec = SPECS[name]
-    train_res = arch_model(ret[is_train], mean=mean, dist=dist, **spec).fit(disp="off")
-    full_model = arch_model(ret, mean=mean, dist=dist, **spec)
+    kw = model_kw(name, mean, dist, lags)
+    train_res = arch_model(ret[is_train], **kw).fit(disp="off")
+    full_model = arch_model(ret, **kw)
     full_res = full_model.fix(train_res.params)
     return train_res, full_res
 
@@ -53,10 +62,10 @@ def std_t_threshold(nu: float, tail_prob: float) -> float:
     return float(q * np.sqrt((nu - 2) / nu))
 
 
-def refilter(ret: pd.Series, train_res, name: str, mean="Constant", dist="t"):
+def refilter(ret: pd.Series, train_res, name: str, mean="Constant", dist="t", lags: int = 0):
     """Run frozen training parameters over another return series (e.g. one with injected
     anomalies). sigma_t still depends only on returns up to t-1."""
-    return arch_model(ret, mean=mean, dist=dist, **SPECS[name]).fix(train_res.params)
+    return arch_model(ret, **model_kw(name, mean, dist, lags)).fix(train_res.params)
 
 
 def select_on_validation(diag: pd.DataFrame, alpha: float = 0.05) -> tuple[str, pd.Series]:

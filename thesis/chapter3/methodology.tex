@@ -8,10 +8,9 @@ This chapter describes the proposed data pipeline, volatility models, anomaly la
 detectors and evaluation protocol. The study is quantitative and experimental. Two
 comparisons drive it: a detector trained on raw returns against the same detector trained
 on GARCH-standardized returns, and a detector trained on global market indices and applied
-to the Dhaka Stock Exchange (DSE) against one trained on DSE data. So far the DSE data
-sources have been identified and the first volatility model run (Chapter~4) has been
-carried out; the DSE download has not yet been run. The rest of the chapter describes the
-proposed design.
+to the Dhaka Stock Exchange (DSE) against one trained on DSE data. The DSE index has been
+downloaded, its split dates are fixed and its volatility model has been chosen
+(Section~\ref{sec:dse-vol}). No detector has yet been run on DSE data.
 
 \section{Research Design}
 The study follows a deductive, experimental design: each hypothesis in Chapter~1 is
@@ -119,13 +118,17 @@ the GARCH optimiser well conditioned.
 DSE prices need four corrections before returns are computed.
 
 \textbf{Floor prices.} The Bangladesh Securities and Exchange Commission (BSEC) imposed
-minimum prices from about March 2020 to June 2021 and again from July 2022 to January 2024,
-with partial lifting in December 2022 and reimposition in March 2023. During these periods
+minimum prices on 19 March 2020, removed them in stages from April 2021 and lifted the last
+ones on 17 June 2021~\cite{tbs2021floorlifted}. It imposed them again on 28 July
+2022~\cite{tbs2022floorreturns}, freed 169 companies that December, reimposed the floor on
+them in March 2023~\cite{bonikbarta2026floor}, and withdrew it for all but 35 stocks on 18
+January 2024~\cite{dailystar2024floor}. The second order was announced after trading, so the two floor-price periods
+are taken as 19 March 2020 to 17 June 2021 and 31 July 2022 to 18 January 2024. Two companies were still under
+a floor in June 2026~\cite{bonikbarta2026floor}, which matters only for stock-level series. During these periods
 many stocks printed the same close with near-zero volume for months. Such flat runs are not
 calm markets and must not be treated as normal behaviour. They are flagged as a separate
-regime, and results are reported with and without them. The dates above come from press
-reports at month level and will be checked against BSEC orders before the label rules are
-fixed.
+regime, and results are reported with and without them. The dates come from press
+reports and will be checked against the BSEC orders before the label rules are fixed.
 
 \textbf{Bonus shares and other corporate actions.} DSE prices are not adjusted, and
 Bangladeshi firms issue bonus shares often, so raw closes fall sharply on record dates. The
@@ -148,10 +151,40 @@ used to fit or tune anything evaluated on an earlier one. For the S\&P~500 from
 \texttt{yfinance}, the training block ends on 31 December 2018, validation covers 2019 to
 2021, and the test block is everything from 2022 on. For the preliminary run on the bundled
 1999 to 2018 series, training covers 1999 to 2012, validation 2013 to 2015 and test 2016 to
-2018. DSE split dates will be fixed after the pull, so that each block contains both
-calm and volatile periods and the floor-price periods can be excluded or reported
-separately without emptying any block. The dates are written into the configuration file
-before any detector is trained.
+2018.
+
+For DSEX the training block ends on 31 December 2020, validation covers 2021 and 2022, and
+the test block runs from January 2023 to 2 December 2026. These dates were chosen from nine
+candidates that end training between 2017 and 2021 and give validation two or three years.
+The India experiment showed that a validation block much more volatile than the
+test block makes validation-based thresholds useless for raw inputs
+(Section~\ref{sec:transfer-prelim}). The candidate with the closest block volatilities was
+therefore taken: annualised volatility is 13.9\% in training, 13.0\% in validation and
+12.3\% in test. This choice used the volatility of the test block, but no model, label or
+detector result. It was written into the configuration file before any model was fitted to
+DSE data.
+
+\begin{table}[H]
+\caption{DSEX blocks: number of daily returns inside and outside floor-price periods.}
+\label{tab:dse-blocks}
+\begin{center}
+\begin{tabular}{llrrr}
+\hline
+Block & Period & Normal & Floor price & Total \\
+\hline
+Training   & Jan 2013 to Dec 2020 & 1{,}724 & 153 & 1{,}877 \\
+Validation & Jan 2021 to Dec 2022 & 267 & 217 & 484 \\
+Test       & Jan 2023 to Dec 2026 & 683 & 257 & 940 \\
+\hline
+\end{tabular}
+\end{center}
+\end{table}
+
+Every block keeps more than 250 days when floor-price days are left out
+(Table~\ref{tab:dse-blocks}). The match in overall volatility hides one difference. The test
+block starts with a year under floor prices in which the index barely moved, with an
+annualised volatility of 3.2\% in 2023, so test results have to be reported with and without
+the floor-price days.
 
 \section{Volatility Modelling and Standardization}\label{sec:vol-model}
 Each return is modelled as a constant mean plus an innovation, $r_t = \mu + \varepsilon_t$,
@@ -170,6 +203,12 @@ EGARCH(1,1,1)~\cite{nelson1991conditional}:
 \begin{equation}
 \ln\sigma_t^2 = \omega + \alpha\left(|e_{t-1}| - \sqrt{2/\pi}\right) + \gamma\, e_{t-1} + \beta\ln\sigma_{t-1}^2 .
 \end{equation}
+For the DSE the constant mean is replaced by a first-order autoregressive one,
+$r_t = \mu + \phi\, r_{t-1} + \varepsilon_t$. DSEX returns are autocorrelated, and no model
+with a constant mean passes the residual tests below (Section~\ref{sec:dse-vol}). The lag
+length is the one with the lowest training-block BIC among 0 to 5. The other markets keep the
+constant mean.
+
 In GJR a positive $\gamma$, and in EGARCH a negative $\gamma$, means that negative returns
 raise volatility more than positive returns of the same size.
 
@@ -177,7 +216,7 @@ Parameters are estimated by maximum likelihood on the training block only. The f
 parameters are then held fixed and the model is run forward over the whole series as a
 one-step-ahead filter, so $\sigma_t$ on any validation or test day depends only on returns
 up to day $t-1$ and on parameters estimated from training data. The standardized residual
-is $z_t = (r_t - \mu)/\sigma_t$. All models are fitted with the \texttt{arch} Python package.
+is $z_t = \varepsilon_t/\sigma_t$. All models are fitted with the \texttt{arch} Python package.
 
 Model adequacy is checked on each block separately with Ljung-Box tests~\cite{ljung1978measure}
 on $z_t$ and $z_t^2$ at 10 and 20 lags, an ARCH-LM test at 10 lags, and a Jarque-Bera test
@@ -188,10 +227,14 @@ exceeds 0.05. Among passing models, the one whose smallest validation p-value is
 kept. The Jarque-Bera test is not part of the rule, since normality is rejected by design
 under Student-$t$ innovations.
 
-The frozen-parameter filter is the default. Before labels are fixed, it will be compared
-with rolling and expanding re-estimation, in which parameters are re-fitted at fixed
-intervals on data up to the re-fit date only. The comparison uses the validation block, and
-the chosen scheme is written into the configuration file with the labelling rules.
+The frozen-parameter filter is the default. For the DSE it is compared on the validation
+block with expanding and rolling re-estimation, in which parameters are re-fitted every 63
+trading days on returns before the re-fit date only; the rolling scheme uses the last
+1{,}000 returns. Schemes are compared by their log score, the mean log density they give to
+each day's return one day ahead. The frozen filter is replaced only if another scheme passes the
+residual tests and has a higher log score by a one-sided Diebold-Mariano
+test~\cite{diebold1995comparing} at the 5\% level. This rule was written into the
+configuration file before the comparison was run.
 
 \section{Anomaly Label Construction}\label{sec:labels}
 
@@ -377,6 +420,9 @@ confirmed.
 
 \section{Limitations of the Methodology}
 The data are daily, so anomalies that begin and end within a trading day are invisible.
+For the DSE the standardized input also has the predictable part of the return removed by the
+autoregressive mean, so a difference between raw and standardized inputs there cannot be
+credited to volatility scaling alone.
 DSE prices are distorted by floor-price regimes and price limits, and the corporate-action
 adjustment relies on an inferred rule. Statistical labels depend on the chosen volatility
 model and threshold, and real manipulation cases on the DSE are not publicly labelled, so

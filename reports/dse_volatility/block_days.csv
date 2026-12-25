@@ -1,0 +1,4 @@
+row_0,normal_days,floor_price_days
+train,1724,153
+val,267,217
+test,683,257
