@@ -1,0 +1,9 @@
+input,model,flags,floor 1,floor 2,outside
+raw,magnitude,5,3,1,1
+raw,linear AE,5,3,1,1
+std,magnitude,5,3,1,1
+std,linear AE,5,2,2,1
+raw+vol,magnitude,5,4,1,0
+raw+vol,linear AE,5,3,1,1
+std+vol,magnitude,5,2,2,1
+std+vol,linear AE,5,2,2,1

@@ -657,9 +657,60 @@ repeats this pattern, the thesis will conclude that a deep network is not needed
 settings were not searched further after this result, because continuing until the network wins would make the comparison
 meaningless.
 
+\subsection{Scores Without Floor-Price Days}\label{sec:floor-val}
+The scoring rule for floor-price days (Section~\ref{sec:seeds}) was fixed before it was applied, and was then tried on the same
+validation copies and detectors. Of the 180 injected events, 94 fall outside floor-price days and 86 inside. The scores on all days are
+unchanged from Table~\ref{tab:adds}.
+
+\begin{table}[H]
+\caption{Event-based scores on the DSEX validation block, on all days and without floor-price days (20-day window, code size 2).}
+\label{tab:floor-val}
+\begin{center}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrrrrrr}
+\hline
+ & & \multicolumn{2}{c}{$F_1$} & \multicolumn{2}{c}{Precision} & \multicolumn{2}{c}{Recall} \\
+Input & Detector & All & Without & All & Without & All & Without \\
+\hline
+Raw & Magnitude score & 0.549 & 0.582 & 0.56 & 0.74 & 0.54 & 0.49 \\
+ & Linear autoencoder & 0.526 & 0.569 & 0.53 & 0.69 & 0.54 & 0.51 \\
+ & LSTM autoencoder & 0.526 & 0.568 & 0.53 & 0.71 & 0.53 & 0.49 \\
+Standardized & Magnitude score & 0.532 & 0.574 & 0.56 & 0.71 & 0.52 & 0.50 \\
+ & Linear autoencoder & 0.550 & 0.608 & 0.54 & 0.73 & 0.56 & 0.54 \\
+ & LSTM autoencoder & 0.565 & 0.668 & 0.56 & 0.97 & 0.57 & 0.54 \\
+Raw, volume & Magnitude score & 0.604 & 0.678 & 0.61 & 0.95 & 0.61 & 0.56 \\
+ & Linear autoencoder & 0.647 & 0.673 & 0.61 & 0.72 & 0.70 & 0.67 \\
+ & LSTM autoencoder & 0.615 & 0.688 & 0.58 & 0.83 & 0.66 & 0.62 \\
+Standardized, volume & Magnitude score & 0.591 & 0.694 & 0.60 & 0.87 & 0.59 & 0.60 \\
+ & Linear autoencoder & 0.614 & 0.679 & 0.55 & 0.72 & 0.69 & 0.68 \\
+ & LSTM autoencoder & 0.593 & 0.651 & 0.54 & 0.69 & 0.66 & 0.64 \\
+\hline
+\end{tabular}
+\end{center}
+\small Means over 20 injected copies and, for the LSTM, five model seeds. A copy has nine events, of which three to six
+are inside floor-price periods, so scores of single copies are coarse.
+\end{table}
+
+Every detector scores higher without floor-price days, by 0.03 to 0.10, and the gain comes from precision. Recall is about the same or
+slightly lower. This rests on very few days. The threshold is the 99th percentile of clean validation scores, so each detector flags
+about five clean days, mostly the same ones in every copy. For the magnitude score and the linear autoencoder, whose clean flags were
+counted, four or five of the five lie in floor-price periods, although these periods hold 45\% of the validation days.
+
+The reason is probably turbulence rather than frozen prices. From January to June 2021 the DSEX had an annualised volatility of
+17.5\%, against 12.4\% outside floor-price days, and more than half of its days were volatile by the definition
+of Section~\ref{sec:seeds}. From August to December 2022 it was 9.4\%. The floor-price year in the test block is
+different again, with a volatility of 3.2\% in 2023 (Section~\ref{sec:splits}). The validation result therefore does not say what
+to expect there.
+
+Leaving out floor-price days does not change the answer on the network. With volume as a second input it
+is ahead of the other two detectors by 0.010 and 0.015 on raw returns, less than the two standard errors required (0.018),
+and behind both on standardized returns. On standardized returns alone it passes the rule, as it did on all days. No setting was changed after these results.
+
 \subsection{What Remains Before Detectors Run on the DSE}
 The list of known market events has been drafted (Section~\ref{sec:labels}) but a team member has not yet checked it against its
-sources. No detector will be scored on the DSE test block until that check is complete.
+sources. The evaluation script scores injected anomalies only, so scoring against known events and against statistical labels
+still has to be written, and the isolation forest has to be added to it. No detector will be scored on the DSE test block until all of this is done.
 
 \section{Expected Outcomes}
 The detector experiments on the DSE have not been run. This section states what each hypothesis predicts
@@ -707,5 +758,6 @@ autocorrelated, so the mean equation has one autoregressive lag; the validation 
 EGARCH, and re-estimating it every quarter did not improve on frozen parameters. Tuning on DSEX validation data chose a 20-day window and 2
 hidden units, a network so small that on returns alone its score is close to the size of the day's move. With
 trading volume as a second input all detectors improved, but a linear autoencoder of the same size
-scored higher than the LSTM on validation data. The expected outcomes above set the criteria against which the main results will be
+scored higher than the LSTM on validation data. All detectors scored higher once floor-price days were left out,
+a result that rests on about five flagged days. The expected outcomes above set the criteria against which the main results will be
 judged.

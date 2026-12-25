@@ -1,0 +1,4 @@
+group,first,last,days,annual_volatility,volatile_share
+floor 1,2021-01-03,2021-06-17,113,17.5386,0.5487
+floor 2,2022-07-31,2022-12-29,104,9.3842,0.0865
+outside,2021-06-20,2022-07-28,267,12.3561,0.2622

@@ -1,0 +1,4 @@
+model,window,hidden,event_f1,sd,recall,precision,f1_price_only,recall_price_only,f1_with_volume,recall_with_volume,flags,f1_no_floor,recall_no_floor,precision_no_floor,f1_floor,recall_floor,precision_floor,false_alarms_calm,false_alarms_volatile,false_alarms_floor,epochs,val_loss,rec_return,rec_volume,se,within_1se,chosen
+LSTM AE,20,2,0.59287,0.01196,0.66111,0.54349,0.35359,0.49033,0.56748,0.84717,16.69,0.65095,0.63783,0.69325,0.50929,0.674,0.42152,0.00694,0.0126,0.02887,256.6,0.7149,0.04481,0.58641,0.00535,True,True
+linear AE,20,2,0.61408,,0.69444,0.55309,0.35162,0.49583,0.59323,0.90667,17.95,0.67949,0.68333,0.71651,0.52561,0.70167,0.43058,0.00826,0.01476,0.02892,,,,,,False,False
+magnitude,20,0,0.59141,,0.59444,0.59624,0.37087,0.43,0.59157,0.76583,12.45,0.69365,0.59833,0.87333,0.46462,0.56333,0.40726,0.00191,0.0,0.02016,,,,,,False,False

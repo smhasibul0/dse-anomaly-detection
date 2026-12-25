@@ -1,0 +1,17 @@
+input,days,baseline,difference,two_se,passes
+raw,all,magnitude,-0.02251,0.00879,False
+raw,all,linear AE,0.00069,0.00879,False
+raw,without floor price,magnitude,-0.01412,0.01146,False
+raw,without floor price,linear AE,-0.00145,0.01146,False
+std,all,magnitude,0.03335,0.00291,True
+std,all,linear AE,0.01533,0.00291,True
+std,without floor price,magnitude,0.09349,0.01051,True
+std,without floor price,linear AE,0.05939,0.01051,True
+raw+vol,all,magnitude,0.01158,0.01138,True
+raw+vol,all,linear AE,-0.0321,0.01138,False
+raw+vol,without floor price,magnitude,0.01006,0.01789,False
+raw+vol,without floor price,linear AE,0.01518,0.01789,False
+std+vol,all,magnitude,0.00146,0.0107,False
+std+vol,all,linear AE,-0.02121,0.0107,False
+std+vol,without floor price,magnitude,-0.0427,0.01449,False
+std+vol,without floor price,linear AE,-0.02854,0.01449,False

@@ -153,7 +153,7 @@ treated as ordinary extreme returns.
 zero-volume days are counted for each stock, and the final 10 to 20 stocks are chosen by
 median daily turnover.
 
-\section{Train, Validation and Test Splits}
+\section{Train, Validation and Test Splits}\label{sec:splits}
 All splits are by date, with no shuffling, so that no information from a later period is
 used to fit or tune anything evaluated on an earlier one. For the S\&P~500 from
 \texttt{yfinance}, the training block ends on 31 December 2018, validation covers 2019 to

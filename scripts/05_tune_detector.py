@@ -11,6 +11,7 @@ floor-price periods; the choice of window and hidden size does not use them.
     python scripts/05_tune_detector.py --input std+vol               # check only
     python scripts/05_tune_detector.py --input raw --pairs 20,2      # returns only, for comparison
     python scripts/05_tune_detector.py --input raw --max-epochs 100 --tag returns_only  # first tuning
+    python scripts/05_tune_detector.py --input <each> --pairs 20,2 --tag floor_price  # for scripts/09
 Writes runs_<input>, copies_<input> and summary_<input> to reports/tuning/ (with --tag, to a
 subfolder of that name).
 """
