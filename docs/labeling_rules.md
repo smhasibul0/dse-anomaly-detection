@@ -47,7 +47,7 @@ Scores are given without them (main result) and with them.
 
 ### Which days are labelled
 - Reaction day: the first trading day on which prices could react. That is the same day if the news was public before
-  the close, otherwise the next trading day. If the time is not known, the same day is used.
+  the close, otherwise the next trading day. The close is taken as 14:30 Dhaka time. If the time is not known, the same day is used.
 - Label: the reaction day and the next trading day.
 - A market report labels only the day of the move.
 - Events whose labelled days overlap or touch are joined into one event.
