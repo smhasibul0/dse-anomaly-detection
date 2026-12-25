@@ -279,7 +279,9 @@ results leave them out, and a second set of results includes them.
 The draft list has 54 entries, 7 of them market reports. After joining, the main list has 15 events in the training
 block, 9 in validation and 23 in the test block, 5 of the last during the floor-price period. It was drafted from press
 reports by an AI assistant that had already seen the largest DSEX moves, so the draft was not fully blind to prices; the fixed
-inclusion rules are meant to limit that. A member of the team must check every entry against its source before the list is final. Events considered and left out are recorded with the reason.
+inclusion rules are meant to limit that. The main inclusion rule was written before the search for events. The definitions of the five types were made
+more precise after the first searches and before the list was written, for example by requiring a declared day of national mourning for
+disasters. A member of the team must check every entry against its source before the list is final. Events considered and left out are recorded with the reason.
 
 \subsection{Injected Anomalies}\label{sec:injection}
 For controlled tests, synthetic anomalies are inserted into copies of the test series:
@@ -455,7 +457,12 @@ its result is seen.
 To test whether a detector flags turbulent periods rather than unusual days, test days are
 divided into calm and volatile regimes by their conditional volatility, with the cut-off at
 the 75th percentile of training-block conditional volatility. False alarms and recall are then reported separately for each
-regime. For the DSE, floor-price periods form a third regime.
+regime.
+
+For the DSE, floor-price days form a third regime and count as neither calm nor volatile. Every DSE score is also
+computed a second time without them. An event belongs to the regime of its first day and is never split, and the days on either
+side of a removed period are not treated as consecutive. Only the scoring changes. The training data and the
+threshold stay the same, so the threshold is set on a validation block in which 217 of the 484 days are under floor prices.
 
 \section{Leakage Controls}
 The design prevents information from the evaluation period reaching any fitted component.

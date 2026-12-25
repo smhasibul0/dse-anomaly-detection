@@ -67,4 +67,5 @@ given separately for events with and without a rise in volume.
 
 ## Regimes
 Floor-price days (19 March 2020 to 17 June 2021, 31 July 2022 to 18 January 2024) are a separate regime. Every DSE result
-is given with and without them.
+is given with and without them. An event belongs to the group of its first labelled day and is never split. Training data and
+thresholds are the same in both cases; only the scoring changes.

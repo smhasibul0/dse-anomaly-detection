@@ -114,7 +114,8 @@ regimes:
 
   # Market-wide BSEC floor prices: first and last trading day under each rule. Dates from
   # press reports of the orders (thesis Section 3.4), still to be checked against the orders.
-  # Used for block counts now; the detector scripts do not yet report this regime.
+  # DSE scores are given on all days and again without these days, and the days form a third
+  # regime. Training data and thresholds do not change (2026-12-26, before any DSE test score).
   dse_floor_price:
     - ["2020-03-19", "2021-06-17"]
     - ["2022-07-31", "2024-01-18"]

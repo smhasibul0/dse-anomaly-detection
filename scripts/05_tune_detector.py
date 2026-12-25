@@ -4,7 +4,8 @@ Every (window, hidden) pair in config.yaml (tuning) is trained on the clean DSEX
 block with each model seed, thresholded on clean validation scores, and scored by event F1
 on copies of the validation block with injected anomalies. The magnitude score and a linear
 autoencoder with the same code size are scored the same way. Test returns and volumes are
-dropped after loading.
+dropped after loading. The copies_ and runs_ files also hold the scores inside and outside the
+floor-price periods; the choice of window and hidden size does not use them.
 
     python scripts/05_tune_detector.py --input raw+vol               # decides
     python scripts/05_tune_detector.py --input std+vol               # check only
@@ -27,6 +28,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 import src.market as market  # noqa: E402
 from src.baselines import LinearAE, day_score, magnitude_errors  # noqa: E402
+from src.evaluate import period_mask, regime_mask, regime_rows, restrict  # noqa: E402
 from src.garch import refilter  # noqa: E402
 from src.inject import inject  # noqa: E402
 from src.lstm_ae import last_day_errors, train_ae  # noqa: E402
@@ -91,13 +93,19 @@ def evaluate(errors, w, tests, xtr, xva, tags):
     ref = errors(xtr)
     tau = np.quantile(day_score(errors(xva), ref), D["threshold_quantile"])
     rows = []
-    for i, (x, y, h) in enumerate(tests):
+    for i, (x, y, h, volatile, floor) in enumerate(tests):
         flag = day_score(errors(x), ref) > tau
+        nf, fl = event_f1(*restrict(flag, y, ~floor)), event_f1(*restrict(flag, y, floor))
+        reg = {r["regime"].replace(" price", ""): r["false_alarm_rate"] for r in regime_rows(flag, y, volatile, floor)}
         a, p, v = event_f1(flag, y), event_f1(flag & ~(y & h), y & ~h), event_f1(flag & ~(y & ~h), y & h)
         rows.append({**tags, "window": w, "copy": i, "event_f1": a["f1"], "recall": a["recall"], "precision": a["precision"],
                      "f1_price_only": p["f1"], "recall_price_only": p["recall"], "events_price_only": p["events"],
                      "f1_with_volume": v["f1"], "recall_with_volume": v["recall"], "events_with_volume": v["events"],
-                     "flags": int(flag.sum())})
+                     "flags": int(flag.sum()),
+                     "f1_no_floor": nf["f1"], "recall_no_floor": nf["recall"], "precision_no_floor": nf["precision"],
+                     "events_no_floor": nf["events"], "f1_floor": fl["f1"], "recall_floor": fl["recall"],
+                     "precision_floor": fl["precision"], "events_floor": fl["events"],
+                     **{f"false_alarms_{k}": v for k, v in reg.items()}})
     return rows
 
 
@@ -107,7 +115,9 @@ for w in sorted({w for w, _ in grid}):
     tests = []
     for x, y, half, _ in copies:
         xt, days = windows_ending_in(x, w, val)
-        tests.append((xt, y.reindex(days).to_numpy(), half.reindex(days).to_numpy()))
+        tests.append((xt, y.reindex(days).to_numpy(), half.reindex(days).to_numpy(),
+                      regime_mask(m, days, cfg["regimes"]["volatile_quantile"]),
+                      period_mask(days, cfg["regimes"]["dse_floor_price"])))
     rows += evaluate(magnitude_errors, w, tests, xtr, xva, {"model": "magnitude", "hidden": 0, "seed": -1})
     for h in (h for ww, h in grid if ww == w):
         rows += evaluate(LinearAE(xtr, h).errors, w, tests, xtr, xva, {"model": "linear AE", "hidden": h, "seed": -1})
@@ -126,7 +136,7 @@ for w in sorted({w for w, _ in grid}):
 
 per_copy = pd.DataFrame(rows)
 per_copy.round(5).to_csv(OUT / f"copies_{name}.csv", index=False)
-val_cols = [c for c in per_copy.columns if c.startswith(("event_f1", "recall", "precision", "f1_", "flags"))]
+val_cols = [c for c in per_copy.columns if c.startswith(("event_f1", "recall", "precision", "f1_", "flags", "false_alarms"))]
 runs = per_copy.groupby(["model", "window", "hidden", "seed"])[val_cols].mean().reset_index()
 runs = runs.merge(pd.DataFrame(logs).assign(model="LSTM AE"), how="left", on=["model", "window", "hidden", "seed"])
 runs.round(5).to_csv(OUT / f"runs_{name}.csv", index=False)

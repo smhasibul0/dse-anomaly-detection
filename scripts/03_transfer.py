@@ -20,11 +20,16 @@ The magnitude score and a linear autoencoder are scored on the same windows. Inp
 are run only if the target and at least one source have volume (scripts/fetch_global.py); a source
 with too many missing volume days is left out of them.
 
+For the DSE every score is given twice, on all test days and without the days under BSEC floor
+prices (regimes.dse_floor_price in config.yaml), and floor-price days are a third regime next to
+calm and volatile. Training and thresholds are the same in both: only the scoring changes.
+
 Usage (from the repo root):
     python scripts/03_transfer.py --target ^NSEI                  # sources from config.yaml
     python scripts/03_transfer.py --target ^NSEI --sources ^GSPC ^FTSE
     python scripts/03_transfer.py --target DSE                    # after splits.dse is set
     python scripts/03_transfer.py --bundled-source --simulated-target   # offline code check
+    python scripts/03_transfer.py --bundled-source --simulated-target --simulated-floor   # and the floor-price scores
 Writes to reports/transfer/<TARGET>/.
 """
 import argparse
@@ -46,11 +51,11 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from src.baselines import LinearAE, day_score, magnitude_errors  # noqa: E402
 from src.data import load_volume  # noqa: E402
-from src.evaluate import evaluate, regime_mask  # noqa: E402
+from src.evaluate import evaluate, period_mask, regime_mask, restrict  # noqa: E402
 from src.garch import std_t_threshold  # noqa: E402
 from src.lstm_ae import last_day_errors, train_ae  # noqa: E402
 from src.market import load_dsex, load_dsex_volume, load_returns, prepare, simulated_target  # noqa: E402
-from src.metrics import event_f1  # noqa: E402
+from src.metrics import all_scores, event_f1  # noqa: E402
 from src.seeds import set_seed  # noqa: E402
 
 cfg = yaml.safe_load((ROOT / "config.yaml").read_text())
@@ -64,6 +69,8 @@ ap.add_argument("--bundled-source", action="store_true",
                 help="use only the S&P 500 copy bundled with arch as the source (no download)")
 ap.add_argument("--simulated-target", action="store_true",
                 help="use a simulated target series (code check only, not a result)")
+ap.add_argument("--simulated-floor", action="store_true",
+                help="score the simulated target as if it had the DSE floor-price periods (code check only)")
 ap.add_argument("--seeds", nargs="*", type=int, default=D["model_seeds"])
 ap.add_argument("--hidden", type=int, default=D["hidden"], help="the untuned run in thesis Section 4.4 used 8 and at most 100 epochs")
 args = ap.parse_args()
@@ -147,8 +154,10 @@ if any(len(tgt.windows(k, "test", w)[1]) != len(test_days) for k in KEYS):
     sys.exit("the target has test days without volume: the inputs would be scored on different days")
 y = tgt.label.reindex(test_days).to_numpy()
 volatile = regime_mask(tgt, test_days, cfg["regimes"]["volatile_quantile"])
+has_floor = tgt.source == "dse" or (args.simulated_target and args.simulated_floor)
+floor = period_mask(test_days, cfg["regimes"]["dse_floor_price"] if has_floor else [])
 q = D["threshold_quantile"]
-results, regimes, log_rows, halves = [], [], [], []
+results, regimes, log_rows, halves, no_floor = [], [], [], [], []
 moved = pd.Series(False, index=tgt.ret.index)       # days of events that also raise volume
 if "with_volume" in tgt.events:
     for e in tgt.events[tgt.events.with_volume].itertuples():
@@ -157,9 +166,11 @@ moved = moved.reindex(test_days).to_numpy()
 
 
 def record(pred, setting, inp, seed):
-    row, reg = evaluate(pred, y, volatile, setting=setting, input=inp, seed=seed)
+    row, reg = evaluate(pred, y, volatile, floor, setting=setting, input=inp, seed=seed)
     results.append(row)
     regimes.extend(reg)
+    if floor.any():
+        no_floor.append({"setting": setting, "input": inp, "seed": seed, **all_scores(*restrict(pred, y, ~floor))})
     if moved.any():
         for name, own, other in (("price only", y & ~moved, moved), ("with volume", moved, y & ~moved)):
             e = event_f1(pred & ~other, own)
@@ -227,11 +238,18 @@ if halves:
 cols = ["event_f1", "event_precision", "event_recall", "point_f1", "f1_pa", "pa_k_auc", "flags"]
 summary = res.groupby(["setting", "input"], sort=False)[cols].agg(["mean", "std"])
 summary.to_csv(OUT / "summary.csv")
+if no_floor:
+    nf = pd.DataFrame(no_floor)
+    nf.to_csv(OUT / "results_without_floor_days.csv", index=False)
+    nf_summary = nf.groupby(["setting", "input"], sort=False)[cols].agg(["mean", "std"])
+    nf_summary.to_csv(OUT / "summary_without_floor_days.csv")
 reg = pd.DataFrame(regimes).groupby(["setting", "input", "regime"], sort=False)[
     ["days", "events", "false_alarm_rate", "event_recall"]].mean()
 reg.to_csv(OUT / "regimes.csv")
 pd.set_option("display.width", 200, "display.precision", 3)
 print("\n[summary] mean and std over seeds\n", summary)
+if no_floor:
+    print(f"\n[without the {int(floor.sum())} floor-price days of {len(floor)}]\n", nf_summary)
 print("\n[regimes] mean over seeds\n", reg)
 
 order = ["threshold rule", "magnitude", "linear AE", "zero-shot", "fine-tuned", "target-only"]
