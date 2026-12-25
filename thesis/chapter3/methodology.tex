@@ -20,7 +20,8 @@ fixed.
 \begin{itemize}
     \item \textbf{RQ1} is tested by training the same autoencoder, with the same
     architecture, hyperparameters, data and seeds, on raw returns and on GARCH-standardized
-    returns, and comparing event-based F1 and false alarms by volatility regime.
+    returns, and comparing event-based F1 and false alarms by volatility regime. Both versions read the same
+    volume input (Section~\ref{sec:tuning}).
     \item \textbf{RQ2} is tested by training detectors on global indices and evaluating them
     on the DSE test block without retraining, after fine-tuning, and against detectors
     trained on DSE data only.
@@ -35,10 +36,10 @@ Figure~\ref{fig:pipeline} shows the pipeline.
 \begin{tikzpicture}[
   box/.style={draw, rounded corners=2pt, align=center, minimum height=1.1cm, text width=2.5cm, font=\small},
   arr/.style={-{Stealth}, thick}]
-\node[box] (data) {Daily prices\\(global, DSE)};
+\node[box] (data) {Daily prices,\\volume\\(global, DSE)};
 \node[box, right=0.6cm of data] (clean) {Cleaning,\\log returns,\\time splits};
 \node[box, right=0.6cm of clean] (garch) {GARCH-family\\fit on train,\\$z_t=\varepsilon_t/\sigma_t$};
-\node[box, below=0.9cm of garch] (ae) {LSTM\\autoencoder\\(raw vs.\ $z_t$)};
+\node[box, below=0.9cm of garch] (ae) {LSTM\\autoencoder\\(raw vs.\ $z_t$,\\with volume)};
 \node[box, left=0.6cm of ae] (transfer) {Transfer:\\zero-shot,\\fine-tuned};
 \node[box, left=0.6cm of transfer] (eval) {Event F1, F1-PA,\\PA\%K, 5 seeds,\\regimes};
 \node[box, below=0.7cm of eval] (labels) {Labels: events,\\residuals, injected};
@@ -72,6 +73,10 @@ first index used is the S\&P~500 (\texttt{\^{}GSPC}), daily, from January 2010 t
 earlier is decided when the list of source indices is fixed. Further developed-market indices will be added as transfer sources. The final
 list will be fixed together with the labelling rules, before any detector is scored on the DSE test block.
 
+Daily trading volume of the source indices comes from the same place and is used as the second detector input. It has not
+yet been downloaded. An index with no volume on more than 2\% of its days will not be used as a source for detectors that read
+volume.
+
 The preliminary results in Chapter~4 were produced before Yahoo Finance could be reached
 from the development environment. They use the copy of S\&P~500 daily prices that ships with
 the Python \texttt{arch} package, which covers January 1999 to December 2018 and was
@@ -101,7 +106,7 @@ return nothing for dates before it begins. Later versions fill the earlier dates
 old DSE site. A second pull, run with the corrected script on 3 December 2026, returned
 DSEX from its launch in late January 2013 to 2 December 2026: 3{,}302 trading days with a DSEX
 value. The rows before the launch, from 1 January 2013, carry only the older DGEN
-index and are not used. The longest break between trading days is 67 calendar days,
+index and are not used. Volume is present on every one of the 3{,}302 days. The longest break between trading days is 67 calendar days,
 and one daily move exceeds 10\%. The old site supplied index history but not stock history:
 the 19 stocks again returned only two years, 479 days from 3 December 2024. Against the
 criteria below, DSEX passes and the stock criterion fails, so the DSE stock histories have to
@@ -327,8 +332,8 @@ and the decoder receives it at every step and rebuilds the window through a line
 layer. The hidden size is kept smaller than the window length, so the network cannot simply
 copy its input. Training uses the Adam optimiser with learning rate $10^{-3}$, batches of 64
 windows, mean squared reconstruction error as the loss, and early stopping on the
-validation loss with a patience of 10 epochs and at most 300 epochs. The runs on returns alone in Chapter~4
-used a limit of 100, which most of them reached. The threshold $\tau$
+validation loss with a patience of 10 epochs and at most 300 epochs. The runs in Chapter~4 made
+before volume was added used a limit of 100, which most of them reached. The threshold $\tau$
 is the 99th percentile of validation scores. The first pipeline check uses a 20-day window
 and 8 hidden units.
 

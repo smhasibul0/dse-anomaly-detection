@@ -71,7 +71,8 @@ injection:
 
 detector:
   window: 20
-  hidden: 2                    # chosen with window 20 by scripts/05_tune_detector.py (2026-12-25);
+  hidden: 2                    # window 20 and hidden 2 chosen by scripts/05_tune_detector.py, on returns
+                               # alone and again with volume (2026-12-26);
                                # runs before that date used 8
   layers: 1
   lr: 0.001

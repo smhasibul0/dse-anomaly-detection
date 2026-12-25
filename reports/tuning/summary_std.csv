@@ -1,0 +1,4 @@
+model,window,hidden,event_f1,sd,recall,precision,f1_price_only,recall_price_only,f1_with_volume,recall_with_volume,flags,epochs,val_loss,rec_return,rec_volume,se,within_1se,chosen
+LSTM AE,20,2,0.56538,0.00325,0.57,0.56477,0.42815,0.53233,0.48664,0.62117,10.15,135.8,0.95496,0.0768,,0.00145,True,True
+linear AE,20,2,0.55005,,0.56111,0.54429,0.42876,0.5475,0.4494,0.58583,10.6,,,,,,False,False
+magnitude,20,0,0.53203,,0.51667,0.55565,0.39042,0.46333,0.46779,0.57583,9.15,,,,,,False,False

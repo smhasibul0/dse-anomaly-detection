@@ -274,8 +274,8 @@ This section reports the first runs on downloaded data: the detector pipeline ch
 the S\&P~500 from 2010 to 2025, and the transfer experiment of Section~\ref{sec:transfer}
 with the four candidate source indices and the NIFTY~50 as target. India is the fallback
 market of Section~\ref{sec:dse-data}, used here because the DSE pull was not complete when the runs were made.
-The runs were made in Google Colab on a T4 GPU; outputs are in
-\texttt{reports/ae\_pipeline\_check/GSPC/} and \texttt{reports/transfer/NSEI/}. Window length
+The runs were made in Google Colab on a T4 GPU. The outputs are in the folders
+\texttt{ae\_pipeline\_check/GSPC/} and \texttt{transfer/NSEI/} of \texttt{reports/}. Window length
 and network size are the untuned values of Section~\ref{sec:pipeline}, so these are not thesis
 results.
 
@@ -474,11 +474,13 @@ separate source.
 
 \section{Choosing the Autoencoder's Settings}\label{sec:tuning-results}
 The window length and hidden size were chosen with the rule of Section~\ref{sec:tuning}, on
-DSEX training and validation data. The scripts are \texttt{scripts/05\_tune\_detector.py} and
-\texttt{scripts/06\_ae\_vs\_magnitude.py}, with outputs in \texttt{reports/tuning/}. The scores in
-this section rank settings on validation data and are not detection results.
+DSEX training and validation data. The network was first tuned on returns alone and then
+with trading volume as a second input. The scripts are \texttt{scripts/05\_tune\_detector.py},
+\texttt{06\_ae\_vs\_magnitude.py} and \texttt{07\_network\_vs\_baselines.py}, with outputs in
+\texttt{reports/tuning/}. The scores in
+this section compare settings and detectors on validation data and are not detection results.
 
-\subsection{Chosen Settings}
+\subsection{First Tuning: Returns Alone}
 Table~\ref{tab:tuning} gives the results. On raw returns the best pair is a 20-day window with 2
 hidden units, with a mean event-based $F_1$ of 0.526. No other pair is within one standard error
 (0.005), so it is chosen and used for both inputs. The standardized model did best with a 10-day
@@ -486,7 +488,7 @@ window (0.574), but its score at the chosen pair is close to that (0.565), so ta
 settings costs it little.
 
 \begin{table}[H]
-\caption{Tuning on the DSEX validation block: event-based $F_1$ and validation loss.}
+\caption{Tuning on returns alone: event-based $F_1$ and validation loss on the DSEX validation block.}
 \label{tab:tuning}
 \begin{center}
 \small
@@ -557,7 +559,103 @@ A likely reason is the input. A single series of daily returns has little struct
 volatility and weak autocorrelation, and the volatility model removes most of both, so there is not
 much for an autoencoder to learn. This is a risk to the design. If it holds on the test block, any
 gain on the DSE comes from the volatility model rather than from the deep network, and the thesis will say so.
-For this reason the magnitude score is now one of the baselines.
+Two changes followed. The magnitude score became one of the baselines, and the network was given a second input.
+
+\subsection{Adding Volume as a Second Input}
+Trading volume has the structure that returns lack. On the DSEX training block a linear regression on the previous five
+days explains 66\% of the variance of the volume input, against 3\% for returns. Volume was therefore added as a
+second input, and about half of the injected events were made to raise volume as well
+(Section~\ref{sec:injection}). The tuning rule was then applied again without change, with the epoch limit raised to 300.
+Volume says little about the size of price moves: in training its rank correlation with the absolute return is 0.04. It can
+therefore be expected to help with events that move volume and not with the others.
+
+Table~\ref{tab:tuning-vol} gives the results. The rule selects the same pair as before, a 20-day window with 2 hidden
+units, with a mean event-based $F_1$ of 0.615 on raw returns and volume. No other pair is within one standard error
+(0.006). At this size the network reconstructs 55\% of the squared volume input and 5\% of the squared
+return input, so what it learns is almost entirely volume.
+
+\begin{table}[H]
+\caption{Tuning with volume as a second input: event-based $F_1$ on the DSEX validation block.}
+\label{tab:tuning-vol}
+\begin{center}
+\small
+\begin{tabular}{rrrrrr}
+\hline
+ & & \multicolumn{2}{c}{Raw returns, volume (decides)} & \multicolumn{2}{c}{Standardized, volume (check)} \\
+Window & Hidden & LSTM & Linear & LSTM & Linear \\
+\hline
+5 & 2 & 0.589 (0.007) & 0.608 & 0.547 (0.018) & 0.541 \\
+5 & 4 & 0.566 (0.021) & 0.604 & 0.512 (0.022) & 0.587 \\
+10 & 2 & 0.607 (0.012) & 0.603 & 0.589 (0.008) & 0.574 \\
+10 & 4 & 0.580 (0.010) & 0.577 & 0.529 (0.011) & 0.555 \\
+10 & 8 & 0.493 (0.038) & 0.545 & 0.503 (0.031) & 0.534 \\
+20 & 2 & 0.615 (0.013) & 0.647 & 0.593 (0.012) & 0.614 \\
+20 & 4 & 0.588 (0.022) & 0.611 & 0.582 (0.013) & 0.573 \\
+20 & 8 & 0.571 (0.018) & 0.571 & 0.537 (0.014) & 0.564 \\
+20 & 16 & 0.526 (0.020) & 0.577 & 0.497 (0.017) & 0.515 \\
+\hline
+\end{tabular}
+\end{center}
+\small LSTM: mean over five model seeds, standard deviation in brackets. Linear: linear autoencoder with as many
+components as the network has hidden units; it has no random part. All values are averages over the same 20 injected copies.
+\end{table}
+
+\subsection{Does the Network Add Anything?}
+Table~\ref{tab:adds} compares the detectors at the chosen pair. With both inputs the answer under the rule of
+Section~\ref{sec:tuning} is no. On raw returns and volume the network is ahead of the magnitude score by 0.012, just over the
+two standard errors required (0.011), but behind the linear autoencoder by 0.032. On standardized returns and volume it is level
+with the magnitude score and behind the linear autoencoder by 0.021. The linear autoencoder is the best
+detector on both, at 0.647 and 0.614. This is not special to the chosen pair: on raw returns and volume the network is never
+ahead of it by more than 0.005 at any setting in Table~\ref{tab:tuning-vol}.
+
+\begin{table}[H]
+\caption{Detectors at the chosen setting (20-day window, code size 2), DSEX validation block.}
+\label{tab:adds}
+\begin{center}
+\small
+\begin{tabular}{llrrr}
+\hline
+ & & & \multicolumn{2}{c}{Event recall} \\
+Input & Detector & Event $F_1$ & Price only & With volume \\
+\hline
+Raw & Magnitude score & 0.549 & 0.554 & 0.555 \\
+ & Linear autoencoder & 0.526 & 0.542 & 0.551 \\
+ & LSTM autoencoder & 0.526 & 0.523 & 0.546 \\
+Standardized & Magnitude score & 0.532 & 0.463 & 0.576 \\
+ & Linear autoencoder & 0.550 & 0.547 & 0.586 \\
+ & LSTM autoencoder & 0.565 & 0.532 & 0.621 \\
+Raw, volume & Magnitude score & 0.604 & 0.463 & 0.756 \\
+ & Linear autoencoder & 0.647 & 0.529 & 0.882 \\
+ & LSTM autoencoder & 0.615 & 0.503 & 0.826 \\
+Standardized, volume & Magnitude score & 0.591 & 0.430 & 0.766 \\
+ & Linear autoencoder & 0.614 & 0.496 & 0.907 \\
+ & LSTM autoencoder & 0.593 & 0.490 & 0.847 \\
+\hline
+\end{tabular}
+\end{center}
+\small Means over 20 injected copies and, for the LSTM, five model seeds. Of the 180 injected events, 91 also raise volume.
+All LSTM runs here have the 300-epoch limit.
+\end{table}
+
+On standardized returns alone the network does pass the rule, at 0.565 against 0.550 and 0.532. This result is fragile. The rule
+counts the spread over model seeds only, and across the 20 injected copies the network is ahead of the linear
+autoencoder in 11 and of the magnitude score in 12, little more than half.
+
+Volume helps in the way expected. The network's recall for events that raise volume goes from 0.55 to 0.83 on
+raw returns and from 0.62 to 0.85 on standardized returns. For events that change price only it falls slightly, from 0.52 to
+0.50 and from 0.53 to 0.49. The gain follows from the design of the injected events, so it
+shows that the detectors use volume, not that volume marks real anomalies on the DSE. That has to be tested on known market
+events.
+
+Standardization does not help once volume is included. The network scores 0.593 on standardized returns with volume and
+0.615 on raw returns with volume, and the other two detectors show the same order. The validation years contain nothing like
+March 2020, however, so this block says little about false alarms in turbulent periods, which is what H1 concerns.
+
+Three points follow for the main experiments. The settings stay at a 20-day window and 2 hidden units, with both inputs. The linear
+autoencoder is a full competitor and goes through the same evaluation as the network. If the test block
+repeats this pattern, the thesis will conclude that a deep network is not needed for this task on daily index data. The
+settings were not searched further after this result, because continuing until the network wins would make the comparison
+meaningless.
 
 \subsection{What Remains Before Detectors Run on the DSE}
 The list of known market events is still open. No detector will be scored on the DSE test block
@@ -607,5 +705,7 @@ years, standardized inputs held up, zero-shot transfer to India matched a detect
 India alone, and a fixed threshold on raw returns beat every autoencoder. On DSEX, returns are
 autocorrelated, so the mean equation has one autoregressive lag; the validation rule then chose
 EGARCH, and re-estimating it every quarter did not improve on frozen parameters. Tuning on DSEX validation data chose a 20-day window and 2
-hidden units, a network so small that its score is close to the size of the day's move. The expected outcomes above set the criteria against which the main results will be
+hidden units, a network so small that on returns alone its score is close to the size of the day's move. With
+trading volume as a second input all detectors improved, but a linear autoencoder of the same size
+scored higher than the LSTM on validation data. The expected outcomes above set the criteria against which the main results will be
 judged.

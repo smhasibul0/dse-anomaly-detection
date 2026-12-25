@@ -4,7 +4,7 @@ individual abnormal days, and no deep, out-of-sample anomaly detection study exi
 Dhaka Stock Exchange (DSE). This thesis proposes a volatility-aware approach. Returns are
 standardized by the conditional volatility of GARCH, EGARCH or GJR models fitted on
 training data only, and an LSTM autoencoder trained on the standardized returns is compared
-with the same autoencoder trained on raw returns. Because the DSE has a short clean history,
+with the same autoencoder trained on raw returns. Both also read trading volume. Because the DSE has a short clean history,
 detectors are trained on global market indices and transferred to the DSE, both without
 retraining and after fine-tuning. Anomaly labels come from three sources fixed before any detector is scored on DSE test data: known market events, extreme standardized residuals and injected
 anomalies. Detectors are evaluated with event-based F1 alongside point-adjusted F1 over five
@@ -20,4 +20,5 @@ event-based F1 of 0.52 over five seeds, against 0.38 on raw returns, with fewer 
 alarms in volatile periods. On downloaded index data, a detector trained on four
 developed-market indices and applied unchanged to India's NIFTY 50 matched one trained on
 India alone, while raw-input detectors calibrated on a validation period containing the 2020
-crash flagged almost nothing in the test years.
+crash flagged almost nothing in the test years. On DSEX validation data, a linear autoencoder
+scored higher than the LSTM on the same inputs, so it is evaluated alongside it.
