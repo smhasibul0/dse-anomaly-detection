@@ -18,14 +18,24 @@ An event is included if **all** of these hold:
 1. A published source gives its calendar date. The source is recorded with the event.
 2. It concerns the whole market or the whole country, not one company or sector.
 3. It is one of these types:
-   - **regulation**: an order that changes how all or most listed securities trade (floor prices imposed, lifted or
-     reimposed for at least 100 securities; a change of the daily price limit for all securities; an unscheduled
-     closure of the exchange, dated by its reopening)
-   - **politics**: a general election, a change of government, or the start of a nationwide curfew, shutdown or
-     blockade
-   - **economy**: a change of regime in monetary or exchange-rate policy (not routine rate changes or yearly budgets)
-   - **global**: a shock outside Bangladesh that the press reported as moving markets worldwide
-   - **disaster**: an attack or accident of national importance
+   - **regulation**: an order that imposes, lifts or reimposes floor prices for at least 100 securities; an order that
+     changes the daily price limit for all securities; an unscheduled closure of the exchange for at least two trading
+     days in a row, dated by its reopening
+   - **politics**: a general election; a change of government; the start of a nationwide curfew, government lockdown or
+     opposition blockade campaign. Only the first day of a campaign or wave counts. One- or two-day strikes (hartals) and
+     one-day programmes called by a party do not count
+   - **economy**: a change of regime in lending-rate or exchange-rate policy, dated by the central bank's announcement
+     (not routine rate changes or yearly budgets)
+   - **global**: a shock outside Bangladesh after which news agencies reported large moves in stock markets on several
+     continents and tied them to it. The start of a crisis counts, and so do its ceasefires, deals and breakdowns if they
+     pass the same test
+   - **disaster**: an attack, accident or epidemic for which the government declared national mourning, or the first
+     confirmed cases of a pandemic in Bangladesh. Deaths from illness do not count
+
+If a measure was announced before it took effect, the announcement is the event.
+
+These definitions were made more precise on 26 December 2026, after the first searches and before the list was written.
+Events that were considered and left out are listed in `labels/dse_events_excluded.csv` with the reason.
 
 An event that meets the rule stays in even if the DSEX hardly moved, and a large DSEX move is **not** a reason to add one.
 
