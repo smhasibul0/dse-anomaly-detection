@@ -14,6 +14,7 @@ from src.data import load_prices, log_returns, split_by_date
 from src.garch import diagnostics, fit_on_train, refilter, select_on_validation
 from src.inject import inject
 from src.paths import RAW
+from src.volume import deviation, inject_volume, step_sd
 from src.windows import windows_ending_in
 
 BLOCKS = ("train", "val", "test")
@@ -29,7 +30,8 @@ class Market:
     vol_name: str
     vol_fit: object              # arch result fitted on the training block
     sigma: pd.Series             # conditional volatility of the clean series
-    inputs: dict                 # key -> clean input series ("raw", "std")
+    inputs: dict                 # key -> clean input: "raw", "std" and, with volume,
+                                 # "raw+vol", "std+vol" (two columns: return, volume)
     inputs_inj: dict             # key -> input series with injected anomalies in the test block
     label: pd.Series             # injected anomalous days
     events: pd.DataFrame         # one row per injected event
@@ -69,6 +71,25 @@ def load_dsex(cfg: dict):
     return ret, split_by_date(ret, sp["train_end"], sp["val_end"]), "dse"
 
 
+def load_dsex_volume() -> pd.Series:
+    """Shares traded on the DSE per day, on days with a DSEX value."""
+    df = pd.read_csv(RAW / "dse" / "dsex.csv", parse_dates=["date"]).sort_values("date").set_index("date")
+    return df.loc[df["DSEX Index"].replace(0, np.nan).notna(), "Total Volume"].rename("volume")
+
+
+def with_volume(raw: pd.Series, std: pd.Series, volume: pd.Series, is_train: pd.Series, cfg: dict,
+                ref: pd.Series | None = None) -> dict:
+    """The two-input versions of the raw and standardized inputs. The volume input is scaled
+    on the training days of `ref` (the clean volume series), default `volume` itself."""
+    c = cfg["volume"]
+    dev = deviation(volume, c["baseline_days"], c["min_days"])
+    clean = dev if ref is None else deviation(ref, c["baseline_days"], c["min_days"])
+    tr = clean[is_train.reindex(clean.index, fill_value=False)]
+    v = ((dev - tr.mean()) / tr.std()).rename("volume")
+    return {f"{k}+vol": pd.concat([x.rename("return"), v.reindex(x.index)], axis=1)
+            for k, x in (("raw", raw), ("std", std))}
+
+
 def simulated_target(cfg: dict, seed: int = 7):
     """A simulated market for testing the transfer code where no target data can be
     downloaded. GJR-GARCH with Student-t errors, higher persistence than the S&P 500 and
@@ -88,9 +109,10 @@ def simulated_target(cfg: dict, seed: int = 7):
 
 
 def prepare(name: str, ret: pd.Series, split: pd.Series, source: str, cfg: dict,
-            inject_seed: int | None = None) -> Market:
+            inject_seed: int | None = None, volume: pd.Series | None = None) -> Market:
     """Fit the volatility models, choose one on validation, build both inputs and (if
-    inject_seed is given) a test block with injected anomalies."""
+    inject_seed is given) a test block with injected anomalies. With `volume` the two-input
+    versions are added, and about half of the injected events also raise volume."""
     g = cfg["garch"]
     lags = g["dse_mean_lags"] if source == "dse" else 0
     is_train = split == "train"
@@ -112,12 +134,24 @@ def prepare(name: str, ret: pd.Series, split: pd.Series, source: str, cfg: dict,
         z_inj = refilter(ret_inj, tr, vol_name, g["mean"], g["dist"], lags).std_resid
     else:
         ret_inj, label, events, z_inj = ret, pd.Series(False, index=ret.index), pd.DataFrame(), full.std_resid
+    raw, raw_inj = (ret - m_tr) / s_tr, (ret_inj - m_tr) / s_tr
+    inputs, inputs_inj = {"raw": raw, "std": full.std_resid}, {"raw": raw_inj, "std": z_inj}
+    if volume is not None:
+        inputs |= with_volume(raw, full.std_resid, volume, is_train, cfg)
+        vol_inj = volume
+        if inject_seed is not None:
+            c = cfg["volume"]
+            dev = deviation(volume, c["baseline_days"], c["min_days"])
+            sd = step_sd(dev[is_train.reindex(dev.index, fill_value=False)])
+            vol_inj, events = inject_volume(volume, events, sd, c["inject_k"], inject_seed)
+        inputs_inj |= with_volume(raw_inj, z_inj, vol_inj, is_train, cfg, ref=volume)
+
     # an AR mean leaves the first `lags` days without a residual; drop them from every series
     k = slice(lags, None)
     return Market(
         name=name, source=source, ret=ret.iloc[k], ret_inj=ret_inj.iloc[k], split=split.iloc[k],
         vol_name=vol_name, vol_fit=tr, sigma=sigma.iloc[k],
-        inputs={"raw": ((ret - m_tr) / s_tr).iloc[k], "std": full.std_resid.iloc[k]},
-        inputs_inj={"raw": ((ret_inj - m_tr) / s_tr).iloc[k], "std": z_inj.iloc[k]},
+        inputs={key: x.iloc[k] for key, x in inputs.items()},
+        inputs_inj={key: x.iloc[k] for key, x in inputs_inj.items()},
         label=label.iloc[k], events=events, nu=float(tr.params["nu"]),
     )

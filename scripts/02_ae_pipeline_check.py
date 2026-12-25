@@ -41,7 +41,7 @@ ap.add_argument("--ticker", default=cfg["data"]["ticker"], help="Yahoo Finance s
 ap.add_argument("--bundled", action="store_true",
                 help="use the S&P 500 copy bundled with arch (reproduces the thesis numbers)")
 args = ap.parse_args()
-D = {**cfg["detector"], "hidden": 8}   # size used for the untuned runs in thesis Sections 4.3 and 4.4
+D = {**cfg["detector"], "hidden": 8, "max_epochs": 100}   # size used for the untuned runs in thesis Sections 4.3 and 4.4
 
 # 1. Data, volatility model and injected test block ---------------------
 ret, split, source = load_returns(args.ticker, cfg, args.bundled)

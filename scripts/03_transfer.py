@@ -1,6 +1,7 @@
 """Transfer from global indices to a target market (thesis Section 3.9).
 
-For each input (raw returns and GARCH-standardized residuals) and each model seed:
+For each input (raw returns and GARCH-standardized residuals, each also with trading volume as a
+second input) and each model seed:
   source    train one autoencoder on the pooled training windows of the source indices,
             early-stopped on their pooled validation windows
   zero-shot apply it to the target unchanged
@@ -14,6 +15,10 @@ fitted on its own training block; GARCH parameters are never transferred.
 Also reports how far apart source and target inputs are (Kolmogorov-Smirnov and
 Wasserstein distances between the pooled source and target training inputs), which shows
 whether standardization makes markets look more alike.
+
+The magnitude score and a linear autoencoder are scored on the same windows. Inputs with volume
+are run only if the target and at least one source have volume (scripts/fetch_global.py); a source
+with too many missing volume days is left out of them.
 
 Usage (from the repo root):
     python scripts/03_transfer.py --target ^NSEI                  # sources from config.yaml
@@ -39,10 +44,13 @@ from scipy import stats
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from src.baselines import LinearAE, day_score, magnitude_errors  # noqa: E402
+from src.data import load_volume  # noqa: E402
 from src.evaluate import evaluate, regime_mask  # noqa: E402
 from src.garch import std_t_threshold  # noqa: E402
-from src.lstm_ae import score, train_ae  # noqa: E402
-from src.market import load_dsex, load_returns, prepare, simulated_target  # noqa: E402
+from src.lstm_ae import last_day_errors, train_ae  # noqa: E402
+from src.market import load_dsex, load_dsex_volume, load_returns, prepare, simulated_target  # noqa: E402
+from src.metrics import event_f1  # noqa: E402
 from src.seeds import set_seed  # noqa: E402
 
 cfg = yaml.safe_load((ROOT / "config.yaml").read_text())
@@ -57,24 +65,49 @@ ap.add_argument("--bundled-source", action="store_true",
 ap.add_argument("--simulated-target", action="store_true",
                 help="use a simulated target series (code check only, not a result)")
 ap.add_argument("--seeds", nargs="*", type=int, default=D["model_seeds"])
-ap.add_argument("--hidden", type=int, default=D["hidden"], help="8 reproduces the untuned run in thesis Section 4.4")
+ap.add_argument("--hidden", type=int, default=D["hidden"], help="the untuned run in thesis Section 4.4 used 8 and at most 100 epochs")
 args = ap.parse_args()
 D = {**D, "hidden": args.hidden}
 
 # 1. Markets ---------------------------------------------------------------
+def yahoo_volume(ticker, ret):
+    """Volume of an index, or None if it cannot be had or has too many missing days."""
+    if args.bundled_source:
+        import arch.data.sp500
+
+        v = arch.data.sp500.load()["Volume"].astype(float)
+    else:
+        try:
+            v = load_volume(ticker, cfg["data"]["start"], cfg["data"]["end"])
+        except Exception as exc:
+            print(f"[volume] {ticker}: not available ({exc})")
+            return None
+    v = v.reindex(ret.index.union(v.index[v.index < ret.index[0]]))
+    missing = float((~(v.reindex(ret.index) > 0)).mean())
+    if missing > cfg["volume"]["max_missing"]:
+        print(f"[volume] {ticker}: {missing:.1%} of days without volume, not used with two inputs")
+        return None
+    return v
+
+
 sources = []
 for t in (["^GSPC"] if args.bundled_source else args.sources):
     ret, split, src = load_returns(t, cfg, bundled=args.bundled_source)
-    sources.append(prepare(t, ret, split, src, cfg))
+    sources.append(prepare(t, ret, split, src, cfg, volume=yahoo_volume(t, ret)))
     print(f"[source] {t}: {src}, {len(ret)} days, volatility model {sources[-1].vol_name}")
 
 if args.simulated_target:
     tname, (ret, split, src) = "SIMULATED", simulated_target(cfg)
+    e = np.random.default_rng(8).normal(0, 0.2, len(ret))            # log volume, persistent
+    volume = pd.Series(np.exp(15 + pd.Series(e).ewm(alpha=0.2).mean().to_numpy() * 5), index=ret.index)
 elif args.target.upper() == "DSE":
     tname, (ret, split, src) = "DSEX", load_dsex(cfg)
+    volume = load_dsex_volume()
 else:
     tname, (ret, split, src) = args.target, load_returns(args.target, cfg)
-tgt = prepare(tname, ret, split, src, cfg, inject_seed=cfg["seed"] + cfg["injection"]["seed_offset"])
+    volume = yahoo_volume(args.target, ret)
+tgt = prepare(tname, ret, split, src, cfg, inject_seed=cfg["seed"] + cfg["injection"]["seed_offset"],
+              volume=volume)
 print(f"[target] {tname}: {src}, {len(ret)} days, volatility model {tgt.vol_name}, "
       f"{len(tgt.events)} injected events")
 
@@ -88,13 +121,20 @@ pd.DataFrame([{"market": m.name, "role": "source", "data": m.source, "days": len
                "first": tgt.ret.index[0].date(), "last": tgt.ret.index[-1].date(), "vol_model": tgt.vol_name}]
              ).to_csv(OUT / "markets.csv", index=False)
 
+KEYS = [k for k in ("raw", "std", "raw+vol", "std+vol") if k in tgt.inputs and any(k in m.inputs for m in sources)]
+src_of = {k: [m for m in sources if k in m.inputs] for k in KEYS}
+for k in KEYS:
+    print(f"[input] {k}: sources {', '.join(m.name for m in src_of[k])}")
+
 # 2. How alike are source and target inputs? -------------------------------
 w = D["window"]
 shift = []
-for key in ("raw", "std"):
-    src_x = np.concatenate([m.inputs[key][m.mask("train")].to_numpy() for m in sources])
-    tgt_x = tgt.inputs[key][tgt.mask("train")].to_numpy()
-    shift.append({"input": key, "ks": stats.ks_2samp(src_x, tgt_x).statistic,
+for key, col in (("raw", None), ("std", None), ("std+vol", "volume")):
+    if key not in KEYS:
+        continue
+    pull = lambda m: (m.inputs[key] if col is None else m.inputs[key][col])[m.mask("train")].dropna().to_numpy()
+    src_x, tgt_x = np.concatenate([pull(m) for m in src_of[key]]), pull(tgt)
+    shift.append({"input": col or key, "ks": stats.ks_2samp(src_x, tgt_x).statistic,
                   "wasserstein": stats.wasserstein_distance(src_x, tgt_x),
                   "kurtosis_source": stats.kurtosis(src_x), "kurtosis_target": stats.kurtosis(tgt_x)})
 shift = pd.DataFrame(shift)
@@ -103,16 +143,28 @@ print("\n[shift] source vs target training inputs\n", shift.round(3).to_string(i
 
 # 3. Target evaluation set ---------------------------------------------------
 test_days = tgt.windows("raw", "test", w)[1]
+if any(len(tgt.windows(k, "test", w)[1]) != len(test_days) for k in KEYS):
+    sys.exit("the target has test days without volume: the inputs would be scored on different days")
 y = tgt.label.reindex(test_days).to_numpy()
 volatile = regime_mask(tgt, test_days, cfg["regimes"]["volatile_quantile"])
 q = D["threshold_quantile"]
-results, regimes, log_rows = [], [], []
+results, regimes, log_rows, halves = [], [], [], []
+moved = pd.Series(False, index=tgt.ret.index)       # days of events that also raise volume
+if "with_volume" in tgt.events:
+    for e in tgt.events[tgt.events.with_volume].itertuples():
+        moved[e.start:e.end] = True
+moved = moved.reindex(test_days).to_numpy()
 
 
 def record(pred, setting, inp, seed):
     row, reg = evaluate(pred, y, volatile, setting=setting, input=inp, seed=seed)
     results.append(row)
     regimes.extend(reg)
+    if moved.any():
+        for name, own, other in (("price only", y & ~moved, moved), ("with volume", moved, y & ~moved)):
+            e = event_f1(pred & ~other, own)
+            halves.append({"setting": setting, "input": inp, "seed": seed, "events_kind": name,
+                           "events": e["events"], "event_recall": e["recall"], "event_f1": e["f1"]})
 
 
 tp = cfg["labels_first_look"]["tail_prob"]
@@ -121,12 +173,17 @@ record(np.abs(tgt.inputs_inj["raw"].reindex(test_days).to_numpy()) > stats.norm.
 record(np.abs(tgt.inputs_inj["std"].reindex(test_days).to_numpy()) > std_t_threshold(tgt.nu, tp),
        "threshold rule", "std", None)
 
-# Magnitude score: x_t^2 with the autoencoders' validation-quantile threshold. This is what an
-# autoencoder that reconstructs nothing would do (thesis Section 3.8.1).
-for key in ("raw", "std"):
-    mag_va = tgt.windows(key, "val", w)[0][:, -1, 0] ** 2
-    mag_te = tgt.windows(key, "test", w, injected=True)[0][:, -1, 0] ** 2
-    record(mag_te > np.quantile(mag_va, q), "magnitude", key, None)
+
+def run_target(errors, key, setting, seed):
+    """Errors are put on the target's own scale, the threshold comes from its validation block."""
+    ref = errors(tgt.windows(key, "train", w)[0])
+    tau = np.quantile(day_score(errors(tgt.windows(key, "val", w)[0]), ref), q)
+    record(day_score(errors(tgt.windows(key, "test", w, injected=True)[0]), ref) > tau, setting, key, seed)
+
+
+for key in KEYS:
+    run_target(magnitude_errors, key, "magnitude", None)
+    run_target(LinearAE(tgt.windows(key, "train", w)[0], D["hidden"]).errors, key, "linear AE", None)
 
 
 def fit(xtr, xva, seed, model=None, fine_tune=False):
@@ -135,11 +192,8 @@ def fit(xtr, xva, seed, model=None, fine_tune=False):
     return train_ae(xtr, xva, seed, D["hidden"], D["layers"], lr, D["batch"], epochs, patience, model=model)
 
 
-def run_target(model, key, setting, seed, log):
-    xva = tgt.windows(key, "val", w)[0]
-    xte = tgt.windows(key, "test", w, injected=True)[0]
-    tau = np.quantile(score(model, xva), q)
-    record(score(model, xte) > tau, setting, key, seed)
+def run_model(model, key, setting, seed, log):
+    run_target(lambda x: last_day_errors(model, x), key, setting, seed)
     best = min(log, key=lambda r: r[2])
     log_rows.append({"setting": setting, "input": key, "seed": seed, "epochs": len(log),
                      "best_epoch": best[0], "val_loss": best[2]})
@@ -147,19 +201,19 @@ def run_target(model, key, setting, seed, log):
 
 # 4. Source, zero-shot, fine-tuned and target-only models -------------------
 for seed in args.seeds:
-    for key in ("raw", "std"):
+    for key in KEYS:
         t0 = time.time()
         # pooled source windows: windows are cut per market, so none spans two markets
-        s_tr = np.concatenate([m.windows(key, "train", w)[0] for m in sources])
-        s_va = np.concatenate([m.windows(key, "val", w)[0] for m in sources])
+        s_tr = np.concatenate([m.windows(key, "train", w)[0] for m in src_of[key]])
+        s_va = np.concatenate([m.windows(key, "val", w)[0] for m in src_of[key]])
         t_tr, t_va = tgt.windows(key, "train", w)[0], tgt.windows(key, "val", w)[0]
 
         src_model, src_log = fit(s_tr, s_va, seed)
-        run_target(src_model, key, "zero-shot", seed, src_log)
+        run_model(src_model, key, "zero-shot", seed, src_log)
         ft_model, ft_log = fit(t_tr, t_va, seed, model=copy.deepcopy(src_model), fine_tune=True)
-        run_target(ft_model, key, "fine-tuned", seed, ft_log)
+        run_model(ft_model, key, "fine-tuned", seed, ft_log)
         own_model, own_log = fit(t_tr, t_va, seed)
-        run_target(own_model, key, "target-only", seed, own_log)
+        run_model(own_model, key, "target-only", seed, own_log)
         last = {r["setting"]: r["event_f1"] for r in results[-3:]}
         print(f"[seed {seed} {key}] event F1 zero-shot {last['zero-shot']:.3f}  fine-tuned "
               f"{last['fine-tuned']:.3f}  target-only {last['target-only']:.3f}  ({time.time() - t0:.0f}s)")
@@ -168,6 +222,8 @@ for seed in args.seeds:
 res = pd.DataFrame(results)
 res.to_csv(OUT / "results_per_seed.csv", index=False)
 pd.DataFrame(log_rows).to_csv(OUT / "training_log.csv", index=False)
+if halves:
+    pd.DataFrame(halves).to_csv(OUT / "events_by_kind.csv", index=False)
 cols = ["event_f1", "event_precision", "event_recall", "point_f1", "f1_pa", "pa_k_auc", "flags"]
 summary = res.groupby(["setting", "input"], sort=False)[cols].agg(["mean", "std"])
 summary.to_csv(OUT / "summary.csv")
@@ -178,14 +234,15 @@ pd.set_option("display.width", 200, "display.precision", 3)
 print("\n[summary] mean and std over seeds\n", summary)
 print("\n[regimes] mean over seeds\n", reg)
 
-order = ["threshold rule", "magnitude", "zero-shot", "fine-tuned", "target-only"]
+order = ["threshold rule", "magnitude", "linear AE", "zero-shot", "fine-tuned", "target-only"]
 mean = res.groupby(["setting", "input"]).event_f1.mean().unstack().reindex(order)
 sd = res.groupby(["setting", "input"]).event_f1.std().unstack().reindex(order).fillna(0)
-fig, ax = plt.subplots(figsize=(8, 4))
-x = np.arange(len(order))
-for i, (key, label, color) in enumerate((("raw", "raw returns", "#9aa5b1"),
-                                         ("std", f"standardized ({tgt.vol_name} on target)", "#1f5fa8"))):
-    ax.bar(x + (i - 0.5) * 0.38, mean[key], 0.38, yerr=sd[key], capsize=3, label=label, color=color)
+fig, ax = plt.subplots(figsize=(10, 4))
+x, bw = np.arange(len(order)), 0.8 / len(KEYS)
+look = {"raw": ("raw returns", "#9aa5b1"), "std": (f"standardized ({tgt.vol_name} on target)", "#1f5fa8"),
+        "raw+vol": ("raw returns and volume", "#d9a441"), "std+vol": ("standardized and volume", "#7a3e9d")}
+for i, key in enumerate(KEYS):
+    ax.bar(x + (i - (len(KEYS) - 1) / 2) * bw, mean[key], bw, yerr=sd[key], capsize=2, label=look[key][0], color=look[key][1])
 ax.set_xticks(x, order)
 ax.set_ylabel("event-based F1 (mean over seeds)")
 ax.set_title(f"Transfer to {tname} from {', '.join(m.name for m in sources)}")

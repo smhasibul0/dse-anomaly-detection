@@ -5,7 +5,7 @@ network size at the chosen window with that magnitude score, on the same DSEX va
 copies as scripts/05_tune_detector.py and with the same 99th-percentile threshold.
 Follow-up check, run after the tuning decision; it does not change it. Test returns dropped.
 
-    python scripts/06_ae_vs_magnitude.py     # writes reports/tuning/magnitude_check.csv
+    python scripts/06_ae_vs_magnitude.py     # writes reports/tuning/returns_only/magnitude_check.csv
 """
 import sys
 from pathlib import Path
@@ -27,7 +27,7 @@ from src.windows import windows_ending_in  # noqa: E402
 
 torch.set_num_threads(2)
 cfg = yaml.safe_load((ROOT / "config.yaml").read_text())
-D, U, g = cfg["detector"], cfg["tuning"], cfg["garch"]
+D, U, g = {**cfg["detector"], "max_epochs": 100}, cfg["tuning"], cfg["garch"]   # as run for the thesis
 W, SEED = 20, 0
 ret, split, src = market.load_dsex(cfg)
 ret, split = ret[split != "test"], split[split != "test"]
@@ -65,5 +65,5 @@ for key in ("raw", "std"):
                      "flag_overlap": np.mean(both), "share_of_val_reconstructed": 1 - err / (xva ** 2).mean()})
         print(rows[-1], flush=True)
 t = pd.DataFrame(rows)
-t.round(4).to_csv(ROOT / "reports" / "tuning" / "magnitude_check.csv", index=False)
+t.round(4).to_csv(ROOT / "reports" / "tuning" / "returns_only" / "magnitude_check.csv", index=False)
 print(t.round(3).to_string(index=False))

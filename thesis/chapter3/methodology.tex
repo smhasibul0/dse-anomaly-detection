@@ -277,7 +277,15 @@ of 5 to 10 days so that the day's variance rises to about $f^2\sigma_t^2$, with 
 and 3. Here $\sigma_t$ is the conditional volatility of the clean series. After injection the
 volatility model is run again over the changed series with its training parameters, so the
 standardized input reacts to an injected shock only from the next day on, as it would to a
-real one. These settings are fixed together with the labelling rules before the DSE
+real one.
+
+About half of the events of each type also raise trading volume, on every day of the event. The rise is a
+factor $e^{k s}$, with $k$ drawn between 3 and 6 for each event and $s$ the training-block standard deviation of the
+part of the daily volume input that its previous five days do not explain. On the DSEX
+$s=0.203$, so volume rises to between 1.84 and 3.37 times its actual value. The events that raise volume are drawn with a separate
+generator, so the price changes are the same with and without them. Results are reported separately for
+events with and without a rise in volume. If every event moved volume, a detector that reads volume
+would be favoured by design. If none did, volume could only add noise. These settings are fixed together with the labelling rules before the DSE
 experiments.
 
 \subsection{Fixing the Rules in Advance}
@@ -291,14 +299,17 @@ surprise and controlled detectability.
 \section{Detection Models}
 
 \subsection{Baselines}
-Five baselines are compared with the proposed model: a threshold on the raw-return z-score;
+Six baselines are compared with the proposed model: a threshold on the raw-return z-score;
 a threshold on the GARCH-standardized residual, which is the statistical label rule used as
 a detector; an isolation forest~\cite{liu2008isolation} with 200 trees on the same windows
-of scaled raw returns that the autoencoder reads; a magnitude score; and a plain LSTM autoencoder on raw
+of scaled raw returns that the autoencoder reads; a magnitude score; a linear autoencoder; and a plain LSTM autoencoder on raw
 returns. The magnitude score is the squared input of the day, thresholded at the same
 validation quantile as the autoencoder. An autoencoder that reconstructed nothing would give
 exactly this score, so the baseline shows what the network adds. It was included after the
-validation results of Section~\ref{sec:tuning-results} and before any DSE test result. The two threshold rules use the tail probability of
+validation results of Section~\ref{sec:tuning-results} and before any DSE test result. The linear
+autoencoder projects the same window on its first principal components, as many as the network has
+hidden units, and is fitted on the training windows. It shows whether the window needs a
+non-linear recurrent model at all. The two threshold rules use the tail probability of
 Section~\ref{sec:labels}. The isolation forest uses the same validation-quantile threshold
 as the autoencoder. Including simple baselines matters because large evaluations of time-series anomaly
 detectors find that simple methods are often competitive~\cite{schmidl2022anomaly}.
@@ -316,12 +327,22 @@ and the decoder receives it at every step and rebuilds the window through a line
 layer. The hidden size is kept smaller than the window length, so the network cannot simply
 copy its input. Training uses the Adam optimiser with learning rate $10^{-3}$, batches of 64
 windows, mean squared reconstruction error as the loss, and early stopping on the
-validation loss with a patience of 10 epochs and at most 100 epochs. The threshold $\tau$
+validation loss with a patience of 10 epochs and at most 300 epochs. The runs on returns alone in Chapter~4
+used a limit of 100, which most of them reached. The threshold $\tau$
 is the 99th percentile of validation scores. The first pipeline check uses a 20-day window
 and 8 hidden units.
 
+The network reads two inputs per day. The first is the return, in one of the two versions described
+below. The second is trading volume: the logarithm of the day's volume minus its mean over the previous 20 trading
+days, scaled by its training-block mean and standard deviation. Subtracting the recent mean removes growth in
+the market and differences in units between exchanges. Volume was added after the first tuning on returns alone
+(Section~\ref{sec:tuning-results}), where the network learned very little, and before any detector was scored on the
+DSE test block. With two inputs the score of a day is the sum of the two squared errors, each divided by its
+mean over the training windows. The magnitude score and the linear autoencoder are combined in the same
+way. The model that reads returns alone is kept as a comparison.
+
 Two versions are trained. The first takes raw log returns, scaled by the training-block mean
-and standard deviation. The second takes the GARCH-standardized residuals $z_t$. Architecture,
+and standard deviation. The second takes the GARCH-standardized residuals $z_t$. Both read the same volume input. Architecture,
 window length, hyperparameters, training data and seeds are identical, so any difference in
 results comes from the input. The window length and network size are chosen on the
 validation block of the raw-return model and then reused unchanged for the standardized one.
@@ -338,8 +359,13 @@ events of each type and its own injection seed (2042 to 2061), none of which is 
 The pair with the highest mean event-based $F_1$ is the reference. Among pairs within one standard error of it, measured
 over model seeds, the one with the fewest hidden units is chosen, and then the shortest window. The
 threshold and the injected copies share the same validation days, so these scores only rank
-settings and are not reported as detection results. The rule selected a 20-day window with 2 hidden
-units (Section~\ref{sec:tuning-results}).
+settings and are not reported as detection results. The rule was applied first to the network that reads returns
+alone and then, unchanged, to the network with both inputs; the second choice is the one used.
+
+A further rule decides whether the network adds anything. For a given input, it does so only if its mean event-based
+$F_1$ is higher than that of both the magnitude score and the linear autoencoder with the same code size, by more than two
+standard errors over model seeds. This rule and the volume settings were written into the configuration file before any
+detector with two inputs was run.
 
 A Transformer-based variant~\cite{xu2022anomaly} will be added only if time allows.
 

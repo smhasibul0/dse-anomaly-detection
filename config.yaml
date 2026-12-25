@@ -76,7 +76,7 @@ detector:
   layers: 1
   lr: 0.001
   batch: 64
-  max_epochs: 100
+  max_epochs: 300              # was 100 for every run before the volume input was added
   patience: 10
   threshold_quantile: 0.99     # tau = this quantile of validation-block scores
   model_seeds: [0, 1, 2, 3, 4]
@@ -84,6 +84,10 @@ detector:
 # Choosing window and hidden size (thesis Section 3.8.2). Agreed 2026-12-25 and committed
 # before the first tuning run. Uses the DSEX validation block and the raw-return model only;
 # the chosen pair is then reused for the standardized input and for the source markets.
+# With the volume input (two inputs) the same rule decides again, on "raw+vol". The network
+# counts as adding something for an input only if its mean event F1 beats both the magnitude
+# score and the linear autoencoder of the same code size by more than two standard errors
+# over model seeds.
 # Rule: highest mean event F1; among pairs within one standard error (over model seeds) of
 # the best, the smallest hidden size, then the shortest window.
 tuning:
@@ -92,6 +96,15 @@ tuning:
   injection_seeds: [2042, 2043, 2044, 2045, 2046, 2047, 2048, 2049, 2050, 2051,
                     2052, 2053, 2054, 2055, 2056, 2057, 2058, 2059, 2060, 2061]
   events_per_type: 3           # validation has 484 days, about half the test block
+
+# Second detector input (thesis Sections 3.7.3 and 3.8.2). Fixed 2026-12-25, before any
+# two-input detector was run.
+volume:
+  baseline_days: 20            # input = log volume minus its mean over the previous 20 days
+  min_days: 15                 # at least this many of them must have volume
+  inject_k: [3.0, 6.0]         # volume on half of the injected events: x exp(k * sd), sd = the
+                               # training sd of the daily change its last 5 days do not explain
+  max_missing: 0.02            # a source index with more missing volume days is dropped
 
 regimes:
   volatile_quantile: 0.75      # a day is volatile if sigma_t > this quantile of training sigma
@@ -108,5 +121,5 @@ regimes:
 # blocks. Fine-tuning continues training all weights on the target training block.
 transfer:
   fine_tune_lr: 0.0005
-  fine_tune_max_epochs: 100
+  fine_tune_max_epochs: 300
   fine_tune_patience: 10

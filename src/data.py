@@ -46,6 +46,24 @@ def load_prices(ticker: str, start: str, end: str, allow_offline_fallback: bool 
         return load_bundled_sp500()
 
 
+def load_volume(ticker: str, start: str, end: str) -> pd.Series:
+    """Daily volume of a Yahoo Finance index, cached next to the prices as
+    <TICKER>_<start>_<end>_volume.csv. Units differ between exchanges; the detectors only use
+    volume relative to its own recent level (src/volume.py). Zeros mean missing."""
+    cache = RAW / f"{ticker.strip('^')}_{start}_{end}_volume.csv"
+    if cache.exists():
+        return pd.read_csv(cache, index_col=0, parse_dates=True).iloc[:, 0]
+    import yfinance as yf
+
+    df = yf.download(ticker, start=start, end=end, auto_adjust=True, progress=False)
+    if df.empty:
+        raise RuntimeError(f"yfinance returned no rows for {ticker}")
+    s = df["Volume"].squeeze().rename("volume")
+    RAW.mkdir(parents=True, exist_ok=True)
+    s.to_csv(cache)
+    return s
+
+
 def log_returns(prices: pd.Series, scale: float = 100.0) -> pd.Series:
     """Daily log returns, scaled (100 = percent). Drops the first NaN."""
     r = scale * np.log(prices).diff().dropna()

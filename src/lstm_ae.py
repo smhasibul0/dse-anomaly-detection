@@ -81,6 +81,16 @@ def train_ae(train_x: np.ndarray, val_x: np.ndarray, seed: int, hidden: int = 32
 
 
 @torch.no_grad()
+def last_day_errors(model: LSTMAutoencoder, x: np.ndarray, batch: int = 1024) -> np.ndarray:
+    """Squared reconstruction error of the last day of each window, one column per input."""
+    model.eval()
+    dev = next(model.parameters()).device
+    out = [(model(xb) - xb)[:, -1, :].pow(2).cpu().numpy()
+           for xb in (torch.from_numpy(x[i:i + batch]).to(dev) for i in range(0, len(x), batch))]
+    return np.concatenate(out).astype(float) if out else np.empty((0, x.shape[2]))
+
+
+@torch.no_grad()
 def score(model: LSTMAutoencoder, x: np.ndarray, batch: int = 1024) -> np.ndarray:
     """Squared reconstruction error of the last day of each window."""
     model.eval()

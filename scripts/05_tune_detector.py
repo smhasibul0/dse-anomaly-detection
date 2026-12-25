@@ -2,12 +2,16 @@
 
 Every (window, hidden) pair in config.yaml (tuning) is trained on the clean DSEX training
 block with each model seed, thresholded on clean validation scores, and scored by event F1
-on copies of the validation block with injected anomalies. Test returns are dropped after
-loading.
+on copies of the validation block with injected anomalies. The magnitude score and a linear
+autoencoder with the same code size are scored the same way. Test returns and volumes are
+dropped after loading.
 
-    python scripts/05_tune_detector.py --input raw   # decides
-    python scripts/05_tune_detector.py --input std   # check only, never decides
-Writes to reports/tuning/.
+    python scripts/05_tune_detector.py --input raw+vol               # decides
+    python scripts/05_tune_detector.py --input std+vol               # check only
+    python scripts/05_tune_detector.py --input raw --pairs 20,2      # returns only, for comparison
+    python scripts/05_tune_detector.py --input raw --max-epochs 100 --tag returns_only  # first tuning
+Writes runs_<input>, copies_<input> and summary_<input> to reports/tuning/ (with --tag, to a
+subfolder of that name).
 """
 import argparse
 import sys
@@ -18,83 +22,127 @@ import numpy as np
 import pandas as pd
 import torch
 import yaml
-from scipy import stats
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from src.garch import refilter, std_t_threshold  # noqa: E402
+import src.market as market  # noqa: E402
+from src.baselines import LinearAE, day_score, magnitude_errors  # noqa: E402
+from src.garch import refilter  # noqa: E402
 from src.inject import inject  # noqa: E402
-from src.lstm_ae import score, train_ae  # noqa: E402
-from src.market import load_dsex, prepare  # noqa: E402
+from src.lstm_ae import last_day_errors, train_ae  # noqa: E402
 from src.metrics import event_f1  # noqa: E402
+from src.volume import deviation, inject_volume, step_sd  # noqa: E402
 from src.windows import windows_ending_in  # noqa: E402
 
+cfg = yaml.safe_load((ROOT / "config.yaml").read_text())
+D, U, V, g = cfg["detector"], cfg["tuning"], cfg["volume"], cfg["garch"]
 ap = argparse.ArgumentParser()
-ap.add_argument("--input", choices=["raw", "std"], default="raw")
+ap.add_argument("--input", choices=["raw", "std", "raw+vol", "std+vol"], default="raw+vol")
+ap.add_argument("--pairs", nargs="*", help="window,hidden pairs; default: the whole grid")
+ap.add_argument("--max-epochs", type=int, default=D["max_epochs"])
+ap.add_argument("--seeds", nargs="*", type=int, default=D["model_seeds"])
+ap.add_argument("--tag", default="")
 args = ap.parse_args()
 torch.set_num_threads(1)
-cfg = yaml.safe_load((ROOT / "config.yaml").read_text())
-D, U, g = cfg["detector"], cfg["tuning"], cfg["garch"]
-OUT = ROOT / "reports" / "tuning"
+OUT = ROOT / "reports" / "tuning" / args.tag
 OUT.mkdir(parents=True, exist_ok=True)
-assert max(U["windows"]) <= cfg["injection"]["min_gap"], "a window could hold two events"
+name = args.input.replace("+", "_")
+grid = ([tuple(map(int, p.split(","))) for p in args.pairs] if args.pairs else
+        [(w, h) for w in U["windows"] for h in U["hidden"] if h < w])
+assert max(w for w, _ in grid) <= cfg["injection"]["min_gap"], "a window could hold two events"
 assert cfg["seed"] + cfg["injection"]["seed_offset"] not in U["injection_seeds"]
 
-ret, split, src = load_dsex(cfg)
+ret, split, src = market.load_dsex(cfg)
 keep = split != "test"
 ret, split = ret[keep], split[keep]
-# prepare() reports diagnostics for every block, so give it a two-block view of the config
-import src.market as market  # noqa: E402
-
-market.BLOCKS = ("train", "val")
-m = prepare("DSEX", ret, split, src, cfg)
-val = m.mask("val")
+volume = market.load_dsex_volume()[:ret.index[-1]]
+market.BLOCKS = ("train", "val")                 # prepare() has no test block to report on here
+m = market.prepare("DSEX", ret, split, src, cfg, volume=volume)
+val, is_train = m.mask("val"), split == "train"
 print(f"[data] train {int(m.mask('train').sum())} days, val {int(val.sum())} days, last {m.ret.index[-1].date()}, {m.vol_name}")
 
-# Injected copies of the validation block
+# Injected copies of the validation block. Price events depend on the seed alone, so they are
+# the same for every input; `half` marks the events that also raise volume.
 spec = {k: ({**v, "n": U["events_per_type"]} if isinstance(v, dict) else v)
         for k, v in cfg["injection"].items() if k != "seed_offset"}
-tr = ret[split == "train"]
+tr = ret[is_train]
 sigma = m.sigma.reindex(ret.index).bfill()       # only the first (training) day lacks a value
+dev = deviation(volume, V["baseline_days"], V["min_days"])
+sd = step_sd(dev[is_train.reindex(dev.index, fill_value=False)])
 copies = []
 for s in U["injection_seeds"]:
-    r, label, _ = inject(ret, sigma, split == "val", spec, s)
+    r, label, ev = inject(ret, sigma, split == "val", spec, s)
     raw = (r - tr.mean()) / tr.std()
     z = refilter(r, m.vol_fit, m.vol_name, g["mean"], g["dist"], g["dse_mean_lags"]).std_resid
-    copies.append(({"raw": raw, "std": z}[args.input].reindex(m.ret.index), label.reindex(m.ret.index)))
+    v, ev = inject_volume(volume, ev, sd, V["inject_k"], s)
+    x = {"raw": raw, "std": z} | market.with_volume(raw, z, v, is_train, cfg, ref=volume)
+    half = pd.Series(False, index=ret.index)
+    for e in ev[ev.with_volume].itertuples():
+        half[e.start:e.end] = True
+    copies.append((x[args.input].reindex(m.ret.index), label, half, ev))
+allev = pd.concat([c[3] for c in copies])
+print(f"[events] {len(allev)} over {len(copies)} copies, {int(allev.with_volume.sum())} with volume, factors "
+      f"{allev[allev.with_volume].volume_factor.min():.2f} to {allev[allev.with_volume].volume_factor.max():.2f} (sd {sd:.3f})")
 
-# Reference: the fixed threshold rule on the same copies
-tp = cfg["labels_first_look"]["tail_prob"]
-cut = stats.norm.ppf(1 - tp / 2) if args.input == "raw" else std_t_threshold(m.nu, tp)
-ref = np.mean([event_f1((x[val].abs() > cut).to_numpy(), y[val].to_numpy())["f1"] for x, y in copies])
 
-rows, t0 = [], time.time()
-for w in U["windows"]:
+def evaluate(errors, w, tests, xtr, xva, tags):
+    """Threshold on clean validation scores, then one row per injected copy. The scores for one
+    half of the events leave out the days of the other half; false alarms count in both."""
+    ref = errors(xtr)
+    tau = np.quantile(day_score(errors(xva), ref), D["threshold_quantile"])
+    rows = []
+    for i, (x, y, h) in enumerate(tests):
+        flag = day_score(errors(x), ref) > tau
+        a, p, v = event_f1(flag, y), event_f1(flag & ~(y & h), y & ~h), event_f1(flag & ~(y & ~h), y & h)
+        rows.append({**tags, "window": w, "copy": i, "event_f1": a["f1"], "recall": a["recall"], "precision": a["precision"],
+                     "f1_price_only": p["f1"], "recall_price_only": p["recall"], "events_price_only": p["events"],
+                     "f1_with_volume": v["f1"], "recall_with_volume": v["recall"], "events_with_volume": v["events"],
+                     "flags": int(flag.sum())})
+    return rows
+
+
+rows, logs, t0 = [], [], time.time()
+for w in sorted({w for w, _ in grid}):
     xtr, xva = m.windows(args.input, "train", w)[0], m.windows(args.input, "val", w)[0]
-    tests = [(windows_ending_in(x, w, val), y) for x, y in copies]
-    for h in (h for h in U["hidden"] if h < w):
-        for seed in D["model_seeds"]:
-            model, log = train_ae(xtr, xva, seed, h, D["layers"], D["lr"], D["batch"], D["max_epochs"], D["patience"])
-            tau = np.quantile(score(model, xva), D["threshold_quantile"])
-            res = [event_f1(score(model, xt) > tau, y.reindex(days).to_numpy()) for (xt, days), y in tests]
-            rows.append({"window": w, "hidden": h, "seed": seed, "event_f1": np.mean([r["f1"] for r in res]),
-                         "recall": np.mean([r["recall"] for r in res]), "precision": np.mean([r["precision"] for r in res]),
-                         "epochs": len(log), "val_loss": min(r[2] for r in log)})
-        r = pd.DataFrame(rows[-len(D["model_seeds"]):])
-        print(f"[w {w:2d} h {h:2d}] event F1 {r.event_f1.mean():.3f}  val loss {r.val_loss.mean():.3f}  "
-              f"epochs {r.epochs.mean():.0f}  ({time.time() - t0:.0f}s)", flush=True)
+    tests = []
+    for x, y, half, _ in copies:
+        xt, days = windows_ending_in(x, w, val)
+        tests.append((xt, y.reindex(days).to_numpy(), half.reindex(days).to_numpy()))
+    rows += evaluate(magnitude_errors, w, tests, xtr, xva, {"model": "magnitude", "hidden": 0, "seed": -1})
+    for h in (h for ww, h in grid if ww == w):
+        rows += evaluate(LinearAE(xtr, h).errors, w, tests, xtr, xva, {"model": "linear AE", "hidden": h, "seed": -1})
+        for seed in args.seeds:
+            net, log = train_ae(xtr, xva, seed, h, D["layers"], D["lr"], D["batch"], args.max_epochs, D["patience"])
+            rows += evaluate(lambda a: last_day_errors(net, a), w, tests, xtr, xva, {"model": "LSTM AE", "hidden": h, "seed": seed})
+            with torch.no_grad():
+                e = (net(torch.from_numpy(xva)).numpy() - xva) ** 2
+            share = 1 - e.mean(axis=(0, 1)) / (xva ** 2).mean(axis=(0, 1))
+            logs.append({"window": w, "hidden": h, "seed": seed, "epochs": len(log), "val_loss": min(q[2] for q in log),
+                         "rec_return": share[0], "rec_volume": share[1] if len(share) > 1 else np.nan})
+        c = pd.DataFrame(rows)
+        c = c[(c.window == w) & (c.hidden == h)].groupby("model").event_f1.mean()
+        print(f"[w {w:2d} h {h:2d}] event F1 LSTM {c['LSTM AE']:.3f}  linear {c['linear AE']:.3f}  "
+              f"epochs {np.mean([q['epochs'] for q in logs[-len(args.seeds):]]):.0f}  ({time.time() - t0:.0f}s)", flush=True)
 
-runs = pd.DataFrame(rows)
-runs.round(5).to_csv(OUT / f"runs_{args.input}.csv", index=False)
-s = runs.groupby(["window", "hidden"]).agg(event_f1=("event_f1", "mean"), sd=("event_f1", "std"),
-    recall=("recall", "mean"), precision=("precision", "mean"), epochs=("epochs", "mean"),
-    val_loss=("val_loss", "mean")).reset_index()
-s["se"] = s.sd / np.sqrt(len(D["model_seeds"]))
-best = s.loc[s.event_f1.idxmax()]
-s["within_1se"] = s.event_f1 >= best.event_f1 - best.se
+per_copy = pd.DataFrame(rows)
+per_copy.round(5).to_csv(OUT / f"copies_{name}.csv", index=False)
+val_cols = [c for c in per_copy.columns if c.startswith(("event_f1", "recall", "precision", "f1_", "flags"))]
+runs = per_copy.groupby(["model", "window", "hidden", "seed"])[val_cols].mean().reset_index()
+runs = runs.merge(pd.DataFrame(logs).assign(model="LSTM AE"), how="left", on=["model", "window", "hidden", "seed"])
+runs.round(5).to_csv(OUT / f"runs_{name}.csv", index=False)
+grp = runs.groupby(["model", "window", "hidden"])
+s = grp[val_cols + ["epochs", "val_loss", "rec_return", "rec_volume"]].mean()
+s.insert(1, "sd", grp.event_f1.std())
+s = s.reset_index()
+s["se"] = s.sd / np.sqrt(len(args.seeds))
+net = s[s.model == "LSTM AE"]
+best = net.loc[net.event_f1.idxmax()]
+s["within_1se"] = (s.model == "LSTM AE") & (s.event_f1 >= best.event_f1 - best.se)
 pick = s[s.within_1se].sort_values(["hidden", "window"]).iloc[0]
-s["chosen"] = (s.window == pick.window) & (s.hidden == pick.hidden)
-s.round(4).to_csv(OUT / f"summary_{args.input}.csv", index=False)
-print("\n", s.round(3).to_string(index=False))
-print(f"\n[reference] fixed threshold rule on {args.input}: event F1 {ref:.3f}")
-print(f"[{'decision' if args.input == 'raw' else 'check only'}] window {int(pick.window)}, hidden {int(pick.hidden)}")
+s["chosen"] = (s.model == "LSTM AE") & (s.window == pick.window) & (s.hidden == pick.hidden)
+s.round(5).to_csv(OUT / f"summary_{name}.csv", index=False)
+pd.set_option("display.width", 220, "display.max_columns", 40)
+print("\n", s[["model", "window", "hidden", "event_f1", "sd", "se", "f1_price_only", "f1_with_volume", "recall_price_only",
+               "recall_with_volume", "epochs", "val_loss", "rec_return", "rec_volume", "chosen"]].round(3).to_string(index=False))
+print(f"\n[{'decision' if args.input == 'raw+vol' and not args.pairs else 'not a decision'}] "
+      f"window {int(pick.window)}, hidden {int(pick.hidden)}")
