@@ -9,7 +9,7 @@ same data with injected anomalies. Section~\ref{sec:transfer-prelim} repeats the
 on downloaded S\&P~500 data and runs the transfer experiment with India as the target. These three were
 run before any usable DSE data were available, and their numbers are not the thesis results.
 Section~\ref{sec:dse-vol} gives the first fits on DSE data, which fix the volatility model for the
-main experiments. The chapter then
+main experiments, and Section~\ref{sec:tuning-results} the choice of the autoencoder's settings. The chapter then
 states the expected outcome for each hypothesis. The main results will be added once the
 experiments have been run.
 
@@ -472,10 +472,96 @@ turbulent that the standardized residual was only 3.2. A regulatory intervention
 this size has to come from the known-event labels, which is the reason for keeping them as a
 separate source.
 
+\section{Choosing the Autoencoder's Settings}\label{sec:tuning-results}
+The window length and hidden size were chosen with the rule of Section~\ref{sec:tuning}, on
+DSEX training and validation data. The scripts are \texttt{scripts/05\_tune\_detector.py} and
+\texttt{scripts/06\_ae\_vs\_magnitude.py}, with outputs in \texttt{reports/tuning/}. The scores in
+this section rank settings on validation data and are not detection results.
+
+\subsection{Chosen Settings}
+Table~\ref{tab:tuning} gives the results. On raw returns the best pair is a 20-day window with 2
+hidden units, with a mean event-based $F_1$ of 0.526. No other pair is within one standard error
+(0.005), so it is chosen and used for both inputs. The standardized model did best with a 10-day
+window (0.574), but its score at the chosen pair is close to that (0.565), so taking the raw model's
+settings costs it little.
+
+\begin{table}[H]
+\caption{Tuning on the DSEX validation block: event-based $F_1$ and validation loss.}
+\label{tab:tuning}
+\begin{center}
+\small
+\begin{tabular}{rrrrrr}
+\hline
+ & & \multicolumn{2}{c}{Raw (decides)} & \multicolumn{2}{c}{Standardized (check)} \\
+Window & Hidden & Event $F_1$ & Loss & Event $F_1$ & Loss \\
+\hline
+5 & 2 & 0.426 (0.038) & 0.58 & 0.541 (0.044) & 0.69 \\
+5 & 4 & 0.400 (0.014) & 0.38 & 0.474 (0.032) & 0.40 \\
+10 & 2 & 0.445 (0.035) & 0.71 & 0.574 (0.011) & 0.84 \\
+10 & 4 & 0.477 (0.041) & 0.64 & 0.507 (0.020) & 0.74 \\
+10 & 8 & 0.345 (0.047) & 0.55 & 0.444 (0.046) & 0.66 \\
+20 & 2 & 0.526 (0.012) & 0.82 & 0.565 (0.006) & 0.96 \\
+20 & 4 & 0.493 (0.026) & 0.76 & 0.547 (0.014) & 0.89 \\
+20 & 8 & 0.483 (0.036) & 0.71 & 0.547 (0.026) & 0.84 \\
+20 & 16 & 0.469 (0.022) & 0.68 & 0.477 (0.061) & 0.79 \\
+\hline
+\end{tabular}
+\end{center}
+\small Mean over five model seeds, each averaged over 20 injected copies; standard deviation over
+seeds in brackets. Loss is the lowest validation reconstruction loss.
+\end{table}
+
+For a given window, validation loss falls as the network grows, but detection does not follow it.
+At 20 days the raw-input $F_1$ falls with every increase in size, and the largest network has the
+lowest loss and the lowest $F_1$. Choosing by
+reconstruction loss would have picked the wrong end of the grid. The chosen pair lies at the edge
+of the grid, with the longest window and the smallest network. A longer window was not tried, because it could
+hold two injected events. Most runs also stopped at the 100-epoch limit.
+
+\subsection{What the Small Network Measures}
+That the smallest network wins needs an explanation. An autoencoder that always returned zero
+would score each day by the square of its input, which is a measure of the size of the move and
+nothing else. Table~\ref{tab:magnitude} compares the networks with that magnitude score for one model
+seed.
+
+\begin{table}[H]
+\caption{Autoencoders with a 20-day window against a magnitude score (DSEX validation, seed 0).}
+\label{tab:magnitude}
+\begin{center}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrr}
+\hline
+ & \multicolumn{3}{c}{Raw} & \multicolumn{3}{c}{Standardized} \\
+Detector & Event $F_1$ & Corr. & Rec. & Event $F_1$ & Corr. & Rec. \\
+\hline
+Magnitude score & 0.549 & -- & -- & 0.532 & -- & -- \\
+Autoencoder, 2 units & 0.536 & 0.83 & 8\% & 0.566 & 0.85 & 8\% \\
+Autoencoder, 4 units & 0.491 & 0.65 & 12\% & 0.553 & 0.62 & 12\% \\
+Autoencoder, 8 units & 0.432 & 0.60 & 22\% & 0.514 & 0.47 & 20\% \\
+Autoencoder, 16 units & 0.458 & 0.47 & 25\% & 0.470 & 0.34 & 24\% \\
+\hline
+\end{tabular}
+\end{center}
+\small Corr.: Spearman correlation between the detector's validation scores and the magnitude score.
+Rec.: share of the squared validation input that the network reconstructs.
+\end{table}
+
+With 2 hidden units the network reconstructs about 8\% of its input, and its scores have a rank
+correlation of 0.83 (raw) and 0.85 (standardized) with the magnitude score. On raw returns the
+magnitude score does slightly better than the chosen network (0.549 against 0.536). On standardized
+returns the network is ahead (0.566 against 0.532), but this is one seed on validation data. Larger
+networks reconstruct more and move away from the magnitude score, and all of them detect less than the
+smallest one.
+
+A likely reason is the input. A single series of daily returns has little structure beyond its
+volatility and weak autocorrelation, and the volatility model removes most of both, so there is not
+much for an autoencoder to learn. This is a risk to the design. If it holds on the test block, any
+gain on the DSE comes from the volatility model rather than from the deep network, and the thesis will say so.
+For this reason the magnitude score is now one of the baselines.
+
 \subsection{What Remains Before Detectors Run on the DSE}
-Two rules are still open: the list of known market events, and the criterion for choosing the
-autoencoder's window length and size. No detector will be scored on the DSE test block until
-both are fixed.
+The list of known market events is still open. No detector will be scored on the DSE test block
+until it is fixed.
 
 \section{Expected Outcomes}
 The detector experiments on the DSE have not been run. This section states what each hypothesis predicts
@@ -520,5 +606,6 @@ block, raw-input detectors calibrated on validation scores flagged almost nothin
 years, standardized inputs held up, zero-shot transfer to India matched a detector trained on
 India alone, and a fixed threshold on raw returns beat every autoencoder. On DSEX, returns are
 autocorrelated, so the mean equation has one autoregressive lag; the validation rule then chose
-EGARCH, and re-estimating it every quarter did not improve on frozen parameters. The expected outcomes above set the criteria against which the main results will be
+EGARCH, and re-estimating it every quarter did not improve on frozen parameters. Tuning on DSEX validation data chose a 20-day window and 2
+hidden units, a network so small that its score is close to the size of the day's move. The expected outcomes above set the criteria against which the main results will be
 judged.

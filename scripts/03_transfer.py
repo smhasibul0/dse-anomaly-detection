@@ -57,7 +57,9 @@ ap.add_argument("--bundled-source", action="store_true",
 ap.add_argument("--simulated-target", action="store_true",
                 help="use a simulated target series (code check only, not a result)")
 ap.add_argument("--seeds", nargs="*", type=int, default=D["model_seeds"])
+ap.add_argument("--hidden", type=int, default=D["hidden"], help="8 reproduces the untuned run in thesis Section 4.4")
 args = ap.parse_args()
+D = {**D, "hidden": args.hidden}
 
 # 1. Markets ---------------------------------------------------------------
 sources = []
@@ -119,6 +121,13 @@ record(np.abs(tgt.inputs_inj["raw"].reindex(test_days).to_numpy()) > stats.norm.
 record(np.abs(tgt.inputs_inj["std"].reindex(test_days).to_numpy()) > std_t_threshold(tgt.nu, tp),
        "threshold rule", "std", None)
 
+# Magnitude score: x_t^2 with the autoencoders' validation-quantile threshold. This is what an
+# autoencoder that reconstructs nothing would do (thesis Section 3.8.1).
+for key in ("raw", "std"):
+    mag_va = tgt.windows(key, "val", w)[0][:, -1, 0] ** 2
+    mag_te = tgt.windows(key, "test", w, injected=True)[0][:, -1, 0] ** 2
+    record(mag_te > np.quantile(mag_va, q), "magnitude", key, None)
+
 
 def fit(xtr, xva, seed, model=None, fine_tune=False):
     lr, epochs, patience = ((T["fine_tune_lr"], T["fine_tune_max_epochs"], T["fine_tune_patience"])
@@ -169,7 +178,7 @@ pd.set_option("display.width", 200, "display.precision", 3)
 print("\n[summary] mean and std over seeds\n", summary)
 print("\n[regimes] mean over seeds\n", reg)
 
-order = ["threshold rule", "zero-shot", "fine-tuned", "target-only"]
+order = ["threshold rule", "magnitude", "zero-shot", "fine-tuned", "target-only"]
 mean = res.groupby(["setting", "input"]).event_f1.mean().unstack().reindex(order)
 sd = res.groupby(["setting", "input"]).event_f1.std().unstack().reindex(order).fillna(0)
 fig, ax = plt.subplots(figsize=(8, 4))

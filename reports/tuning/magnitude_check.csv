@@ -1,0 +1,11 @@
+input,model,event_f1,rank_corr_with_magnitude,flag_overlap,share_of_val_reconstructed
+raw,magnitude,0.5489,,,
+raw,AE hidden 2,0.5359,0.8268,0.6641,0.0775
+raw,AE hidden 4,0.4911,0.6516,0.5911,0.1173
+raw,AE hidden 8,0.4316,0.5966,0.3323,0.2181
+raw,AE hidden 16,0.4583,0.4697,0.397,0.247
+std,magnitude,0.532,,,
+std,AE hidden 2,0.5656,0.8463,0.7295,0.0767
+std,AE hidden 4,0.5529,0.6179,0.6033,0.1213
+std,AE hidden 8,0.5145,0.4661,0.6445,0.1968
+std,AE hidden 16,0.4696,0.3367,0.4296,0.2402

@@ -60,9 +60,8 @@ labels_first_look:
   # 0.002 means about 1 flag per 500 days if the model were exactly right.
   tail_prob: 0.002
 
-# Detector pipeline (thesis Sections 3.7.3, 3.8, 3.10, 3.11). Values below are first
-# defaults for the S&P 500 pipeline check; window and network size are to be tuned on the
-# validation block of the raw-return model and then reused for the standardized one.
+# Detector pipeline (thesis Sections 3.7.3, 3.8, 3.10, 3.11). Window and network size were
+# tuned on the DSEX validation block (raw-return model) and are reused everywhere else.
 injection:
   seed_offset: 1000            # injection seed = seed + 1000 = 1042
   min_gap: 20                  # clean days kept between events (>= window length)
@@ -72,7 +71,8 @@ injection:
 
 detector:
   window: 20
-  hidden: 8                    # smaller than the window, so the network cannot simply copy it
+  hidden: 2                    # chosen with window 20 by scripts/05_tune_detector.py (2026-12-25);
+                               # runs before that date used 8
   layers: 1
   lr: 0.001
   batch: 64

@@ -51,7 +51,7 @@ Figure~\ref{fig:pipeline} shows the pipeline.
 \draw[arr] (labels) -- (eval);
 \end{tikzpicture}
 \caption{Proposed pipeline. Raw returns and GARCH-standardized returns feed the same
-detector, and labels are fixed before any detector is trained.}
+detector, and labels are fixed before any detector is scored on the test block.}
 \label{fig:pipeline}
 \end{figure}
 
@@ -70,7 +70,7 @@ first index used is the S\&P~500 (\texttt{\^{}GSPC}), daily, from January 2010 t
 2025. With this start date the source training block (2010 to 2018) does not contain the
 2008 crisis, so a detector trained on it has not seen a crash of that size. Whether to start
 earlier is decided when the list of source indices is fixed. Further developed-market indices will be added as transfer sources. The final
-list will be fixed together with the labelling rules, before any detector is trained.
+list will be fixed together with the labelling rules, before any detector is scored on the DSE test block.
 
 The preliminary results in Chapter~4 were produced before Yahoo Finance could be reached
 from the development environment. They use the copy of S\&P~500 daily prices that ships with
@@ -282,19 +282,23 @@ experiments.
 
 \subsection{Fixing the Rules in Advance}
 All three label rules, including thresholds, event sources and injection settings, are
-written in \texttt{docs/labeling\_rules.md} and fixed before any detector is trained. They
-are not changed after results are seen. Results are reported separately for each label
+written in \texttt{docs/labeling\_rules.md} and fixed before any detector is scored on the DSE test block. The
+autoencoder settings were tuned while the event list was still open, but tuning uses injected anomalies
+only. The rules are not changed after test results are seen. Results are reported separately for each label
 source, because each measures something different: market significance, statistical
 surprise and controlled detectability.
 
 \section{Detection Models}
 
 \subsection{Baselines}
-Four baselines are compared with the proposed model: a threshold on the raw-return z-score;
+Five baselines are compared with the proposed model: a threshold on the raw-return z-score;
 a threshold on the GARCH-standardized residual, which is the statistical label rule used as
 a detector; an isolation forest~\cite{liu2008isolation} with 200 trees on the same windows
-of scaled raw returns that the autoencoder reads; and a plain LSTM autoencoder on raw
-returns. The two threshold rules use the tail probability of
+of scaled raw returns that the autoencoder reads; a magnitude score; and a plain LSTM autoencoder on raw
+returns. The magnitude score is the squared input of the day, thresholded at the same
+validation quantile as the autoencoder. An autoencoder that reconstructed nothing would give
+exactly this score, so the baseline shows what the network adds. It was included after the
+validation results of Section~\ref{sec:tuning-results} and before any DSE test result. The two threshold rules use the tail probability of
 Section~\ref{sec:labels}. The isolation forest uses the same validation-quantile threshold
 as the autoencoder. Including simple baselines matters because large evaluations of time-series anomaly
 detectors find that simple methods are often competitive~\cite{schmidl2022anomaly}.
@@ -334,7 +338,8 @@ events of each type and its own injection seed (2042 to 2061), none of which is 
 The pair with the highest mean event-based $F_1$ is the reference. Among pairs within one standard error of it, measured
 over model seeds, the one with the fewest hidden units is chosen, and then the shortest window. The
 threshold and the injected copies share the same validation days, so these scores only rank
-settings and are not reported as detection results.
+settings and are not reported as detection results. The rule selected a 20-day window with 2 hidden
+units (Section~\ref{sec:tuning-results}).
 
 A Transformer-based variant~\cite{xu2022anomaly} will be added only if time allows.
 
@@ -411,7 +416,7 @@ The design prevents information from the evaluation period reaching any fitted c
     validation data only. If rolling or expanding re-estimation replaces the frozen
     filter (Section~\ref{sec:vol-model}), each re-fit uses only data up to the re-fit
     date.
-    \item Labelling rules are fixed before any detector is trained.
+    \item Labelling rules are fixed before any detector is scored on the DSE test block.
     \item Hyperparameters are chosen on validation data, and the test block is used once
     per final configuration.
 \end{itemize}
