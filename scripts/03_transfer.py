@@ -16,7 +16,7 @@ Also reports how far apart source and target inputs are (Kolmogorov-Smirnov and
 Wasserstein distances between the pooled source and target training inputs), which shows
 whether standardization makes markets look more alike.
 
-The magnitude score and a linear autoencoder are scored on the same windows. Inputs with volume
+The magnitude score, a linear autoencoder and an isolation forest are scored on the same windows. Inputs with volume
 are run only if the target and at least one source have volume (scripts/fetch_global.py); a source
 with too many missing volume days is left out of them.
 
@@ -24,12 +24,17 @@ For the DSE every score is given twice, on all test days and without the days un
 prices (regimes.dse_floor_price in config.yaml), and floor-price days are a third regime next to
 calm and volatile. Training and thresholds are the same in both: only the scoring changes.
 
+Every detector is also run on the clean test series and scored against real labels: statistical
+labels for any target and, for the DSE, known market events. Events caught are compared with what
+the same flags would catch by chance (src/evaluate.py, against_chance). The DSE test block is
+locked until known_events.final is true in config.yaml, that is, until the event list is checked.
+
 Usage (from the repo root):
     python scripts/03_transfer.py --target ^NSEI                  # sources from config.yaml
     python scripts/03_transfer.py --target ^NSEI --sources ^GSPC ^FTSE
     python scripts/03_transfer.py --target DSE                    # after splits.dse is set
     python scripts/03_transfer.py --bundled-source --simulated-target   # offline code check
-    python scripts/03_transfer.py --bundled-source --simulated-target --simulated-floor   # and the floor-price scores
+    python scripts/03_transfer.py --bundled-source --simulated-target --simulated-dse   # and the DSE-only scores
 Writes to reports/transfer/<TARGET>/.
 """
 import argparse
@@ -49,10 +54,11 @@ from scipy import stats
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from src.baselines import LinearAE, day_score, magnitude_errors  # noqa: E402
+from src.baselines import LinearAE, forest_score, magnitude_errors, on_scale  # noqa: E402
 from src.data import load_volume  # noqa: E402
-from src.evaluate import evaluate, period_mask, regime_mask, restrict  # noqa: E402
+from src.evaluate import evaluate, period_mask, real_label_rows, regime_mask, restrict  # noqa: E402
 from src.garch import std_t_threshold  # noqa: E402
+from src.labels import real_labels  # noqa: E402
 from src.lstm_ae import last_day_errors, train_ae  # noqa: E402
 from src.market import load_dsex, load_dsex_volume, load_returns, prepare, simulated_target  # noqa: E402
 from src.metrics import all_scores, event_f1  # noqa: E402
@@ -69,12 +75,15 @@ ap.add_argument("--bundled-source", action="store_true",
                 help="use only the S&P 500 copy bundled with arch as the source (no download)")
 ap.add_argument("--simulated-target", action="store_true",
                 help="use a simulated target series (code check only, not a result)")
-ap.add_argument("--simulated-floor", action="store_true",
-                help="score the simulated target as if it had the DSE floor-price periods (code check only)")
+ap.add_argument("--simulated-dse", action="store_true",
+                help="score the simulated target with the DSE floor-price periods and known events (code check only)")
 ap.add_argument("--seeds", nargs="*", type=int, default=D["model_seeds"])
 ap.add_argument("--hidden", type=int, default=D["hidden"], help="the untuned run in thesis Section 4.4 used 8 and at most 100 epochs")
 args = ap.parse_args()
 D = {**D, "hidden": args.hidden}
+if args.target.upper() == "DSE" and not args.simulated_target and not cfg["known_events"]["final"]:
+    sys.exit("The DSE test block is locked: the known-event list is still a draft. Set known_events.final to true in "
+             "config.yaml only after a team member has checked every entry (docs/labeling_rules.md).")
 
 # 1. Markets ---------------------------------------------------------------
 def yahoo_volume(ticker, ret):
@@ -154,8 +163,11 @@ if any(len(tgt.windows(k, "test", w)[1]) != len(test_days) for k in KEYS):
     sys.exit("the target has test days without volume: the inputs would be scored on different days")
 y = tgt.label.reindex(test_days).to_numpy()
 volatile = regime_mask(tgt, test_days, cfg["regimes"]["volatile_quantile"])
-has_floor = tgt.source == "dse" or (args.simulated_target and args.simulated_floor)
-floor = period_mask(test_days, cfg["regimes"]["dse_floor_price"] if has_floor else [])
+is_dse = tgt.source == "dse" or (args.simulated_target and args.simulated_dse)
+floor = period_mask(test_days, cfg["regimes"]["dse_floor_price"] if is_dse else [])
+tp = cfg["labels_first_look"]["tail_prob"]
+labels = real_labels(tgt, test_days, tp, known_events=is_dse)
+real = []
 q = D["threshold_quantile"]
 results, regimes, log_rows, halves, no_floor = [], [], [], [], []
 moved = pd.Series(False, index=tgt.ret.index)       # days of events that also raise volume
@@ -178,23 +190,25 @@ def record(pred, setting, inp, seed):
                            "events": e["events"], "event_recall": e["recall"], "event_f1": e["f1"]})
 
 
-tp = cfg["labels_first_look"]["tail_prob"]
-record(np.abs(tgt.inputs_inj["raw"].reindex(test_days).to_numpy()) > stats.norm.ppf(1 - tp / 2),
-       "threshold rule", "raw", None)
-record(np.abs(tgt.inputs_inj["std"].reindex(test_days).to_numpy()) > std_t_threshold(tgt.nu, tp),
-       "threshold rule", "std", None)
+for key, cut in (("raw", stats.norm.ppf(1 - tp / 2)), ("std", std_t_threshold(tgt.nu, tp))):
+    record(np.abs(tgt.inputs_inj[key].reindex(test_days).to_numpy()) > cut, "threshold rule", key, None)
+    real += real_label_rows(np.abs(tgt.inputs[key].reindex(test_days).to_numpy()) > cut, labels, floor, "threshold rule", key, None)
 
 
-def run_target(errors, key, setting, seed):
-    """Errors are put on the target's own scale, the threshold comes from its validation block."""
-    ref = errors(tgt.windows(key, "train", w)[0])
-    tau = np.quantile(day_score(errors(tgt.windows(key, "val", w)[0]), ref), q)
-    record(day_score(errors(tgt.windows(key, "test", w, injected=True)[0]), ref) > tau, setting, key, seed)
+def run_target(score, key, setting, seed):
+    """`score` gives one number per window. The threshold comes from the target's validation block.
+    Injected labels are scored on the injected copy, real labels on the clean series."""
+    tau = np.quantile(score(tgt.windows(key, "val", w)[0]), q)
+    record(score(tgt.windows(key, "test", w, injected=True)[0]) > tau, setting, key, seed)
+    real.extend(real_label_rows(score(tgt.windows(key, "test", w)[0]) > tau, labels, floor, setting, key, seed))
 
 
 for key in KEYS:
-    run_target(magnitude_errors, key, "magnitude", None)
-    run_target(LinearAE(tgt.windows(key, "train", w)[0], D["hidden"]).errors, key, "linear AE", None)
+    xtr = tgt.windows(key, "train", w)[0]
+    run_target(on_scale(magnitude_errors, xtr), key, "magnitude", None)
+    run_target(on_scale(LinearAE(xtr, D["hidden"]).errors, xtr), key, "linear AE", None)
+    for seed in args.seeds:
+        run_target(forest_score(xtr, seed), key, "isolation forest", seed)
 
 
 def fit(xtr, xva, seed, model=None, fine_tune=False):
@@ -204,7 +218,8 @@ def fit(xtr, xva, seed, model=None, fine_tune=False):
 
 
 def run_model(model, key, setting, seed, log):
-    run_target(lambda x: last_day_errors(model, x), key, setting, seed)
+    # errors are put on the target's own scale
+    run_target(on_scale(lambda x: last_day_errors(model, x), tgt.windows(key, "train", w)[0]), key, setting, seed)
     best = min(log, key=lambda r: r[2])
     log_rows.append({"setting": setting, "input": key, "seed": seed, "epochs": len(log),
                      "best_epoch": best[0], "val_loss": best[2]})
@@ -243,6 +258,11 @@ if no_floor:
     nf.to_csv(OUT / "results_without_floor_days.csv", index=False)
     nf_summary = nf.groupby(["setting", "input"], sort=False)[cols].agg(["mean", "std"])
     nf_summary.to_csv(OUT / "summary_without_floor_days.csv")
+real = pd.DataFrame(real)
+real.to_csv(OUT / "real_labels_per_seed.csv", index=False)
+real_summary = real.groupby(["source", "days", "setting", "input"], sort=False)[
+    ["events", "flags", "caught", "expected", "excess", "p_shift", "expected_scattered", "event_f1", "point_f1", "f1_pa", "pa_k_auc"]].mean()
+real_summary.to_csv(OUT / "real_labels_summary.csv")
 reg = pd.DataFrame(regimes).groupby(["setting", "input", "regime"], sort=False)[
     ["days", "events", "false_alarm_rate", "event_recall"]].mean()
 reg.to_csv(OUT / "regimes.csv")
@@ -251,8 +271,9 @@ print("\n[summary] mean and std over seeds\n", summary)
 if no_floor:
     print(f"\n[without the {int(floor.sum())} floor-price days of {len(floor)}]\n", nf_summary)
 print("\n[regimes] mean over seeds\n", reg)
+print("\n[real labels] events caught against chance, mean over seeds\n", real_summary.to_string())
 
-order = ["threshold rule", "magnitude", "linear AE", "zero-shot", "fine-tuned", "target-only"]
+order = ["threshold rule", "magnitude", "linear AE", "isolation forest", "zero-shot", "fine-tuned", "target-only"]
 mean = res.groupby(["setting", "input"]).event_f1.mean().unstack().reindex(order)
 sd = res.groupby(["setting", "input"]).event_f1.std().unstack().reindex(order).fillna(0)
 fig, ax = plt.subplots(figsize=(10, 4))

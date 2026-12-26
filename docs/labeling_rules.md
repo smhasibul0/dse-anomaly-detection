@@ -5,12 +5,14 @@ The rules become final when the team has checked `labels/dse_events.csv`; from t
 only then is any detector scored on the DSE test block (January 2023 to 2 December 2026).
 
 Results are always reported per label source. The three sources are never pooled into one score.
+Sources 1 and 2 are scored on the clean series, source 3 on the copy with injected anomalies.
 
 ## 1. Statistical labels
 A day is anomalous if its AR(1)-EGARCH standardized residual exceeds the two-sided cut-off for a tail probability of
 0.002 under the fitted Student-t (|z| > 3.60). Parameters are fitted on the training block and frozen
 (`config.yaml`: `garch`, `labels_first_look`). These labels are the threshold rule itself, so they are not used to
-score that rule.
+score that rule or the magnitude score on standardized returns, which is the same rule with another cut-off. Every other
+detector on standardized inputs also has an advantage on these labels, because they come from the same residuals.
 
 ## 2. Known market events
 ### What goes in
@@ -52,6 +54,16 @@ Scores are given without them (main result) and with them.
 - A market report labels only the day of the move.
 - Events whose labelled days overlap or touch are joined into one event.
 - Trading days are the days with a DSEX value.
+
+### How detectors are scored on known events
+The list cannot be complete, so a flag on another day is not always a false alarm and F1 is too low by an unknown amount.
+The main measure is the number of events caught (at least one labelled day flagged) minus the number expected by chance.
+Chance is the mean number caught when the whole sequence of flags is moved by every possible number of days, the end
+wrapping round to the start, which keeps the number of flags and their clustering. The share of shifts that catch at least as
+many events is given as well, and so is the number expected if the same number of flags were scattered at random. One detector does better than another on known events if its difference is larger. F1 is
+reported as a second number. Fixed on 27 December 2026, before any detector was scored on known events.
+
+While `known_events.final` in `config.yaml` is false, `scripts/03_transfer.py` refuses to score the DSE test block.
 
 ### Known limits
 The list was drafted by Claude from press reports and has to be checked by a team member against the sources. Whoever

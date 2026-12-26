@@ -120,6 +120,12 @@ regimes:
     - ["2020-03-19", "2021-06-17"]
     - ["2022-07-31", "2024-01-18"]
 
+# Known market events (labels/dse_events.csv, docs/labeling_rules.md). While this is false,
+# scripts/03_transfer.py refuses to score the DSE test block. Set it to true only after a team
+# member has checked every entry against its source.
+known_events:
+  final: false
+
 # Transfer protocol (thesis Section 3.9). Source detectors are trained on the pooled
 # training blocks of the source indices and early-stopped on their pooled validation
 # blocks. Fine-tuning continues training all weights on the target training block.

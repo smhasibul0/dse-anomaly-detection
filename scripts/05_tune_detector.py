@@ -2,8 +2,8 @@
 
 Every (window, hidden) pair in config.yaml (tuning) is trained on the clean DSEX training
 block with each model seed, thresholded on clean validation scores, and scored by event F1
-on copies of the validation block with injected anomalies. The magnitude score and a linear
-autoencoder with the same code size are scored the same way. Test returns and volumes are
+on copies of the validation block with injected anomalies. The magnitude score, a linear
+autoencoder with the same code size and an isolation forest are scored the same way. Test returns and volumes are
 dropped after loading. The copies_ and runs_ files also hold the scores inside and outside the
 floor-price periods; the choice of window and hidden size does not use them.
 
@@ -12,6 +12,7 @@ floor-price periods; the choice of window and hidden size does not use them.
     python scripts/05_tune_detector.py --input raw --pairs 20,2      # returns only, for comparison
     python scripts/05_tune_detector.py --input raw --max-epochs 100 --tag returns_only  # first tuning
     python scripts/05_tune_detector.py --input <each> --pairs 20,2 --tag floor_price  # for scripts/09
+    python scripts/05_tune_detector.py --input <each> --pairs 20,2 --no-network --tag forest  # baselines only
 Writes runs_<input>, copies_<input> and summary_<input> to reports/tuning/ (with --tag, to a
 subfolder of that name).
 """
@@ -28,7 +29,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 import src.market as market  # noqa: E402
-from src.baselines import LinearAE, day_score, magnitude_errors  # noqa: E402
+from src.baselines import LinearAE, forest_score, magnitude_errors, on_scale  # noqa: E402
 from src.evaluate import period_mask, regime_mask, regime_rows, restrict  # noqa: E402
 from src.garch import refilter  # noqa: E402
 from src.inject import inject  # noqa: E402
@@ -44,6 +45,7 @@ ap.add_argument("--input", choices=["raw", "std", "raw+vol", "std+vol"], default
 ap.add_argument("--pairs", nargs="*", help="window,hidden pairs; default: the whole grid")
 ap.add_argument("--max-epochs", type=int, default=D["max_epochs"])
 ap.add_argument("--seeds", nargs="*", type=int, default=D["model_seeds"])
+ap.add_argument("--no-network", action="store_true", help="score the baselines only and choose nothing")
 ap.add_argument("--tag", default="")
 args = ap.parse_args()
 torch.set_num_threads(1)
@@ -88,14 +90,13 @@ print(f"[events] {len(allev)} over {len(copies)} copies, {int(allev.with_volume.
       f"{allev[allev.with_volume].volume_factor.min():.2f} to {allev[allev.with_volume].volume_factor.max():.2f} (sd {sd:.3f})")
 
 
-def evaluate(errors, w, tests, xtr, xva, tags):
+def evaluate(score, w, tests, xva, tags):
     """Threshold on clean validation scores, then one row per injected copy. The scores for one
     half of the events leave out the days of the other half; false alarms count in both."""
-    ref = errors(xtr)
-    tau = np.quantile(day_score(errors(xva), ref), D["threshold_quantile"])
+    tau = np.quantile(score(xva), D["threshold_quantile"])
     rows = []
     for i, (x, y, h, volatile, floor) in enumerate(tests):
-        flag = day_score(errors(x), ref) > tau
+        flag = score(x) > tau
         nf, fl = event_f1(*restrict(flag, y, ~floor)), event_f1(*restrict(flag, y, floor))
         reg = {r["regime"].replace(" price", ""): r["false_alarm_rate"] for r in regime_rows(flag, y, volatile, floor)}
         a, p, v = event_f1(flag, y), event_f1(flag & ~(y & h), y & ~h), event_f1(flag & ~(y & ~h), y & h)
@@ -119,12 +120,16 @@ for w in sorted({w for w, _ in grid}):
         tests.append((xt, y.reindex(days).to_numpy(), half.reindex(days).to_numpy(),
                       regime_mask(m, days, cfg["regimes"]["volatile_quantile"]),
                       period_mask(days, cfg["regimes"]["dse_floor_price"])))
-    rows += evaluate(magnitude_errors, w, tests, xtr, xva, {"model": "magnitude", "hidden": 0, "seed": -1})
+    rows += evaluate(on_scale(magnitude_errors, xtr), w, tests, xva, {"model": "magnitude", "hidden": 0, "seed": -1})
+    for seed in args.seeds:
+        rows += evaluate(forest_score(xtr, seed), w, tests, xva, {"model": "isolation forest", "hidden": 0, "seed": seed})
     for h in (h for ww, h in grid if ww == w):
-        rows += evaluate(LinearAE(xtr, h).errors, w, tests, xtr, xva, {"model": "linear AE", "hidden": h, "seed": -1})
+        rows += evaluate(on_scale(LinearAE(xtr, h).errors, xtr), w, tests, xva, {"model": "linear AE", "hidden": h, "seed": -1})
+        if args.no_network:
+            continue
         for seed in args.seeds:
             net, log = train_ae(xtr, xva, seed, h, D["layers"], D["lr"], D["batch"], args.max_epochs, D["patience"])
-            rows += evaluate(lambda a: last_day_errors(net, a), w, tests, xtr, xva, {"model": "LSTM AE", "hidden": h, "seed": seed})
+            rows += evaluate(on_scale(lambda a: last_day_errors(net, a), xtr), w, tests, xva, {"model": "LSTM AE", "hidden": h, "seed": seed})
             with torch.no_grad():
                 e = (net(torch.from_numpy(xva)).numpy() - xva) ** 2
             share = 1 - e.mean(axis=(0, 1)) / (xva ** 2).mean(axis=(0, 1))
@@ -137,6 +142,9 @@ for w in sorted({w for w, _ in grid}):
 
 per_copy = pd.DataFrame(rows)
 per_copy.round(5).to_csv(OUT / f"copies_{name}.csv", index=False)
+if args.no_network:
+    print(per_copy.groupby(["model", "window", "hidden", "seed"])[["event_f1", "recall", "precision", "f1_no_floor"]].mean().round(3))
+    sys.exit()
 val_cols = [c for c in per_copy.columns if c.startswith(("event_f1", "recall", "precision", "f1_", "flags", "false_alarms"))]
 runs = per_copy.groupby(["model", "window", "hidden", "seed"])[val_cols].mean().reset_index()
 runs = runs.merge(pd.DataFrame(logs).assign(model="LSTM AE"), how="left", on=["model", "window", "hidden", "seed"])

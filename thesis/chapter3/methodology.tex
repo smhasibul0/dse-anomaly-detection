@@ -255,6 +255,10 @@ probability $p$ under the fitted unit-variance Student-$t$ distribution:
 where $t_{\nu,q}$ is the $q$ quantile of the standard Student-$t$ distribution. With
 $p = 0.002$, a correctly specified model flags about one day in 500.
 
+These labels are not used to score the threshold rule on standardized residuals, which is the same rule, or the magnitude score on
+standardized returns, which is that rule with another cut-off. Every other detector on standardized inputs also has an advantage on
+them, because they come from the same residuals.
+
 For comparison, a naive rule without a volatility model standardizes returns by the
 training-block mean and standard deviation and flags days beyond the normal quantile for
 the same tail probability.
@@ -326,8 +330,8 @@ surprise and controlled detectability.
 \subsection{Baselines}
 Six baselines are compared with the proposed model: a threshold on the raw-return z-score;
 a threshold on the GARCH-standardized residual, which is the statistical label rule used as
-a detector; an isolation forest~\cite{liu2008isolation} with 200 trees on the same windows
-of scaled raw returns that the autoencoder reads; a magnitude score; a linear autoencoder; and a plain LSTM autoencoder on raw
+a detector; an isolation forest~\cite{liu2008isolation} with 200 trees on the same windows,
+for each of the inputs that the autoencoder reads; a magnitude score; a linear autoencoder; and a plain LSTM autoencoder on raw
 returns. The magnitude score is the squared input of the day, thresholded at the same
 validation quantile as the autoencoder. An autoencoder that reconstructed nothing would give
 exactly this score, so the baseline shows what the network adds. It was included after the
@@ -448,6 +452,23 @@ for values of $K$ from 0 to 100 in steps of 10 and summarised by the area under 
 $F_1$-versus-$K$ curve. $K=0$ gives F1-PA and $K=100$ gives point-wise $F_1$. Because point adjustment can make random scores look
 competitive~\cite{kim2022towards}, the gap between F1-PA and the stricter scores is
 reported as a result in its own right.
+
+\subsection{Scoring on Known Events}\label{sec:chance}
+Statistical labels and known events are scored on the clean series, without injected anomalies. For known events $F_1$ is hard to read. The list
+cannot be complete, so a flag on an unlisted day is not always a false alarm, and precision is too low by an unknown amount. The
+main measure is therefore the number of events caught, meaning events with at least one flagged day, compared with the number that the same
+flags would catch by chance.
+
+Chance is measured by moving the whole sequence of flags by every possible number of days, with the end wrapped round to
+the start, and counting the events caught each time. This keeps the number of flags and the way they cluster. Flags that
+come in clusters catch fewer different events by chance than scattered ones, so scattering them at random would set the bar too high; that
+number is reported only for reference. Four numbers are reported: the events caught, the mean over all shifts, the difference between the two, and
+the share of shifts that catch at least as many events. On known events one detector does better than another if its difference is
+larger. $F_1$ is reported as a second number. The same comparison is made for statistical labels, where $F_1$ keeps its usual meaning
+because every day is labelled by the rule.
+
+A detector can beat chance without recognizing events, because events and turbulent periods tend to coincide. The results are
+therefore read together with the regime results of Section~\ref{sec:seeds}. This rule was fixed before any detector was scored on known events.
 
 \section{Multiple Seeds and Regime Analysis}\label{sec:seeds}
 Every deep model is trained with five fixed seeds (0 to 4), chosen before any results, and
