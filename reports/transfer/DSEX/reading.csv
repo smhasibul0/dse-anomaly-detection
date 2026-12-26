@@ -1,0 +1,57 @@
+question,labels,days,main,a,b,a_mean,b_mean,difference,se,verdict
+H1 standardized vs raw,injected,all,True,target-only / std+vol,target-only / raw+vol,0.5366101801157453,0.5145351963617668,0.02207498375397854,0.0219496917105321,no difference
+H2 zero-shot vs best baseline,injected,all,True,zero-shot / raw+vol,linear AE / raw+vol,0.5406678513813269,0.5517241379310345,-0.011056286549707584,0.0041218648826856705,no difference
+H2 fine-tuned vs zero-shot,injected,all,True,fine-tuned / raw+vol,zero-shot / raw+vol,0.5647941845588905,0.5406678513813269,0.02412633317756363,0.010635845284766115,no difference
+DSE-only vs best baseline,injected,all,True,target-only / raw+vol,linear AE / raw+vol,0.5145351963617668,0.5517241379310345,-0.037188941569267664,0.016821579024580823,no difference
+H2 zero-shot vs best baseline,injected,all,True,zero-shot / std+vol,magnitude / std+vol,0.5329761904761904,0.5945945945945946,-0.061618404118404246,0.011639302213151369,behind
+H2 fine-tuned vs zero-shot,injected,all,True,fine-tuned / std+vol,zero-shot / std+vol,0.5230398492215171,0.5329761904761904,-0.009936341254673242,0.01363761699908848,no difference
+DSE-only vs best baseline,injected,all,True,target-only / std+vol,magnitude / std+vol,0.5366101801157453,0.5945945945945946,-0.05798441447884928,0.014100476775881872,behind
+H1 standardized vs raw,known events,all,True,target-only / std+vol,target-only / raw+vol,4.8176595744680855,3.9191489361702123,0.8985106382978731,0.2761685735780616,no difference
+H2 zero-shot vs best baseline,known events,all,True,zero-shot / raw+vol,magnitude / raw+vol,3.344255319148936,3.2904255319148934,0.05382978723404275,0.014267222721429986,no difference
+H2 fine-tuned vs zero-shot,known events,all,True,fine-tuned / raw+vol,zero-shot / raw+vol,3.597446808510638,3.344255319148936,0.253191489361702,0.23352680116602015,no difference
+DSE-only vs best baseline,known events,all,True,target-only / raw+vol,magnitude / raw+vol,3.9191489361702123,3.2904255319148934,0.6287234042553189,0.17792533314240086,no difference
+H2 zero-shot vs best baseline,known events,all,True,zero-shot / std+vol,linear AE / std+vol,3.958936170212766,5.217021276595744,-1.2580851063829783,0.21897188675438034,no difference
+H2 fine-tuned vs zero-shot,known events,all,True,fine-tuned / std+vol,zero-shot / std+vol,5.163829787234041,3.958936170212766,1.2048936170212752,0.3007579831330979,no difference
+DSE-only vs best baseline,known events,all,True,target-only / std+vol,linear AE / std+vol,4.8176595744680855,5.217021276595744,-0.399361702127659,0.21121471742827705,no difference
+H1 standardized vs raw,injected,without floor price,True,target-only / std+vol,target-only / raw+vol,0.5524212154487385,0.5497212309689079,0.002699984479830553,0.025750854892343706,no difference
+H2 zero-shot vs best baseline,injected,without floor price,True,zero-shot / raw+vol,linear AE / raw+vol,0.6085039370078741,0.5857740585774058,0.022729878430468253,0.003471717745676955,no difference
+H2 fine-tuned vs zero-shot,injected,without floor price,True,fine-tuned / raw+vol,zero-shot / raw+vol,0.604199719703286,0.6085039370078741,-0.004304217304588076,0.012363853030901362,no difference
+DSE-only vs best baseline,injected,without floor price,True,target-only / raw+vol,linear AE / raw+vol,0.5497212309689079,0.5857740585774058,-0.03605282760849793,0.020072526171953882,no difference
+H2 zero-shot vs best baseline,injected,without floor price,True,zero-shot / std+vol,magnitude / std+vol,0.5526351955862617,0.5925925925925926,-0.03995739700633083,0.02152911361016374,no difference
+H2 fine-tuned vs zero-shot,injected,without floor price,True,fine-tuned / std+vol,zero-shot / std+vol,0.5459582837083934,0.5526351955862617,-0.006676911877868341,0.02447407488487693,no difference
+DSE-only vs best baseline,injected,without floor price,True,target-only / std+vol,magnitude / std+vol,0.5524212154487385,0.5925925925925926,-0.0401713771438541,0.016130722884073367,no difference
+H1 standardized vs raw,known events,without floor price,True,target-only / std+vol,target-only / raw+vol,3.904538799414348,3.588286969253294,0.31625183016105396,0.2987292186015894,no difference
+H2 zero-shot vs best baseline,known events,without floor price,True,zero-shot / raw+vol,magnitude / raw+vol,3.3042459736456804,3.314787701317716,-0.010541727672035428,0.01343811877667203,no difference
+H2 fine-tuned vs zero-shot,known events,without floor price,True,fine-tuned / raw+vol,zero-shot / raw+vol,3.2093704245973647,3.3042459736456804,-0.09487554904831574,0.01343811877667203,no difference
+DSE-only vs best baseline,known events,without floor price,True,target-only / raw+vol,magnitude / raw+vol,3.588286969253294,3.314787701317716,0.2734992679355783,0.211726092074151,no difference
+H2 zero-shot vs best baseline,known events,without floor price,True,zero-shot / std+vol,linear AE / std+vol,3.4149341142020497,4.341142020497804,-0.9262079062957542,0.02267084257785751,no difference
+H2 fine-tuned vs zero-shot,known events,without floor price,True,fine-tuned / std+vol,zero-shot / std+vol,4.241288433382137,3.4149341142020497,0.8263543191800875,0.19494698236356128,no difference
+DSE-only vs best baseline,known events,without floor price,True,target-only / std+vol,linear AE / std+vol,3.904538799414348,4.341142020497804,-0.43660322108345584,0.2107396687416119,no difference
+H1 standardized vs raw,injected,all,False,target-only / std,target-only / raw,0.479327731092437,0.48275295839505955,-0.003425227302622569,0.0124501082367537,no difference
+H2 zero-shot vs best baseline,injected,all,False,zero-shot / raw,linear AE / raw,0.39567419571246043,0.5,-0.10432580428753957,0.03565142436887851,behind
+H2 fine-tuned vs zero-shot,injected,all,False,fine-tuned / raw,zero-shot / raw,0.4304875641231991,0.39567419571246043,0.034813368410738676,0.05084483385744549,no difference
+DSE-only vs best baseline,injected,all,False,target-only / raw,linear AE / raw,0.48275295839505955,0.5,-0.01724704160494045,0.00886715333678406,no difference
+H2 zero-shot vs best baseline,injected,all,False,zero-shot / std,linear AE / std,0.4648146598610995,0.5142857142857143,-0.04947105442461486,0.025773604974150217,no difference
+H2 fine-tuned vs zero-shot,injected,all,False,fine-tuned / std,zero-shot / std,0.5101283846872082,0.4648146598610995,0.04531372482610874,0.03227573134280936,no difference
+DSE-only vs best baseline,injected,all,False,target-only / std,linear AE / std,0.479327731092437,0.5142857142857143,-0.034957983193277364,0.008739495798319353,no difference
+H1 standardized vs raw,known events,all,False,target-only / std,target-only / raw,3.6182978723404253,3.447021276595745,0.17127659574468046,0.013841239121098317,no difference
+H2 zero-shot vs best baseline,known events,all,False,zero-shot / raw,magnitude / raw,2.4959574468085104,3.4127659574468083,-0.9168085106382979,0.5033039773506874,no difference
+H2 fine-tuned vs zero-shot,known events,all,False,fine-tuned / raw,zero-shot / raw,3.251914893617021,2.4959574468085104,0.7559574468085106,0.5386138589844176,no difference
+DSE-only vs best baseline,known events,all,False,target-only / raw,magnitude / raw,3.447021276595745,3.4127659574468083,0.034255319148936536,0.009787234042553106,no difference
+H2 zero-shot vs best baseline,known events,all,False,zero-shot / std,linear AE / std,4.091063829787234,3.608510638297872,0.4825531914893615,0.20475050789773896,no difference
+H2 fine-tuned vs zero-shot,known events,all,False,fine-tuned / std,zero-shot / std,3.4280851063829787,4.091063829787234,-0.662978723404255,0.39569937969955543,no difference
+DSE-only vs best baseline,known events,all,False,target-only / std,linear AE / std,3.6182978723404253,3.608510638297872,0.009787234042553106,0.009787234042553192,no difference
+H1 standardized vs raw,injected,without floor price,False,target-only / std,target-only / raw,0.4123076923076924,0.5426877470355731,-0.13038005472788072,0.01629016648554108,behind
+H2 zero-shot vs best baseline,injected,without floor price,False,zero-shot / raw,linear AE / raw,0.46881978649470196,0.5661764705882354,-0.09735668409353343,0.03292335989027401,behind
+H2 fine-tuned vs zero-shot,injected,without floor price,False,fine-tuned / raw,zero-shot / raw,0.4975557798404674,0.46881978649470196,0.02873599334576543,0.049063100451338576,no difference
+DSE-only vs best baseline,injected,without floor price,False,target-only / raw,linear AE / raw,0.5426877470355731,0.5661764705882354,-0.023488723552662294,0.010671936758893285,no difference
+H2 zero-shot vs best baseline,injected,without floor price,False,zero-shot / std,linear AE / std,0.45506631299734746,0.4615384615384615,-0.006472148541114053,0.033693194197445306,no difference
+H2 fine-tuned vs zero-shot,injected,without floor price,False,fine-tuned / std,zero-shot / std,0.4906886446886446,0.45506631299734746,0.03562233169129714,0.04254227028348576,no difference
+DSE-only vs best baseline,injected,without floor price,False,target-only / std,linear AE / std,0.4123076923076924,0.4615384615384615,-0.049230769230769134,0.012307692307692296,no difference
+H1 standardized vs raw,known events,without floor price,False,target-only / std,target-only / raw,3.5888726207906294,3.404392386530015,0.18448023426061422,0.014908254244635754,no difference
+H2 zero-shot vs best baseline,known events,without floor price,False,zero-shot / raw,magnitude / raw,2.4571010248901906,3.367496339677892,-0.9103953147877015,0.4999028607281029,no difference
+H2 fine-tuned vs zero-shot,known events,without floor price,False,fine-tuned / raw,zero-shot / raw,3.2096632503660323,2.4571010248901906,0.7525622254758417,0.5352226672415223,no difference
+DSE-only vs best baseline,known events,without floor price,False,target-only / raw,magnitude / raw,3.404392386530015,3.367496339677892,0.03689604685212311,0.010541727672035072,no difference
+H2 zero-shot vs best baseline,known events,without floor price,False,zero-shot / std,linear AE / std,4.0518301610541725,3.5783308931185944,0.47349926793557806,0.20243168439675407,no difference
+H2 fine-tuned vs zero-shot,known events,without floor price,False,fine-tuned / std,zero-shot / std,3.3994143484626647,4.0518301610541725,-0.6524158125915078,0.3922384502387581,no difference
+DSE-only vs best baseline,known events,without floor price,False,target-only / std,linear AE / std,3.5888726207906294,3.5783308931185944,0.010541727672034984,0.010541727672035072,no difference

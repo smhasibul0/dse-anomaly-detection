@@ -14,8 +14,7 @@ repository is set up, and a first volatility model run on S\&P~500 data has shap
 design. The detection and transfer code has also been written and run: the detectors on S\&P~500
 data with injected anomalies, and the transfer experiment with India as the target
 (Section~\ref{sec:transfer-prelim}). DSEX has since been downloaded from its launch in 2013,
-and its split dates, volatility model and detector settings are fixed (Sections~\ref{sec:dse-vol}
-and~\ref{sec:tuning-results}). The stock
+and all detectors have been run once on its test block (Section~\ref{sec:main}). The stock
 histories are still incomplete.
 
 \section{Work Plan}
@@ -94,7 +93,8 @@ All three members write the thesis, with one member responsible for final integr
 \section{Concluding Remarks}
 The preliminary run already shows the problem the thesis addresses: on raw returns, a
 statistical rule flags crisis years, while on standardized returns it flags days that were
-unusual for their own period. The same contrast appears on DSEX. Tuning on DSEX validation data has
-also raised a doubt about the deep network itself: with returns and volume as inputs, a linear autoencoder scored higher than the
-LSTM. The main experiments will show whether that holds on test data and after transfer. The next step is to finish the
-labelling rules, which will be fixed before any detector is scored on the DSE test block.
+unusual for their own period. The same contrast appears on DSEX. The test on DSEX data from 2023 to 2026 gives three answers. Standardizing returns did not make the autoencoder
+detect more events, but it about halved the false alarms on volatile days. A detector trained only on global indices worked on the DSE as well as
+one trained there. The deep network was not needed: a score that adds the day's squared standardized return and squared volume input did
+better on injected events and was not clearly behind on known ones. For a market with a short history this is a useful result, because that score is easy to compute and to explain. What it does not settle is whether the
+same holds for single stocks, whose histories are still incomplete.

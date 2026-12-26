@@ -69,9 +69,8 @@ of known market events, labels from standardized residuals and injected syntheti
 Global index data come from Yahoo Finance through the \texttt{yfinance} Python package. The
 first index used is the S\&P~500 (\texttt{\^{}GSPC}), daily, from January 2010 to December
 2025. With this start date the source training block (2010 to 2018) does not contain the
-2008 crisis, so a detector trained on it has not seen a crash of that size. Whether to start
-earlier is decided when the list of source indices is fixed. Further developed-market indices will be added as transfer sources. The final
-list will be fixed together with the labelling rules, before any detector is scored on the DSE test block.
+2008 crisis, so a detector trained on it has not seen a crash of that size. The start date was
+kept. The FTSE~100, DAX and Nikkei~225 were added as transfer sources, and this list of four was final before any detector was scored on the DSE test block.
 
 Daily trading volume of the indices comes from the same place and is used as the second detector input. Yahoo Finance
 records a few days at about 1\% of their usual volume (16 and 17 March 2021 for the FTSE~100 and the DAX, 4 March 2024 for the

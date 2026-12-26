@@ -39,6 +39,8 @@ scripts/08_event_labels.py    known-event list to labelled trading days (dates o
 scripts/09_floor_price_validation.py  validation scores with and without floor-price days
 labels/                       known events, events left out, labelled days; rules in docs/labeling_rules.md
 scripts/10_real_labels_validation.py  scoring against known events and statistical labels, checked on validation
+scripts/11_read_dse_test.py   pre-set comparisons on the saved DSE test results (thesis Section 4.8)
+scripts/12_dse_test_figure.py figure of the DSE test results
 src/labels.py                 known-event and statistical labels as day arrays
 src/volume.py, src/baselines.py     volume input and volume anomalies; reference detectors
 scripts/01_first_garch.py   first end-to-end GARCH run

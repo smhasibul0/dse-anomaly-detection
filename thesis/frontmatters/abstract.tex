@@ -11,14 +11,13 @@ anomalies. Detectors are evaluated with event-based F1 alongside point-adjusted 
 random seeds, with time-based splits and a separate analysis of calm and volatile periods.
 DSE data are taken from the DSEX index from 2013 and liquid stocks, with corrections for
 floor-price periods and bonus-share adjustments. A preliminary run on S\&P~500 data from
-1999 to 2018 supports the design: the volatility model with the best training fit failed
-residual tests on the test period. A rule on residuals from the GJR model, chosen on
-validation diagnostics, flagged 9 days, none of them in the 2008 to 2009 crisis, against 54
-days concentrated in crisis years for a rule on raw returns. In a first, untuned detector run with injected
-anomalies on the same data, the autoencoder on standardized residuals reached a mean
-event-based F1 of 0.52 over five seeds, against 0.38 on raw returns, with fewer false
-alarms in volatile periods. On downloaded index data, a detector trained on four
-developed-market indices and applied unchanged to India's NIFTY 50 matched one trained on
-India alone, while raw-input detectors calibrated on a validation period containing the 2020
-crash flagged almost nothing in the test years. On DSEX validation data, a linear autoencoder
-scored higher than the LSTM on the same inputs, so it is evaluated alongside it.
+1999 to 2018 shows why volatility matters: a rule on residuals from a GJR model flagged 9 days,
+none of them in the 2008 to 2009 crisis, against 54 days concentrated in crisis years for a rule
+on raw returns. All detectors were then run once on DSEX data from January 2023 to December 2026.
+On injected anomalies the autoencoder reached a mean event-based F1 of 0.54 on standardized returns and 0.52 on
+raw returns, no more than the spread between seeds, but standardization cut false alarms on volatile days from
+10.1\% to 5.3\%. An autoencoder trained only on four developed-market indices did as well on the DSE as one trained on
+DSE data, and fine-tuning added nothing measurable. No version of the network was clearly ahead of the simple detectors.
+The highest F1, 0.60, came from the sum of the day's squared standardized return and squared volume input. The autoencoders caught
+4 to 6 of 23 known market events, where chance would give fewer than one. Point-adjusted F1 exceeded
+event-based F1 for 24 of 26 detectors.
