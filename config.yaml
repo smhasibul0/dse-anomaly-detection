@@ -125,7 +125,7 @@ regimes:
 # team has accepted the list. Its sources were checked on 2026-12-27 by the AI assistant that
 # drafted it, not by a team member.
 known_events:
-  final: false
+  final: true        # accepted by Hasib on 2026-12-27, before any score on the DSE test block
 
 # Transfer protocol (thesis Section 3.9). Source detectors are trained on the pooled
 # training blocks of the source indices and early-stopped on their pooled validation

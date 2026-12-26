@@ -1,9 +1,8 @@
 # Labelling rules for the DSE
 
-Status: sources checked on 27 December 2026, waiting for the team to accept the list. The event-selection rule in section 2
-was written before the search for events began. The rules become final when the team accepts `labels/dse_events.csv` and
-`known_events.final` is set to true; from then on nothing here changes, and only then is any detector scored on the DSE
-test block (January 2023 to 2 December 2026).
+Status: FINAL since 27 December 2026. The sources were checked that day and Hasib accepted the list, before any detector was
+scored on the DSE test block (January 2023 to 2 December 2026). Nothing here changes from now on. The event-selection rule in
+section 2 was written before the search for events began.
 
 Results are always reported per label source. The three sources are never pooled into one score.
 Sources 1 and 2 are scored on the clean series, source 3 on the copy with injected anomalies.
