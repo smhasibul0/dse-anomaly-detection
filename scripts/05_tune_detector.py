@@ -34,7 +34,7 @@ from src.evaluate import period_mask, regime_mask, regime_rows, restrict  # noqa
 from src.garch import refilter  # noqa: E402
 from src.inject import inject  # noqa: E402
 from src.lstm_ae import last_day_errors, train_ae  # noqa: E402
-from src.metrics import event_f1  # noqa: E402
+from src.metrics import event_f1, runs as segments  # noqa: E402
 from src.volume import deviation, inject_volume, step_sd  # noqa: E402
 from src.windows import windows_ending_in  # noqa: E402
 
@@ -93,17 +93,22 @@ print(f"[events] {len(allev)} over {len(copies)} copies, {int(allev.with_volume.
 def evaluate(score, w, tests, xva, tags):
     """Threshold on clean validation scores, then one row per injected copy. The scores for one
     half of the events leave out the days of the other half; false alarms count in both."""
-    tau = np.quantile(score(xva), D["threshold_quantile"])
+    clean = score(xva)
+    tau = np.quantile(clean, D["threshold_quantile"])
     rows = []
     for i, (x, y, h, volatile, floor) in enumerate(tests):
         flag = score(x) > tau
         nf, fl = event_f1(*restrict(flag, y, ~floor)), event_f1(*restrict(flag, y, floor))
         reg = {r["regime"].replace(" price", ""): r["false_alarm_rate"] for r in regime_rows(flag, y, volatile, floor)}
         a, p, v = event_f1(flag, y), event_f1(flag & ~(y & h), y & ~h), event_f1(flag & ~(y & ~h), y & h)
+        after = np.zeros(len(y), dtype=bool)         # the window still holds an event that is over
+        for start, end in segments(y):
+            after[end + 1:end + w] = True
         rows.append({**tags, "window": w, "copy": i, "event_f1": a["f1"], "recall": a["recall"], "precision": a["precision"],
                      "f1_price_only": p["f1"], "recall_price_only": p["recall"], "events_price_only": p["events"],
                      "f1_with_volume": v["f1"], "recall_with_volume": v["recall"], "events_with_volume": v["events"],
-                     "flags": int(flag.sum()),
+                     "flags": int(flag.sum()), "flags_on_events": int((flag & y).sum()),
+                     "flags_after_events": int((flag & after & ~y & ~(clean > tau)).sum()),
                      "f1_no_floor": nf["f1"], "recall_no_floor": nf["recall"], "precision_no_floor": nf["precision"],
                      "events_no_floor": nf["events"], "f1_floor": fl["f1"], "recall_floor": fl["recall"],
                      "precision_floor": fl["precision"], "events_floor": fl["events"],
@@ -143,7 +148,8 @@ for w in sorted({w for w, _ in grid}):
 per_copy = pd.DataFrame(rows)
 per_copy.round(5).to_csv(OUT / f"copies_{name}.csv", index=False)
 if args.no_network:
-    print(per_copy.groupby(["model", "window", "hidden", "seed"])[["event_f1", "recall", "precision", "f1_no_floor"]].mean().round(3))
+    print(per_copy.groupby(["model", "window", "hidden", "seed"])[["event_f1", "recall", "precision", "f1_no_floor", "flags", "flags_on_events",
+                                                                         "flags_after_events"]].mean().round(3))
     sys.exit()
 val_cols = [c for c in per_copy.columns if c.startswith(("event_f1", "recall", "precision", "f1_", "flags", "false_alarms"))]
 runs = per_copy.groupby(["model", "window", "hidden", "seed"])[val_cols].mean().reset_index()

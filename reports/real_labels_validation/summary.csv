@@ -1,0 +1,69 @@
+source,days,setting,input,days_scored,events,flags,caught,expected,excess,p_shift,expected_scattered,event_f1,point_f1
+known events,all,threshold rule,raw,484.0,9.0,3.0,1.0,0.11157,0.88843,0.10331,0.11134,0.16667,0.09524
+known events,without floor price,threshold rule,raw,267.0,6.0,1.0,0.0,0.04494,-0.04494,1.0,0.04494,0.0,0.0
+statistical,all,threshold rule,raw,484.0,2.0,3.0,1.0,0.0124,0.9876,0.0124,0.0124,0.4,0.4
+statistical,without floor price,threshold rule,raw,267.0,0.0,1.0,,,,,,,
+known events,all,magnitude,raw,484.0,9.0,5.0,2.0,0.18595,1.81405,0.02066,0.18518,0.28571,0.17391
+known events,without floor price,magnitude,raw,267.0,6.0,1.0,0.0,0.04494,-0.04494,1.0,0.04494,0.0,0.0
+statistical,all,magnitude,raw,484.0,2.0,5.0,1.0,0.02066,0.97934,0.02066,0.02066,0.28571,0.28571
+statistical,without floor price,magnitude,raw,267.0,0.0,1.0,,,,,,,
+known events,all,linear AE,raw,484.0,9.0,5.0,2.0,0.18595,1.81405,0.0062,0.18518,0.28571,0.17391
+known events,without floor price,linear AE,raw,267.0,6.0,1.0,0.0,0.04494,-0.04494,1.0,0.04494,0.0,0.0
+statistical,all,linear AE,raw,484.0,2.0,5.0,1.0,0.02066,0.97934,0.02066,0.02066,0.28571,0.28571
+statistical,without floor price,linear AE,raw,267.0,0.0,1.0,,,,,,,
+known events,all,isolation forest,raw,484.0,9.0,5.0,0.0,0.16736,-0.16736,1.0,0.18518,0.0,0.0
+known events,without floor price,isolation forest,raw,267.0,6.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0
+statistical,all,isolation forest,raw,484.0,2.0,5.0,0.0,0.02066,-0.02066,1.0,0.02066,0.0,0.0
+statistical,without floor price,isolation forest,raw,267.0,0.0,0.0,,,,,,,
+known events,all,LSTM AE,raw,484.0,9.0,5.0,3.0,0.18595,2.81405,0.00413,0.18518,0.42857,0.26087
+known events,without floor price,LSTM AE,raw,267.0,6.0,1.0,1.0,0.04494,0.95506,0.04494,0.04494,0.28571,0.15385
+statistical,all,LSTM AE,raw,484.0,2.0,5.0,1.0,0.02066,0.97934,0.02066,0.02066,0.28571,0.28571
+statistical,without floor price,LSTM AE,raw,267.0,0.0,1.0,,,,,,,
+known events,all,threshold rule,std,484.0,9.0,2.0,0.0,0.07438,-0.07438,1.0,0.0743,0.0,0.0
+known events,without floor price,threshold rule,std,267.0,6.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0
+known events,all,magnitude,std,484.0,9.0,5.0,1.0,0.18595,0.81405,0.17562,0.18518,0.14286,0.08696
+known events,without floor price,magnitude,std,267.0,6.0,1.0,0.0,0.04494,-0.04494,1.0,0.04494,0.0,0.0
+known events,all,linear AE,std,484.0,9.0,5.0,2.0,0.18595,1.81405,0.0186,0.18518,0.28571,0.17391
+known events,without floor price,linear AE,std,267.0,6.0,1.0,0.0,0.04494,-0.04494,1.0,0.04494,0.0,0.0
+statistical,all,linear AE,std,484.0,2.0,5.0,2.0,0.02066,1.97934,0.00207,0.02066,0.57143,0.57143
+statistical,without floor price,linear AE,std,267.0,0.0,1.0,,,,,,,
+known events,all,isolation forest,std,484.0,9.0,5.0,0.0,0.1376,-0.1376,1.0,0.18518,0.0,0.0
+known events,without floor price,isolation forest,std,267.0,6.0,0.2,0.0,0.00899,-0.00899,1.0,0.00899,0.0,0.0
+statistical,all,isolation forest,std,484.0,2.0,5.0,0.0,0.02066,-0.02066,1.0,0.02066,0.0,0.0
+statistical,without floor price,isolation forest,std,267.0,0.0,0.2,,,,,,,
+known events,all,LSTM AE,std,484.0,9.0,5.0,2.0,0.18595,1.81405,0.0124,0.18518,0.28571,0.17391
+known events,without floor price,LSTM AE,std,267.0,6.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0
+statistical,all,LSTM AE,std,484.0,2.0,5.0,2.0,0.02066,1.97934,0.00207,0.02066,0.57143,0.57143
+statistical,without floor price,LSTM AE,std,267.0,0.0,0.0,,,,,,,
+known events,all,magnitude,raw+vol,484.0,9.0,5.0,1.0,0.16736,0.83264,0.15909,0.18518,0.15385,0.17391
+known events,without floor price,magnitude,raw+vol,267.0,6.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0
+statistical,all,magnitude,raw+vol,484.0,2.0,5.0,1.0,0.02066,0.97934,0.02066,0.02066,0.33333,0.28571
+statistical,without floor price,magnitude,raw+vol,267.0,0.0,0.0,,,,,,,
+known events,all,linear AE,raw+vol,484.0,9.0,5.0,1.0,0.16736,0.83264,0.15496,0.18518,0.15385,0.17391
+known events,without floor price,linear AE,raw+vol,267.0,6.0,1.0,0.0,0.04494,-0.04494,1.0,0.04494,0.0,0.0
+statistical,all,linear AE,raw+vol,484.0,2.0,5.0,1.0,0.02066,0.97934,0.02066,0.02066,0.33333,0.28571
+statistical,without floor price,linear AE,raw+vol,267.0,0.0,1.0,,,,,,,
+known events,all,isolation forest,raw+vol,484.0,9.0,5.0,0.0,0.14504,-0.14504,1.0,0.18518,0.0,0.0
+known events,without floor price,isolation forest,raw+vol,267.0,6.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0
+statistical,all,isolation forest,raw+vol,484.0,2.0,5.0,0.0,0.02066,-0.02066,1.0,0.02066,0.0,0.0
+statistical,without floor price,isolation forest,raw+vol,267.0,0.0,0.0,,,,,,,
+known events,all,LSTM AE,raw+vol,484.0,9.0,5.0,1.0,0.16736,0.83264,0.16157,0.18518,0.15385,0.17391
+known events,without floor price,LSTM AE,raw+vol,267.0,6.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0
+statistical,all,LSTM AE,raw+vol,484.0,2.0,5.0,1.0,0.02066,0.97934,0.02066,0.02066,0.33333,0.28571
+statistical,without floor price,LSTM AE,raw+vol,267.0,0.0,0.0,,,,,,,
+known events,all,magnitude,std+vol,484.0,9.0,5.0,0.0,0.18595,-0.18595,1.0,0.18518,0.0,0.0
+known events,without floor price,magnitude,std+vol,267.0,6.0,1.0,0.0,0.04494,-0.04494,1.0,0.04494,0.0,0.0
+statistical,all,magnitude,std+vol,484.0,2.0,5.0,2.0,0.02066,1.97934,0.00207,0.02066,0.57143,0.57143
+statistical,without floor price,magnitude,std+vol,267.0,0.0,1.0,,,,,,,
+known events,all,linear AE,std+vol,484.0,9.0,5.0,1.0,0.18595,0.81405,0.17355,0.18518,0.14286,0.08696
+known events,without floor price,linear AE,std+vol,267.0,6.0,1.0,0.0,0.04494,-0.04494,1.0,0.04494,0.0,0.0
+statistical,all,linear AE,std+vol,484.0,2.0,5.0,2.0,0.02066,1.97934,0.00207,0.02066,0.57143,0.57143
+statistical,without floor price,linear AE,std+vol,267.0,0.0,1.0,,,,,,,
+known events,all,isolation forest,std+vol,484.0,9.0,5.0,0.0,0.14504,-0.14504,1.0,0.18518,0.0,0.0
+known events,without floor price,isolation forest,std+vol,267.0,6.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0
+statistical,all,isolation forest,std+vol,484.0,2.0,5.0,0.0,0.02066,-0.02066,1.0,0.02066,0.0,0.0
+statistical,without floor price,isolation forest,std+vol,267.0,0.0,0.0,,,,,,,
+known events,all,LSTM AE,std+vol,484.0,9.0,5.0,0.6,0.18595,0.41405,0.50331,0.18518,0.08571,0.05217
+known events,without floor price,LSTM AE,std+vol,267.0,6.0,1.0,0.0,0.04494,-0.04494,1.0,0.04494,0.0,0.0
+statistical,all,LSTM AE,std+vol,484.0,2.0,5.0,2.0,0.02066,1.97934,0.00207,0.02066,0.57143,0.57143
+statistical,without floor price,LSTM AE,std+vol,267.0,0.0,1.0,,,,,,,

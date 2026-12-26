@@ -707,10 +707,55 @@ Leaving out floor-price days does not change the answer on the network. With vol
 is ahead of the other two detectors by 0.010 and 0.015 on raw returns, less than the two standard errors required (0.018),
 and behind both on standardized returns. On standardized returns alone it passes the rule, as it did on all days. No setting was changed after these results.
 
+\subsection{The Isolation Forest}
+The isolation forest was scored on the same 20 injected copies. It is far behind the other detectors, with an event-based $F_1$ of 0.146 on raw and
+0.192 on standardized returns, and 0.101 and 0.120 once volume is added. It judges the whole
+20-day window rather than its last day, so an event keeps the window unusual after it is over. On raw returns 64\% of its flags fall in
+the 19 days after an event and 16\% on event days. For the magnitude score the shares are 0\% and 61\%. The low score therefore
+says that a forest on flattened windows is a poor match for daily scoring, not that isolation forests cannot find unusual days. It is
+kept as a baseline in this form because it was specified before the result was known.
+
+\subsection{Check of the Scoring on Known Events}\label{sec:real-val}
+The rule of Section~\ref{sec:chance} was tried on the validation block, which holds 9 known events, 6 of them outside floor-price
+days. The event list was still a draft, so only totals were looked at, not which events were caught.
+The threshold is set on this same block, so each detector flags five days there apart from the two threshold rules, which flag three and two.
+
+\begin{table}[H]
+\caption{Known events caught in the DSEX validation block, out of 9 (draft list, five flagged days per detector).}
+\label{tab:real-val}
+\begin{center}
+\small
+\begin{tabular}{lrrrr}
+\hline
+Detector & Raw & Standardized & Raw, volume & Standardized, volume \\
+\hline
+Threshold rule & 1 & 0 & -- & -- \\
+Magnitude score & 2 & 1 & 1 & 0 \\
+Linear autoencoder & 2 & 2 & 1 & 1 \\
+Isolation forest & 0 & 0 & 0 & 0 \\
+LSTM autoencoder & 3 & 2 & 1 & 0.6 \\
+\hline
+\end{tabular}
+\end{center}
+\small Expected by chance: 0.1 to 0.2 events in every cell. Isolation forest and LSTM: mean over five seeds.
+\end{table}
+
+Most detectors catch one to three events where chance would give about 0.2, and the isolation forest catches none. With
+nine events and five flags these counts cannot rank the detectors. They also give no support to volume as an input: apart from the forest,
+every detector that can use volume catches fewer events with it than without it. The injected events pointed the other way, but half of them
+were built to move volume. The inputs and settings were not changed after this check, and all four inputs go to the test block.
+
+Outside floor-price days each detector has at most one flag left, so nothing can be said there. The block has two statistical
+labels. The LSTM, the linear autoencoder and, with volume, the magnitude score find both on standardized inputs and one on raw inputs. That
+follows from how the labels are made (Section~\ref{sec:labels}).
+
+The test block has 23 known events, which is still few. If a detector flagged 1\% of the days at isolated times, chance alone would catch about
+0.5 of them, and would catch three or more with a probability of about 1\%. A difference of fewer than three events between two detectors
+will therefore not be taken as evidence that one is better (Section~\ref{sec:chance}).
+
 \subsection{What Remains Before Detectors Run on the DSE}
-The list of known market events has been drafted (Section~\ref{sec:labels}) but a team member has not yet checked it against its
-sources. The evaluation script scores injected anomalies only, so scoring against known events and against statistical labels
-still has to be written, and the isolation forest has to be added to it. No detector will be scored on the DSE test block until all of this is done.
+A team member has not yet checked the draft list of known events (Section~\ref{sec:labels}) against its sources. The scoring code
+is complete and has been tested on simulated and validation data. The evaluation script refuses to score the DSE test block until the list is marked as final.
 
 \section{Expected Outcomes}
 The detector experiments on the DSE have not been run. This section states what each hypothesis predicts

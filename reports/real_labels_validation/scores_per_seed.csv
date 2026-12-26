@@ -1,0 +1,197 @@
+source,days,setting,input,seed,days_scored,events,flags,flags_on_events,caught,expected,excess,p_shift,expected_scattered,point_f1,event_f1,event_recall,event_precision,f1_pa,pa_k_auc
+known events,all,threshold rule,raw,,484,9,3,1,1.0,0.11157,0.88843,0.10331,0.11134,0.09524,0.16667,0.11111,0.33333,0.18182,0.14286
+known events,without floor price,threshold rule,raw,,267,6,1,0,0.0,0.04494,-0.04494,1.0,0.04494,0.0,0.0,0.0,0.0,0.0,0.0
+statistical,all,threshold rule,raw,,484,2,3,1,1.0,0.0124,0.9876,0.0124,0.0124,0.4,0.4,0.5,0.33333,0.4,0.4
+statistical,without floor price,threshold rule,raw,,267,0,1,0,,,,,,,,,,,
+known events,all,magnitude,raw,,484,9,5,2,2.0,0.18595,1.81405,0.02066,0.18518,0.17391,0.28571,0.22222,0.4,0.32,0.25426
+known events,without floor price,magnitude,raw,,267,6,1,0,0.0,0.04494,-0.04494,1.0,0.04494,0.0,0.0,0.0,0.0,0.0,0.0
+statistical,all,magnitude,raw,,484,2,5,1,1.0,0.02066,0.97934,0.02066,0.02066,0.28571,0.28571,0.5,0.2,0.28571,0.28571
+statistical,without floor price,magnitude,raw,,267,0,1,0,,,,,,,,,,,
+known events,all,linear AE,raw,,484,9,5,2,2.0,0.18595,1.81405,0.0062,0.18518,0.17391,0.28571,0.22222,0.4,0.32,0.25426
+known events,without floor price,linear AE,raw,,267,6,1,0,0.0,0.04494,-0.04494,1.0,0.04494,0.0,0.0,0.0,0.0,0.0,0.0
+statistical,all,linear AE,raw,,484,2,5,1,1.0,0.02066,0.97934,0.02066,0.02066,0.28571,0.28571,0.5,0.2,0.28571,0.28571
+statistical,without floor price,linear AE,raw,,267,0,1,0,,,,,,,,,,,
+known events,all,isolation forest,raw,0.0,484,9,5,0,0.0,0.16736,-0.16736,1.0,0.18518,0.0,0.0,0.0,0.0,0.0,0.0
+known events,without floor price,isolation forest,raw,0.0,267,6,0,0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+statistical,all,isolation forest,raw,0.0,484,2,5,0,0.0,0.02066,-0.02066,1.0,0.02066,0.0,0.0,0.0,0.0,0.0,0.0
+statistical,without floor price,isolation forest,raw,0.0,267,0,0,0,,,,,,,,,,,
+known events,all,LSTM AE,raw,0.0,484,9,5,3,3.0,0.18595,2.81405,0.00413,0.18518,0.26087,0.42857,0.33333,0.6,0.46154,0.37124
+known events,without floor price,LSTM AE,raw,0.0,267,6,1,1,1.0,0.04494,0.95506,0.04494,0.04494,0.15385,0.28571,0.16667,1.0,0.28571,0.22637
+statistical,all,LSTM AE,raw,0.0,484,2,5,1,1.0,0.02066,0.97934,0.02066,0.02066,0.28571,0.28571,0.5,0.2,0.28571,0.28571
+statistical,without floor price,LSTM AE,raw,0.0,267,0,1,0,,,,,,,,,,,
+known events,all,isolation forest,raw,1.0,484,9,5,0,0.0,0.14876,-0.14876,1.0,0.18518,0.0,0.0,0.0,0.0,0.0,0.0
+known events,without floor price,isolation forest,raw,1.0,267,6,0,0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+statistical,all,isolation forest,raw,1.0,484,2,5,0,0.0,0.02066,-0.02066,1.0,0.02066,0.0,0.0,0.0,0.0,0.0,0.0
+statistical,without floor price,isolation forest,raw,1.0,267,0,0,0,,,,,,,,,,,
+known events,all,LSTM AE,raw,1.0,484,9,5,3,3.0,0.18595,2.81405,0.00413,0.18518,0.26087,0.42857,0.33333,0.6,0.46154,0.37124
+known events,without floor price,LSTM AE,raw,1.0,267,6,1,1,1.0,0.04494,0.95506,0.04494,0.04494,0.15385,0.28571,0.16667,1.0,0.28571,0.22637
+statistical,all,LSTM AE,raw,1.0,484,2,5,1,1.0,0.02066,0.97934,0.02066,0.02066,0.28571,0.28571,0.5,0.2,0.28571,0.28571
+statistical,without floor price,LSTM AE,raw,1.0,267,0,1,0,,,,,,,,,,,
+known events,all,isolation forest,raw,2.0,484,9,5,0,0.0,0.16736,-0.16736,1.0,0.18518,0.0,0.0,0.0,0.0,0.0,0.0
+known events,without floor price,isolation forest,raw,2.0,267,6,0,0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+statistical,all,isolation forest,raw,2.0,484,2,5,0,0.0,0.02066,-0.02066,1.0,0.02066,0.0,0.0,0.0,0.0,0.0,0.0
+statistical,without floor price,isolation forest,raw,2.0,267,0,0,0,,,,,,,,,,,
+known events,all,LSTM AE,raw,2.0,484,9,5,3,3.0,0.18595,2.81405,0.00413,0.18518,0.26087,0.42857,0.33333,0.6,0.46154,0.37124
+known events,without floor price,LSTM AE,raw,2.0,267,6,1,1,1.0,0.04494,0.95506,0.04494,0.04494,0.15385,0.28571,0.16667,1.0,0.28571,0.22637
+statistical,all,LSTM AE,raw,2.0,484,2,5,1,1.0,0.02066,0.97934,0.02066,0.02066,0.28571,0.28571,0.5,0.2,0.28571,0.28571
+statistical,without floor price,LSTM AE,raw,2.0,267,0,1,0,,,,,,,,,,,
+known events,all,isolation forest,raw,3.0,484,9,5,0,0.0,0.16736,-0.16736,1.0,0.18518,0.0,0.0,0.0,0.0,0.0,0.0
+known events,without floor price,isolation forest,raw,3.0,267,6,0,0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+statistical,all,isolation forest,raw,3.0,484,2,5,0,0.0,0.02066,-0.02066,1.0,0.02066,0.0,0.0,0.0,0.0,0.0,0.0
+statistical,without floor price,isolation forest,raw,3.0,267,0,0,0,,,,,,,,,,,
+known events,all,LSTM AE,raw,3.0,484,9,5,3,3.0,0.18595,2.81405,0.00413,0.18518,0.26087,0.42857,0.33333,0.6,0.46154,0.37124
+known events,without floor price,LSTM AE,raw,3.0,267,6,1,1,1.0,0.04494,0.95506,0.04494,0.04494,0.15385,0.28571,0.16667,1.0,0.28571,0.22637
+statistical,all,LSTM AE,raw,3.0,484,2,5,1,1.0,0.02066,0.97934,0.02066,0.02066,0.28571,0.28571,0.5,0.2,0.28571,0.28571
+statistical,without floor price,LSTM AE,raw,3.0,267,0,1,0,,,,,,,,,,,
+known events,all,isolation forest,raw,4.0,484,9,5,0,0.0,0.18595,-0.18595,1.0,0.18518,0.0,0.0,0.0,0.0,0.0,0.0
+known events,without floor price,isolation forest,raw,4.0,267,6,0,0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+statistical,all,isolation forest,raw,4.0,484,2,5,0,0.0,0.02066,-0.02066,1.0,0.02066,0.0,0.0,0.0,0.0,0.0,0.0
+statistical,without floor price,isolation forest,raw,4.0,267,0,0,0,,,,,,,,,,,
+known events,all,LSTM AE,raw,4.0,484,9,5,3,3.0,0.18595,2.81405,0.00413,0.18518,0.26087,0.42857,0.33333,0.6,0.46154,0.37124
+known events,without floor price,LSTM AE,raw,4.0,267,6,1,1,1.0,0.04494,0.95506,0.04494,0.04494,0.15385,0.28571,0.16667,1.0,0.28571,0.22637
+statistical,all,LSTM AE,raw,4.0,484,2,5,1,1.0,0.02066,0.97934,0.02066,0.02066,0.28571,0.28571,0.5,0.2,0.28571,0.28571
+statistical,without floor price,LSTM AE,raw,4.0,267,0,1,0,,,,,,,,,,,
+known events,all,threshold rule,std,,484,9,2,0,0.0,0.07438,-0.07438,1.0,0.0743,0.0,0.0,0.0,0.0,0.0,0.0
+known events,without floor price,threshold rule,std,,267,6,0,0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+known events,all,magnitude,std,,484,9,5,1,1.0,0.18595,0.81405,0.17562,0.18518,0.08696,0.14286,0.11111,0.2,0.16667,0.1308
+known events,without floor price,magnitude,std,,267,6,1,0,0.0,0.04494,-0.04494,1.0,0.04494,0.0,0.0,0.0,0.0,0.0,0.0
+known events,all,linear AE,std,,484,9,5,2,2.0,0.18595,1.81405,0.0186,0.18518,0.17391,0.28571,0.22222,0.4,0.32,0.25426
+known events,without floor price,linear AE,std,,267,6,1,0,0.0,0.04494,-0.04494,1.0,0.04494,0.0,0.0,0.0,0.0,0.0,0.0
+statistical,all,linear AE,std,,484,2,5,2,2.0,0.02066,1.97934,0.00207,0.02066,0.57143,0.57143,1.0,0.4,0.57143,0.57143
+statistical,without floor price,linear AE,std,,267,0,1,0,,,,,,,,,,,
+known events,all,isolation forest,std,0.0,484,9,5,0,0.0,0.13017,-0.13017,1.0,0.18518,0.0,0.0,0.0,0.0,0.0,0.0
+known events,without floor price,isolation forest,std,0.0,267,6,0,0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+statistical,all,isolation forest,std,0.0,484,2,5,0,0.0,0.02066,-0.02066,1.0,0.02066,0.0,0.0,0.0,0.0,0.0,0.0
+statistical,without floor price,isolation forest,std,0.0,267,0,0,0,,,,,,,,,,,
+known events,all,LSTM AE,std,0.0,484,9,5,2,2.0,0.18595,1.81405,0.0124,0.18518,0.17391,0.28571,0.22222,0.4,0.32,0.25426
+known events,without floor price,LSTM AE,std,0.0,267,6,0,0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+statistical,all,LSTM AE,std,0.0,484,2,5,2,2.0,0.02066,1.97934,0.00207,0.02066,0.57143,0.57143,1.0,0.4,0.57143,0.57143
+statistical,without floor price,LSTM AE,std,0.0,267,0,0,0,,,,,,,,,,,
+known events,all,isolation forest,std,1.0,484,9,5,0,0.0,0.16736,-0.16736,1.0,0.18518,0.0,0.0,0.0,0.0,0.0,0.0
+known events,without floor price,isolation forest,std,1.0,267,6,1,0,0.0,0.04494,-0.04494,1.0,0.04494,0.0,0.0,0.0,0.0,0.0,0.0
+statistical,all,isolation forest,std,1.0,484,2,5,0,0.0,0.02066,-0.02066,1.0,0.02066,0.0,0.0,0.0,0.0,0.0,0.0
+statistical,without floor price,isolation forest,std,1.0,267,0,1,0,,,,,,,,,,,
+known events,all,LSTM AE,std,1.0,484,9,5,2,2.0,0.18595,1.81405,0.0124,0.18518,0.17391,0.28571,0.22222,0.4,0.32,0.25426
+known events,without floor price,LSTM AE,std,1.0,267,6,0,0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+statistical,all,LSTM AE,std,1.0,484,2,5,2,2.0,0.02066,1.97934,0.00207,0.02066,0.57143,0.57143,1.0,0.4,0.57143,0.57143
+statistical,without floor price,LSTM AE,std,1.0,267,0,0,0,,,,,,,,,,,
+known events,all,isolation forest,std,2.0,484,9,5,0,0.0,0.13017,-0.13017,1.0,0.18518,0.0,0.0,0.0,0.0,0.0,0.0
+known events,without floor price,isolation forest,std,2.0,267,6,0,0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+statistical,all,isolation forest,std,2.0,484,2,5,0,0.0,0.02066,-0.02066,1.0,0.02066,0.0,0.0,0.0,0.0,0.0,0.0
+statistical,without floor price,isolation forest,std,2.0,267,0,0,0,,,,,,,,,,,
+known events,all,LSTM AE,std,2.0,484,9,5,2,2.0,0.18595,1.81405,0.0124,0.18518,0.17391,0.28571,0.22222,0.4,0.32,0.25426
+known events,without floor price,LSTM AE,std,2.0,267,6,0,0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+statistical,all,LSTM AE,std,2.0,484,2,5,2,2.0,0.02066,1.97934,0.00207,0.02066,0.57143,0.57143,1.0,0.4,0.57143,0.57143
+statistical,without floor price,LSTM AE,std,2.0,267,0,0,0,,,,,,,,,,,
+known events,all,isolation forest,std,3.0,484,9,5,0,0.0,0.11157,-0.11157,1.0,0.18518,0.0,0.0,0.0,0.0,0.0,0.0
+known events,without floor price,isolation forest,std,3.0,267,6,0,0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+statistical,all,isolation forest,std,3.0,484,2,5,0,0.0,0.02066,-0.02066,1.0,0.02066,0.0,0.0,0.0,0.0,0.0,0.0
+statistical,without floor price,isolation forest,std,3.0,267,0,0,0,,,,,,,,,,,
+known events,all,LSTM AE,std,3.0,484,9,5,2,2.0,0.18595,1.81405,0.0124,0.18518,0.17391,0.28571,0.22222,0.4,0.32,0.25426
+known events,without floor price,LSTM AE,std,3.0,267,6,0,0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+statistical,all,LSTM AE,std,3.0,484,2,5,2,2.0,0.02066,1.97934,0.00207,0.02066,0.57143,0.57143,1.0,0.4,0.57143,0.57143
+statistical,without floor price,LSTM AE,std,3.0,267,0,0,0,,,,,,,,,,,
+known events,all,isolation forest,std,4.0,484,9,5,0,0.0,0.14876,-0.14876,1.0,0.18518,0.0,0.0,0.0,0.0,0.0,0.0
+known events,without floor price,isolation forest,std,4.0,267,6,0,0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+statistical,all,isolation forest,std,4.0,484,2,5,0,0.0,0.02066,-0.02066,1.0,0.02066,0.0,0.0,0.0,0.0,0.0,0.0
+statistical,without floor price,isolation forest,std,4.0,267,0,0,0,,,,,,,,,,,
+known events,all,LSTM AE,std,4.0,484,9,5,2,2.0,0.18595,1.81405,0.0124,0.18518,0.17391,0.28571,0.22222,0.4,0.32,0.25426
+known events,without floor price,LSTM AE,std,4.0,267,6,0,0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+statistical,all,LSTM AE,std,4.0,484,2,5,2,2.0,0.02066,1.97934,0.00207,0.02066,0.57143,0.57143,1.0,0.4,0.57143,0.57143
+statistical,without floor price,LSTM AE,std,4.0,267,0,0,0,,,,,,,,,,,
+known events,all,magnitude,raw+vol,,484,9,5,2,1.0,0.16736,0.83264,0.15909,0.18518,0.17391,0.15385,0.11111,0.25,0.17391,0.17391
+known events,without floor price,magnitude,raw+vol,,267,6,0,0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+statistical,all,magnitude,raw+vol,,484,2,5,1,1.0,0.02066,0.97934,0.02066,0.02066,0.28571,0.33333,0.5,0.25,0.28571,0.28571
+statistical,without floor price,magnitude,raw+vol,,267,0,0,0,,,,,,,,,,,
+known events,all,linear AE,raw+vol,,484,9,5,2,1.0,0.16736,0.83264,0.15496,0.18518,0.17391,0.15385,0.11111,0.25,0.17391,0.17391
+known events,without floor price,linear AE,raw+vol,,267,6,1,0,0.0,0.04494,-0.04494,1.0,0.04494,0.0,0.0,0.0,0.0,0.0,0.0
+statistical,all,linear AE,raw+vol,,484,2,5,1,1.0,0.02066,0.97934,0.02066,0.02066,0.28571,0.33333,0.5,0.25,0.28571,0.28571
+statistical,without floor price,linear AE,raw+vol,,267,0,1,0,,,,,,,,,,,
+known events,all,isolation forest,raw+vol,0.0,484,9,5,0,0.0,0.14876,-0.14876,1.0,0.18518,0.0,0.0,0.0,0.0,0.0,0.0
+known events,without floor price,isolation forest,raw+vol,0.0,267,6,0,0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+statistical,all,isolation forest,raw+vol,0.0,484,2,5,0,0.0,0.02066,-0.02066,1.0,0.02066,0.0,0.0,0.0,0.0,0.0,0.0
+statistical,without floor price,isolation forest,raw+vol,0.0,267,0,0,0,,,,,,,,,,,
+known events,all,LSTM AE,raw+vol,0.0,484,9,5,2,1.0,0.16736,0.83264,0.16322,0.18518,0.17391,0.15385,0.11111,0.25,0.17391,0.17391
+known events,without floor price,LSTM AE,raw+vol,0.0,267,6,0,0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+statistical,all,LSTM AE,raw+vol,0.0,484,2,5,1,1.0,0.02066,0.97934,0.02066,0.02066,0.28571,0.33333,0.5,0.25,0.28571,0.28571
+statistical,without floor price,LSTM AE,raw+vol,0.0,267,0,0,0,,,,,,,,,,,
+known events,all,isolation forest,raw+vol,1.0,484,9,5,0,0.0,0.13017,-0.13017,1.0,0.18518,0.0,0.0,0.0,0.0,0.0,0.0
+known events,without floor price,isolation forest,raw+vol,1.0,267,6,0,0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+statistical,all,isolation forest,raw+vol,1.0,484,2,5,0,0.0,0.02066,-0.02066,1.0,0.02066,0.0,0.0,0.0,0.0,0.0,0.0
+statistical,without floor price,isolation forest,raw+vol,1.0,267,0,0,0,,,,,,,,,,,
+known events,all,LSTM AE,raw+vol,1.0,484,9,5,2,1.0,0.16736,0.83264,0.15909,0.18518,0.17391,0.15385,0.11111,0.25,0.17391,0.17391
+known events,without floor price,LSTM AE,raw+vol,1.0,267,6,0,0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+statistical,all,LSTM AE,raw+vol,1.0,484,2,5,1,1.0,0.02066,0.97934,0.02066,0.02066,0.28571,0.33333,0.5,0.25,0.28571,0.28571
+statistical,without floor price,LSTM AE,raw+vol,1.0,267,0,0,0,,,,,,,,,,,
+known events,all,isolation forest,raw+vol,2.0,484,9,5,0,0.0,0.14876,-0.14876,1.0,0.18518,0.0,0.0,0.0,0.0,0.0,0.0
+known events,without floor price,isolation forest,raw+vol,2.0,267,6,0,0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+statistical,all,isolation forest,raw+vol,2.0,484,2,5,0,0.0,0.02066,-0.02066,1.0,0.02066,0.0,0.0,0.0,0.0,0.0,0.0
+statistical,without floor price,isolation forest,raw+vol,2.0,267,0,0,0,,,,,,,,,,,
+known events,all,LSTM AE,raw+vol,2.0,484,9,5,2,1.0,0.16736,0.83264,0.16322,0.18518,0.17391,0.15385,0.11111,0.25,0.17391,0.17391
+known events,without floor price,LSTM AE,raw+vol,2.0,267,6,0,0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+statistical,all,LSTM AE,raw+vol,2.0,484,2,5,1,1.0,0.02066,0.97934,0.02066,0.02066,0.28571,0.33333,0.5,0.25,0.28571,0.28571
+statistical,without floor price,LSTM AE,raw+vol,2.0,267,0,0,0,,,,,,,,,,,
+known events,all,isolation forest,raw+vol,3.0,484,9,5,0,0.0,0.14876,-0.14876,1.0,0.18518,0.0,0.0,0.0,0.0,0.0,0.0
+known events,without floor price,isolation forest,raw+vol,3.0,267,6,0,0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+statistical,all,isolation forest,raw+vol,3.0,484,2,5,0,0.0,0.02066,-0.02066,1.0,0.02066,0.0,0.0,0.0,0.0,0.0,0.0
+statistical,without floor price,isolation forest,raw+vol,3.0,267,0,0,0,,,,,,,,,,,
+known events,all,LSTM AE,raw+vol,3.0,484,9,5,2,1.0,0.16736,0.83264,0.16322,0.18518,0.17391,0.15385,0.11111,0.25,0.17391,0.17391
+known events,without floor price,LSTM AE,raw+vol,3.0,267,6,0,0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+statistical,all,LSTM AE,raw+vol,3.0,484,2,5,1,1.0,0.02066,0.97934,0.02066,0.02066,0.28571,0.33333,0.5,0.25,0.28571,0.28571
+statistical,without floor price,LSTM AE,raw+vol,3.0,267,0,0,0,,,,,,,,,,,
+known events,all,isolation forest,raw+vol,4.0,484,9,5,0,0.0,0.14876,-0.14876,1.0,0.18518,0.0,0.0,0.0,0.0,0.0,0.0
+known events,without floor price,isolation forest,raw+vol,4.0,267,6,0,0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+statistical,all,isolation forest,raw+vol,4.0,484,2,5,0,0.0,0.02066,-0.02066,1.0,0.02066,0.0,0.0,0.0,0.0,0.0,0.0
+statistical,without floor price,isolation forest,raw+vol,4.0,267,0,0,0,,,,,,,,,,,
+known events,all,LSTM AE,raw+vol,4.0,484,9,5,2,1.0,0.16736,0.83264,0.15909,0.18518,0.17391,0.15385,0.11111,0.25,0.17391,0.17391
+known events,without floor price,LSTM AE,raw+vol,4.0,267,6,0,0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+statistical,all,LSTM AE,raw+vol,4.0,484,2,5,1,1.0,0.02066,0.97934,0.02066,0.02066,0.28571,0.33333,0.5,0.25,0.28571,0.28571
+statistical,without floor price,LSTM AE,raw+vol,4.0,267,0,0,0,,,,,,,,,,,
+known events,all,magnitude,std+vol,,484,9,5,0,0.0,0.18595,-0.18595,1.0,0.18518,0.0,0.0,0.0,0.0,0.0,0.0
+known events,without floor price,magnitude,std+vol,,267,6,1,0,0.0,0.04494,-0.04494,1.0,0.04494,0.0,0.0,0.0,0.0,0.0,0.0
+statistical,all,magnitude,std+vol,,484,2,5,2,2.0,0.02066,1.97934,0.00207,0.02066,0.57143,0.57143,1.0,0.4,0.57143,0.57143
+statistical,without floor price,magnitude,std+vol,,267,0,1,0,,,,,,,,,,,
+known events,all,linear AE,std+vol,,484,9,5,1,1.0,0.18595,0.81405,0.17355,0.18518,0.08696,0.14286,0.11111,0.2,0.16667,0.1308
+known events,without floor price,linear AE,std+vol,,267,6,1,0,0.0,0.04494,-0.04494,1.0,0.04494,0.0,0.0,0.0,0.0,0.0,0.0
+statistical,all,linear AE,std+vol,,484,2,5,2,2.0,0.02066,1.97934,0.00207,0.02066,0.57143,0.57143,1.0,0.4,0.57143,0.57143
+statistical,without floor price,linear AE,std+vol,,267,0,1,0,,,,,,,,,,,
+known events,all,isolation forest,std+vol,0.0,484,9,5,0,0.0,0.13017,-0.13017,1.0,0.18518,0.0,0.0,0.0,0.0,0.0,0.0
+known events,without floor price,isolation forest,std+vol,0.0,267,6,0,0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+statistical,all,isolation forest,std+vol,0.0,484,2,5,0,0.0,0.02066,-0.02066,1.0,0.02066,0.0,0.0,0.0,0.0,0.0,0.0
+statistical,without floor price,isolation forest,std+vol,0.0,267,0,0,0,,,,,,,,,,,
+known events,all,LSTM AE,std+vol,0.0,484,9,5,1,1.0,0.18595,0.81405,0.17149,0.18518,0.08696,0.14286,0.11111,0.2,0.16667,0.1308
+known events,without floor price,LSTM AE,std+vol,0.0,267,6,1,0,0.0,0.04494,-0.04494,1.0,0.04494,0.0,0.0,0.0,0.0,0.0,0.0
+statistical,all,LSTM AE,std+vol,0.0,484,2,5,2,2.0,0.02066,1.97934,0.00207,0.02066,0.57143,0.57143,1.0,0.4,0.57143,0.57143
+statistical,without floor price,LSTM AE,std+vol,0.0,267,0,1,0,,,,,,,,,,,
+known events,all,isolation forest,std+vol,1.0,484,9,5,0,0.0,0.13017,-0.13017,1.0,0.18518,0.0,0.0,0.0,0.0,0.0,0.0
+known events,without floor price,isolation forest,std+vol,1.0,267,6,0,0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+statistical,all,isolation forest,std+vol,1.0,484,2,5,0,0.0,0.02066,-0.02066,1.0,0.02066,0.0,0.0,0.0,0.0,0.0,0.0
+statistical,without floor price,isolation forest,std+vol,1.0,267,0,0,0,,,,,,,,,,,
+known events,all,LSTM AE,std+vol,1.0,484,9,5,0,0.0,0.18595,-0.18595,1.0,0.18518,0.0,0.0,0.0,0.0,0.0,0.0
+known events,without floor price,LSTM AE,std+vol,1.0,267,6,1,0,0.0,0.04494,-0.04494,1.0,0.04494,0.0,0.0,0.0,0.0,0.0,0.0
+statistical,all,LSTM AE,std+vol,1.0,484,2,5,2,2.0,0.02066,1.97934,0.00207,0.02066,0.57143,0.57143,1.0,0.4,0.57143,0.57143
+statistical,without floor price,LSTM AE,std+vol,1.0,267,0,1,0,,,,,,,,,,,
+known events,all,isolation forest,std+vol,2.0,484,9,5,0,0.0,0.14876,-0.14876,1.0,0.18518,0.0,0.0,0.0,0.0,0.0,0.0
+known events,without floor price,isolation forest,std+vol,2.0,267,6,0,0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+statistical,all,isolation forest,std+vol,2.0,484,2,5,0,0.0,0.02066,-0.02066,1.0,0.02066,0.0,0.0,0.0,0.0,0.0,0.0
+statistical,without floor price,isolation forest,std+vol,2.0,267,0,0,0,,,,,,,,,,,
+known events,all,LSTM AE,std+vol,2.0,484,9,5,1,1.0,0.18595,0.81405,0.17355,0.18518,0.08696,0.14286,0.11111,0.2,0.16667,0.1308
+known events,without floor price,LSTM AE,std+vol,2.0,267,6,1,0,0.0,0.04494,-0.04494,1.0,0.04494,0.0,0.0,0.0,0.0,0.0,0.0
+statistical,all,LSTM AE,std+vol,2.0,484,2,5,2,2.0,0.02066,1.97934,0.00207,0.02066,0.57143,0.57143,1.0,0.4,0.57143,0.57143
+statistical,without floor price,LSTM AE,std+vol,2.0,267,0,1,0,,,,,,,,,,,
+known events,all,isolation forest,std+vol,3.0,484,9,5,0,0.0,0.16736,-0.16736,1.0,0.18518,0.0,0.0,0.0,0.0,0.0,0.0
+known events,without floor price,isolation forest,std+vol,3.0,267,6,0,0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+statistical,all,isolation forest,std+vol,3.0,484,2,5,0,0.0,0.02066,-0.02066,1.0,0.02066,0.0,0.0,0.0,0.0,0.0,0.0
+statistical,without floor price,isolation forest,std+vol,3.0,267,0,0,0,,,,,,,,,,,
+known events,all,LSTM AE,std+vol,3.0,484,9,5,1,1.0,0.18595,0.81405,0.17149,0.18518,0.08696,0.14286,0.11111,0.2,0.16667,0.1308
+known events,without floor price,LSTM AE,std+vol,3.0,267,6,1,0,0.0,0.04494,-0.04494,1.0,0.04494,0.0,0.0,0.0,0.0,0.0,0.0
+statistical,all,LSTM AE,std+vol,3.0,484,2,5,2,2.0,0.02066,1.97934,0.00207,0.02066,0.57143,0.57143,1.0,0.4,0.57143,0.57143
+statistical,without floor price,LSTM AE,std+vol,3.0,267,0,1,0,,,,,,,,,,,
+known events,all,isolation forest,std+vol,4.0,484,9,5,0,0.0,0.14876,-0.14876,1.0,0.18518,0.0,0.0,0.0,0.0,0.0,0.0
+known events,without floor price,isolation forest,std+vol,4.0,267,6,0,0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+statistical,all,isolation forest,std+vol,4.0,484,2,5,0,0.0,0.02066,-0.02066,1.0,0.02066,0.0,0.0,0.0,0.0,0.0,0.0
+statistical,without floor price,isolation forest,std+vol,4.0,267,0,0,0,,,,,,,,,,,
+known events,all,LSTM AE,std+vol,4.0,484,9,5,0,0.0,0.18595,-0.18595,1.0,0.18518,0.0,0.0,0.0,0.0,0.0,0.0
+known events,without floor price,LSTM AE,std+vol,4.0,267,6,1,0,0.0,0.04494,-0.04494,1.0,0.04494,0.0,0.0,0.0,0.0,0.0,0.0
+statistical,all,LSTM AE,std+vol,4.0,484,2,5,2,2.0,0.02066,1.97934,0.00207,0.02066,0.57143,0.57143,1.0,0.4,0.57143,0.57143
+statistical,without floor price,LSTM AE,std+vol,4.0,267,0,1,0,,,,,,,,,,,

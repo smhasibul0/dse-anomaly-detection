@@ -60,7 +60,9 @@ The list cannot be complete, so a flag on another day is not always a false alar
 The main measure is the number of events caught (at least one labelled day flagged) minus the number expected by chance.
 Chance is the mean number caught when the whole sequence of flags is moved by every possible number of days, the end
 wrapping round to the start, which keeps the number of flags and their clustering. The share of shifts that catch at least as
-many events is given as well, and so is the number expected if the same number of flags were scattered at random. One detector does better than another on known events if its difference is larger. F1 is
+many events is given as well, and so is the number expected if the same number of flags were scattered at random. One detector does better than another on known events if its difference is larger by at least three events; smaller gaps are
+reported but not taken as evidence, because the test block has only 23 events (added on 27 December 2026 after the validation
+check, before any test score). F1 is
 reported as a second number. Fixed on 27 December 2026, before any detector was scored on known events.
 
 While `known_events.final` in `config.yaml` is false, `scripts/03_transfer.py` refuses to score the DSE test block.
@@ -69,7 +71,9 @@ While `known_events.final` in `config.yaml` is false, `scripts/03_transfer.py` r
 The list was drafted by Claude from press reports and has to be checked by a team member against the sources. Whoever
 drafts or checks it should not look at detector output. When drafting, Claude had already seen the list of DSEX moves above 4%
 (`dse_split_report.py`) and the first-look flags for 2013 to 2022, so the draft is not fully blind to prices. The type rule above
-is there to limit that. Changes to daily price limits and market reports before 2020 were not searched for systematically, so the
+is there to limit that. The scoring on known events was checked on the validation block on 27 December 2026, before the list
+was final. Only totals were looked at, but the first version also gave the total with market reports, which showed whether
+the one market report in that block was caught. No entry was changed because of it. Changes to daily price limits and market reports before 2020 were not searched for systematically, so the
 list is likely to be less complete for 2013 to 2019. The test block starts in 2023 and is not affected.
 
 ## 3. Injected anomalies

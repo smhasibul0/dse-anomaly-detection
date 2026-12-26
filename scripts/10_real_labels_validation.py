@@ -6,7 +6,8 @@ labels (src/evaluate.py, real_label_rows). The threshold therefore fixes the num
 five, and only their position is informative. Test returns and volumes are dropped after loading.
 
 Only totals are printed and saved, never which events were caught or when a detector flagged: the
-event list is still being checked, and whoever checks it should not see detector output.
+event list is still being checked, and whoever checks it should not see detector output. The total
+with market reports is left out because this block has only one, so the total would give it away.
 
     python scripts/10_real_labels_validation.py [--jobs 2]    # writes to reports/real_labels_validation/
 """
@@ -42,7 +43,9 @@ def load():
     market.BLOCKS = ("train", "val")
     m = market.prepare("DSEX", ret, split, src, cfg, volume=market.load_dsex_volume()[:ret.index[-1]])
     days = m.windows("raw", "val", D["window"])[1]
-    return m, days, real_labels(m, days, tp, known_events=True), period_mask(days, cfg["regimes"]["dse_floor_price"])
+    labels = real_labels(m, days, tp, known_events=True)
+    del labels["known events and market reports"]
+    return m, days, labels, period_mask(days, cfg["regimes"]["dse_floor_price"])
 
 
 def one_input(key: str) -> list[dict]:
