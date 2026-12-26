@@ -785,6 +785,26 @@ every detector, and the ranking of detectors may change between the two. A small
 also be informative: it would suggest that point adjustment matters less when most anomalies
 last a single day.
 
+\subsection{How the Test Results Are Read}\label{sec:reading}
+The following was written after the event list was final and before any detector was scored on the DSE test block.
+
+The main comparison uses the two inputs that include volume, because that is the model of Chapter~3; returns alone are a second
+comparison. On injected events one detector leads another only if its mean event-based $F_1$ is higher by at least 0.05, about
+what one of the 18 events is worth, and by more than two standard errors of the difference over model seeds. On known events the lead must be
+at least three events over chance (Section~\ref{sec:chance}). Statistical labels do not decide H1 or H2, because they are made from the
+standardized residuals. Each label source is judged separately.
+
+\begin{itemize}
+    \item \textbf{H1} compares the DSE-only autoencoder on standardized input with the same model on raw input. It holds if the
+    standardized one leads and also has the lower false-alarm rate on volatile days.
+    \item \textbf{H2} compares the zero-shot autoencoder with the best of the threshold rule, the magnitude score, the linear autoencoder and
+    the isolation forest on the same input; the threshold rule, which has no volume version, enters with its returns-only score. The second
+    part holds if the fine-tuned model leads the zero-shot one.
+    \item \textbf{H3} holds if the point-adjusted $F_1$ is higher than the event-based $F_1$ for every detector.
+\end{itemize}
+
+The verdict is taken on all test days. If the scores without floor-price days point the other way, the result is called mixed.
+
 \section{Main Results}
 \todo{To be added after the experiments: baseline results, the raw versus standardized autoencoder comparison, transfer
 results, the regime analysis and the evaluation gap.}

@@ -35,7 +35,8 @@ Usage (from the repo root):
     python scripts/03_transfer.py --target DSE                    # after splits.dse is set
     python scripts/03_transfer.py --bundled-source --simulated-target   # offline code check
     python scripts/03_transfer.py --bundled-source --simulated-target --simulated-dse   # and the DSE-only scores
-Writes to reports/transfer/<TARGET>/.
+Writes to reports/transfer/<TARGET>/, including the flagged days of every detector (flags.csv), and the daily
+scores to data/interim/ (not in git), so that no later question needs a second run on the test block.
 """
 import argparse
 import copy
@@ -175,6 +176,11 @@ if "with_volume" in tgt.events:
     for e in tgt.events[tgt.events.with_volume].itertuples():
         moved[e.start:e.end] = True
 moved = moved.reindex(test_days).to_numpy()
+flag_rows, scores = [], {}
+
+
+def keep_flags(pred, series, setting, inp, seed):
+    flag_rows.extend({"series": series, "setting": setting, "input": inp, "seed": seed, "date": d.date()} for d in test_days[pred])
 
 
 def record(pred, setting, inp, seed):
@@ -191,16 +197,24 @@ def record(pred, setting, inp, seed):
 
 
 for key, cut in (("raw", stats.norm.ppf(1 - tp / 2)), ("std", std_t_threshold(tgt.nu, tp))):
-    record(np.abs(tgt.inputs_inj[key].reindex(test_days).to_numpy()) > cut, "threshold rule", key, None)
-    real += real_label_rows(np.abs(tgt.inputs[key].reindex(test_days).to_numpy()) > cut, labels, floor, "threshold rule", key, None)
+    on_inj = np.abs(tgt.inputs_inj[key].reindex(test_days).to_numpy()) > cut
+    on_clean = np.abs(tgt.inputs[key].reindex(test_days).to_numpy()) > cut
+    record(on_inj, "threshold rule", key, None)
+    real += real_label_rows(on_clean, labels, floor, "threshold rule", key, None)
+    keep_flags(on_inj, "injected", "threshold rule", key, None)
+    keep_flags(on_clean, "clean", "threshold rule", key, None)
 
 
 def run_target(score, key, setting, seed):
     """`score` gives one number per window. The threshold comes from the target's validation block.
     Injected labels are scored on the injected copy, real labels on the clean series."""
     tau = np.quantile(score(tgt.windows(key, "val", w)[0]), q)
-    record(score(tgt.windows(key, "test", w, injected=True)[0]) > tau, setting, key, seed)
-    real.extend(real_label_rows(score(tgt.windows(key, "test", w)[0]) > tau, labels, floor, setting, key, seed))
+    s_inj, s_clean = score(tgt.windows(key, "test", w, injected=True)[0]), score(tgt.windows(key, "test", w)[0])
+    record(s_inj > tau, setting, key, seed)
+    real.extend(real_label_rows(s_clean > tau, labels, floor, setting, key, seed))
+    keep_flags(s_inj > tau, "injected", setting, key, seed)
+    keep_flags(s_clean > tau, "clean", setting, key, seed)
+    scores.update({f"{setting}|{key}|{seed}|{n}": v for n, v in (("injected", s_inj), ("clean", s_clean), ("tau", tau))})
 
 
 for key in KEYS:
@@ -245,6 +259,11 @@ for seed in args.seeds:
               f"{last['fine-tuned']:.3f}  target-only {last['target-only']:.3f}  ({time.time() - t0:.0f}s)")
 
 # 5. Tables and figure ------------------------------------------------------
+pd.DataFrame(flag_rows).to_csv(OUT / "flags.csv", index=False)
+pd.DataFrame({"date": test_days.date, "floor_price": floor, "volatile": volatile, "injected": y, **labels}).to_csv(
+    OUT / "test_days.csv", index=False)
+(ROOT / "data" / "interim").mkdir(parents=True, exist_ok=True)
+np.savez_compressed(ROOT / "data" / "interim" / f"transfer_scores_{tname.strip('^')}.npz", dates=test_days.to_numpy(), **scores)
 res = pd.DataFrame(results)
 res.to_csv(OUT / "results_per_seed.csv", index=False)
 pd.DataFrame(log_rows).to_csv(OUT / "training_log.csv", index=False)

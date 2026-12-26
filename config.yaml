@@ -113,7 +113,7 @@ regimes:
   volatile_quantile: 0.75      # a day is volatile if sigma_t > this quantile of training sigma
 
   # Market-wide BSEC floor prices: first and last trading day under each rule. Dates from
-  # press reports of the orders (thesis Section 3.4), still to be checked against the orders.
+  # press reports; the first three order dates match BSEC's own list of orders (thesis Section 3.4).
   # DSE scores are given on all days and again without these days, and the days form a third
   # regime. Training data and thresholds do not change (2026-12-26, before any DSE test score).
   dse_floor_price:
@@ -126,6 +126,14 @@ regimes:
 # drafted it, not by a team member.
 known_events:
   final: true        # accepted by Hasib on 2026-12-27, before any score on the DSE test block
+
+# How the scores on the DSE test block are read (thesis Section 4.7). Written on 2026-12-27, after
+# the event list was final and before any detector was scored on that block.
+test_reading:
+  main_inputs: ["raw+vol", "std+vol"]   # return and volume; returns alone are a comparison
+  min_f1_gap: 0.05             # injected events: a lead counts only if it is at least this large (about
+                               # one of the 18 events) and more than two standard errors over seeds
+  min_event_gap: 3             # known events: a lead counts only from three events, over chance
 
 # Transfer protocol (thesis Section 3.9). Source detectors are trained on the pooled
 # training blocks of the source indices and early-stopped on their pooled validation
