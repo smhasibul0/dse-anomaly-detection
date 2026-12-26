@@ -717,7 +717,7 @@ kept as a baseline in this form because it was specified before the result was k
 
 \subsection{Check of the Scoring on Known Events}\label{sec:real-val}
 The rule of Section~\ref{sec:chance} was tried on the validation block, which holds 9 known events, 6 of them outside floor-price
-days. The event list was still a draft, so only totals were looked at, not which events were caught.
+days. The event list was still a draft, so only totals were looked at, not which events were caught. The later check of its sources changed no labelled day.
 The threshold is set on this same block, so each detector flags five days there apart from the two threshold rules, which flag three and two.
 
 \begin{table}[H]
@@ -754,8 +754,9 @@ The test block has 23 known events, which is still few. If a detector flagged 1\
 will therefore not be taken as evidence that one is better (Section~\ref{sec:chance}).
 
 \subsection{What Remains Before Detectors Run on the DSE}
-A team member has not yet checked the draft list of known events (Section~\ref{sec:labels}) against its sources. The scoring code
-is complete and has been tested on simulated and validation data. The evaluation script refuses to score the DSE test block until the list is marked as final.
+The sources of the known-event list have been checked, though not independently (Section~\ref{sec:labels}). The team has still to accept the
+list as final. The scoring code is complete and has been tested on simulated and validation data. The evaluation script refuses to score the DSE test
+block until the list is marked as final.
 
 \section{Expected Outcomes}
 The detector experiments on the DSE have not been run. This section states what each hypothesis predicts

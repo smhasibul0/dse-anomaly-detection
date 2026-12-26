@@ -136,7 +136,8 @@ a floor in June 2026~\cite{bonikbarta2026floor}, which matters only for stock-le
 many stocks printed the same close with near-zero volume for months. Such flat runs are not
 calm markets and must not be treated as normal behaviour. They are flagged as a separate
 regime, and results are reported with and without them. The dates come from press
-reports and will be checked against the BSEC orders before the label rules are fixed.
+reports. The orders of 19 March 2020, 17 June 2021 and 28 July 2022 also appear with these dates in BSEC's own list
+of orders~\cite{bsec2026orders}; the order of 18 January 2024 was not found there.
 
 \textbf{Bonus shares and other corporate actions.} DSE prices are not adjusted, and
 Bangladeshi firms issue bonus shares often, so raw closes fall sharply on record dates. The
@@ -280,12 +281,18 @@ Days that the press reported as a record move, or as the largest in at least two
 market reports. They were chosen because the price moved, so a price-based detector finds them more easily. The main
 results leave them out, and a second set of results includes them.
 
-The draft list has 54 entries, 7 of them market reports. After joining, the main list has 15 events in the training
+The list has 54 entries, 7 of them market reports. After joining, the main list has 15 events in the training
 block, 9 in validation and 23 in the test block, 5 of the last during the floor-price period. It was drafted from press
 reports by an AI assistant that had already seen the largest DSEX moves, so the draft was not fully blind to prices; the fixed
 inclusion rules are meant to limit that. The main inclusion rule was written before the search for events. The definitions of the five types were made
 more precise after the first searches and before the list was written, for example by requiring a declared day of national mourning for
-disasters. A member of the team must check every entry against its source before the list is final. Events considered and left out are recorded with the reason.
+disasters. Events considered and left out are recorded with the reason.
+
+The same AI assistant later opened every source and compared it with the rules. This was a second reading by the same reader, not an
+independent check, and no member of the team has repeated it. No event was added or removed and no labelled day changed. Eleven entries
+were given a new main source, because the old page no longer opened or did not state what the rule needs. Nine entries needed a
+judgement on the rule and are marked in the list. The dates of nine of the eleven regulatory orders were confirmed in BSEC's own
+list of orders~\cite{bsec2026orders}; the other two rest on press reports.
 
 \subsection{Injected Anomalies}\label{sec:injection}
 For controlled tests, synthetic anomalies are inserted into copies of the test series:

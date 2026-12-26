@@ -27,7 +27,7 @@ calm and volatile. Training and thresholds are the same in both: only the scorin
 Every detector is also run on the clean test series and scored against real labels: statistical
 labels for any target and, for the DSE, known market events. Events caught are compared with what
 the same flags would catch by chance (src/evaluate.py, against_chance). The DSE test block is
-locked until known_events.final is true in config.yaml, that is, until the event list is checked.
+locked until known_events.final is true in config.yaml, that is, until the team accepts the event list.
 
 Usage (from the repo root):
     python scripts/03_transfer.py --target ^NSEI                  # sources from config.yaml
@@ -82,8 +82,8 @@ ap.add_argument("--hidden", type=int, default=D["hidden"], help="the untuned run
 args = ap.parse_args()
 D = {**D, "hidden": args.hidden}
 if args.target.upper() == "DSE" and not args.simulated_target and not cfg["known_events"]["final"]:
-    sys.exit("The DSE test block is locked: the known-event list is still a draft. Set known_events.final to true in "
-             "config.yaml only after a team member has checked every entry (docs/labeling_rules.md).")
+    sys.exit("The DSE test block is locked: the team has not yet accepted the known-event list. Set known_events.final to "
+             "true in config.yaml only after that (docs/labeling_rules.md).")
 
 # 1. Markets ---------------------------------------------------------------
 def yahoo_volume(ticker, ret):

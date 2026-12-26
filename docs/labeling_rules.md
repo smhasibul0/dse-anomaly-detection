@@ -1,8 +1,9 @@
-# Labelling rules for the DSE (DRAFT)
+# Labelling rules for the DSE
 
-Status: draft, 26 December 2026. The event-selection rule in section 2 was written before the search for events began.
-The rules become final when the team has checked `labels/dse_events.csv`; from then on nothing here changes, and
-only then is any detector scored on the DSE test block (January 2023 to 2 December 2026).
+Status: sources checked on 27 December 2026, waiting for the team to accept the list. The event-selection rule in section 2
+was written before the search for events began. The rules become final when the team accepts `labels/dse_events.csv` and
+`known_events.final` is set to true; from then on nothing here changes, and only then is any detector scored on the DSE
+test block (January 2023 to 2 December 2026).
 
 Results are always reported per label source. The three sources are never pooled into one score.
 Sources 1 and 2 are scored on the clean series, source 3 on the copy with injected anomalies.
@@ -68,13 +69,22 @@ reported as a second number. Fixed on 27 December 2026, before any detector was 
 While `known_events.final` in `config.yaml` is false, `scripts/03_transfer.py` refuses to score the DSE test block.
 
 ### Known limits
-The list was drafted by Claude from press reports and has to be checked by a team member against the sources. Whoever
-drafts or checks it should not look at detector output. When drafting, Claude had already seen the list of DSEX moves above 4%
+Claude, an AI assistant, drafted the list from press reports. The plan was that a team member would then check it against the
+sources. The team asked Claude to do the check instead, on 27 December 2026. It is therefore a second reading by the
+same reader and not an independent check. The columns `checked_by` and `check_result` in `labels/dse_events.csv` record it.
+The check opened every source and compared date, time and type with the rules above. No event was added or removed and no
+labelled day changed. Eleven entries got a new main source, because the old page no longer opened or did not state what the rule
+needs. Nine entries needed a judgement, marked "Judgement" in `check_result`. The dates of nine of the eleven BSEC orders in the
+list match the list of orders on the BSEC website (https://www.sec.gov.bd/act-rules-and-regulations). The orders of 18 January
+2024 and 28 August 2024 were not seen there and rest on press reports. The orders themselves are scans and could not be read.
+
+When drafting, Claude had already seen the list of DSEX moves above 4%
 (`dse_split_report.py`) and the first-look flags for 2013 to 2022, so the draft is not fully blind to prices. The type rule above
 is there to limit that. The scoring on known events was checked on the validation block on 27 December 2026, before the list
 was final. Only totals were looked at, but the first version also gave the total with market reports, which showed whether
-the one market report in that block was caught. No entry was changed because of it. Changes to daily price limits and market reports before 2020 were not searched for systematically, so the
-list is likely to be less complete for 2013 to 2019. The test block starts in 2023 and is not affected.
+the one market report in that block was caught. No entry was changed because of it. Market reports before 2020 were not searched for systematically. The BSEC list of orders shows one
+order before 2020 that may belong in the list (13 May 2015, see `labels/dse_events_excluded.csv`). The list is therefore likely to be less
+complete for 2013 to 2019. The test block starts in 2023 and is not affected.
 
 ## 3. Injected anomalies
 Settings in `config.yaml` (`injection`, `volume`): six events of each type (spike, level shift, volatility burst) in

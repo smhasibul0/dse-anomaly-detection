@@ -12,7 +12,7 @@ E10,disaster,Chawkbazar fire,2019-02-20,2019-02-24,2019-02-25,train,False
 E11,economy,Central bank orders a 9% cap on lending rates from 1 April 2020,2020-02-24,2020-02-24,2020-02-25,train,False
 E13,market_report,Largest fall since the DSEX began in 2013,2020-03-09,2020-03-09,2020-03-09,train,False
 E12,disaster,First Covid cases confirmed in Bangladesh,2020-03-08,2020-03-09,2020-03-10,train,False
-E14,global,WHO declares a pandemic; worst day on Wall Street since 1987 follows,2020-03-11,2020-03-12,2020-03-15,train,False
+E14,global,WHO declares a pandemic; world stocks plunge,2020-03-11,2020-03-12,2020-03-15,train,False
 E15,regulation,Floor prices imposed on all listed securities,2020-03-19,2020-03-19,2020-03-22,train,True
 E16,regulation,Exchange reopens after the Covid closure (shut 26 March to 30 May 2020),2020-05-31,2020-05-31,2020-06-01,train,True
 E17,politics,"Nationwide Covid lockdown announced, from 5 April 2021",2021-04-03,2021-04-04,2021-04-05,val,True
@@ -36,7 +36,7 @@ E34,economy,"Crawling peg introduced, taka devalued, SMART rate scrapped",2024-0
 E35,politics,Nationwide curfew; exchange shut 21 to 23 July,2024-07-19,2024-07-24,2024-07-25,test,False
 E37,market_report,Largest rise in more than 43 months,2024-08-06,2024-08-06,2024-08-06,test,False
 E36,politics,"Sheikh Hasina resigns, government falls",2024-08-05,2024-08-06,2024-08-07,test,False
-E38,market_report,Largest rise since the DSEX began,2024-08-08,2024-08-08,2024-08-08,test,False
+E38,market_report,"Largest rise since the DSEX began, apart from 19 March 2020",2024-08-08,2024-08-08,2024-08-08,test,False
 E39,regulation,"Lower daily price limit restored from 3% to 10%, all but two securities",2024-08-28,2024-08-29,2024-09-01,test,False
 E40,global,"US ""reciprocal"" tariffs announced, 37% on Bangladesh",2025-04-02,2025-04-06,2025-04-07,test,False
 E41,global,US pauses the tariffs for 90 days,2025-04-09,2025-04-10,2025-04-13,test,False

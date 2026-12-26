@@ -121,8 +121,9 @@ regimes:
     - ["2022-07-31", "2024-01-18"]
 
 # Known market events (labels/dse_events.csv, docs/labeling_rules.md). While this is false,
-# scripts/03_transfer.py refuses to score the DSE test block. Set it to true only after a team
-# member has checked every entry against its source.
+# scripts/03_transfer.py refuses to score the DSE test block. Set it to true only after the
+# team has accepted the list. Its sources were checked on 2026-12-27 by the AI assistant that
+# drafted it, not by a team member.
 known_events:
   final: false
 

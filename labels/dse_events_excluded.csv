@@ -1,15 +1,19 @@
 date,event,reason
 2013 to 2015,Single one- or two-day strikes (hartals),Rule: short strikes do not count
 2014-01-01,Indefinite blockade before the election,Same campaign as 26 November 2013
+2015-05-13,BSEC order on daily price limits,"Found in the BSEC list of orders. It seems to have dropped limits in taka and kept the percentages, but the order is a scan that could not be read and no press report was found. Training block, so no score depends on it"
+2019-11-14,BSEC order on share price movement,Changed the limits for newly listed companies only
 2021-04-07,Floor prices lifted for 66 companies,Fewer than 100 securities
 2021-04-14,Stricter Covid lockdown,Same wave as the lockdown announced on 3 April
 2021-06-03,Floor prices lifted for 30 companies,Fewer than 100 securities
 2022-02-27,"Fall of 2.4%, steepest in 12 months","Less than two years, so not a market report under the rule"
+2022-11-15,Block trades allowed at 10% below the floor price,Block trades only; the floor and the daily limit for normal trading did not change
 2023-10-28,Clashes at rival rallies in Dhaka,Not a listed type; the blockade that followed is included
 2024-01-22,Floor prices lifted for 23 more companies,Fewer than 100 securities
 2024-04-14,Iran fires at Israel,No report found of large moves on several continents
 2024-08-04,Second nationwide curfew,Same unrest; the change of government a day later is included
-2024-08-08,Floor prices lifted for the last companies,Fewer than 100 securities
+2024-08-05,World shares plunge (Japan down more than 12%),"The first Dhaka session after it, 6 August, is already labelled for the change of government"
+2024-08-08,Floor prices lifted for the last six companies,Fewer than 100 securities
 2024-08-10,BSEC chairman resigns,Not a listed type
 2025-05-07,India strikes targets in Pakistan,No report found of large moves on several continents; the DSEX fall that day is a market report
 2025-06-22,US bombs Iranian nuclear sites,World shares did not fall; US stocks rose the next day
@@ -17,5 +21,6 @@ date,event,reason
 2025-11-17,Sheikh Hasina sentenced to death,Not a listed type
 2025-12-30,Khaleda Zia dies,Rule: deaths from illness do not count; 31 December is a bank holiday anyway
 2026-02-10,Large rise before the election,Largest in weeks only
+2026-06-08,Floor prices lifted for the last two companies,Fewer than 100 securities
+2026-07-01,BSEC returns the power to set price limits to the exchanges,The limits themselves did not change
 2026-09-06,Fall of 1.8%,Largest in five months only
-2026,BSEC returns the power to set price limits to the exchanges,The limits themselves did not change
