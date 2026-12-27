@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DSEX anomaly demo</title>
+<meta name="claude:search" content="Interactive thesis demo that runs stock market anomaly detectors in the browser. The user picks a trading day of the DSEX index, changes its return or volume, and sees which detectors raise an alarm. A second view goes through the saved test results day by day, and a third shows the main results as bars. Pale pink page with dark charts.">
+<style>
+@font-face{font-family:"Libre Franklin";font-weight:100 900;font-display:swap;src:url(__FONT__) format("woff2")}
+:root{color-scheme:light dark;--bg:light-dark(#ffe9e2,#1c1512);--pan:light-dark(#fffaf8,#2a201b);--ink:light-dark(#1a1817,#f6ebe5);--mut:light-dark(#675a54,#bba99f);--line:light-dark(#dcc3ba,#4b3b33);--ok:light-dark(#00809c,#35a8bd);--al:light-dark(#a3123f,#ee6a8b);--env:light-dark(#cfe3e5,#1f3d42)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Libre Franklin",Arial,sans-serif;overflow-x:clip}
+.wrap{max-width:1320px;margin:auto;padding:16px max(16px,2.5vw)}
+h1{font-size:clamp(26px,3vw,36px);line-height:1.08;font-weight:800;margin:0}h2{font-size:22px;line-height:1.2;font-weight:800;margin:0 0 6px}
+p{margin:0 0 10px;max-width:70ch}.mut{color:var(--mut)}.sm{font-size:14px}
+button,select,input{font:inherit;color:inherit}
+button,select{min-height:40px;border:1.5px solid var(--ink);background:var(--pan);border-radius:4px;padding:6px 14px;cursor:pointer}
+button:hover{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:space-between;margin-bottom:10px}
+nav{display:flex;flex-wrap:wrap}nav button{border-radius:0;margin-left:-1.5px}nav button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+</style>
+<div class="wrap">
+<header>
+  <h1 id="ttl">Would the detectors flag this day?</h1>
+  <nav aria-label="Views"><button id="t-live">Try it live</button><button id="t-test">Test days</button><button id="t-res">Results</button></nav>
+</header>
+
+<style>
+.main{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:16px 28px;align-items:start}
+.pan{background:var(--pan);padding:14px 16px;border-radius:4px}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+svg{display:block;width:100%;touch-action:manipulation}svg text{fill:var(--mut);font-size:13px}svg .k{fill:var(--ink);font-weight:600}
+#ch{height:250px;cursor:pointer}#ov{height:46px;cursor:pointer;margin:2px 0 8px}
+#mark{flex:1 1 200px;max-width:100%}#nsel{max-width:100%}#pre button,#story button{font-size:15px;padding:6px 11px}
+.leg{display:flex;flex-wrap:wrap;gap:2px 18px;font-size:14px;margin:10px 0 2px}.leg i{display:inline-block;width:20px;height:12px;margin-right:6px;vertical-align:-1px}
+.tip{position:fixed;z-index:9;pointer-events:none;background:var(--ink);color:var(--bg);padding:8px 10px;border-radius:4px;font-size:14px;line-height:1.35;max-width:270px}
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 28px;margin-top:10px}
+.ctl label{display:block;font-weight:600}.ctl output{float:right;font-weight:800}
+input[type=range]{width:100%;height:24px;accent-color:var(--ink);margin:0;display:block}
+.day{font-size:20px;font-weight:800}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}.ctl{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div id="v-days">
+<div class="main">
+  <section aria-label="Chart and controls">
+    <p class="sm" id="intro" style="margin-bottom:8px"></p>
+    <div class="row" id="pre"></div>
+    <div class="row" id="story"></div>
+    <div class="leg"><span><i style="background:var(--env)"></i>Moving limit</span><span><i style="height:0;border-top:2px dashed var(--ink);vertical-align:4px"></i>Fixed limit</span><span><i style="width:10px;height:10px;border-radius:50%;background:var(--al)"></i>Alarm</span><span><i style="width:0;height:0;border:6px solid transparent;border-top:9px solid var(--ink);border-bottom:0;vertical-align:1px"></i>Known event</span></div>
+    <svg id="ch" role="img" aria-label="Daily returns with the fixed limit and the moving limit"></svg>
+    <svg id="ov" role="img" aria-label="Whole period; click to move the chart"></svg>
+    <div class="row">
+      <button id="prev" aria-label="Previous trading day">&#8592;</button>
+      <span class="day" id="dlab"></span>
+      <button id="next" aria-label="Next trading day">&#8594;</button>
+      <label class="sm" for="mark">Mark alarms of</label>
+      <select id="mark"></select>
+    </div>
+    <div id="live">
+      <div class="ctl">
+        <div><label for="sr">Return on this day <output id="or"></output></label><input id="sr" type="range" min="-8" max="8" step="0.1"><span class="sm mut" id="ar"></span></div>
+        <div><label for="sv">Trading volume <output id="ov2"></output></label><input id="sv" type="range" min="-2" max="2.6" step="0.05"><span class="sm mut" id="av"></span></div>
+      </div>
+    </div>
+  </section>
+<style>
+#bd{width:100%;border-collapse:collapse}#bd th{text-align:left;font-weight:600;padding:6px 8px 6px 0;vertical-align:bottom;line-height:1.25}#bd td{padding:7px 0 7px 14px;width:35%}#bd tbody th{vertical-align:middle}
+#bd tbody tr{border-top:1px solid var(--line)}
+.tr{position:relative;height:14px;background:var(--line);border-radius:0 4px 4px 0}.tr i{position:absolute;inset:0 auto 0 0;background:var(--ok);border-radius:0 4px 4px 0}.tr b{position:absolute;left:50%;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.al .tr i{background:var(--al)}.st{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 6px;font-size:14px;line-height:1.35;margin-top:3px}.al strong{color:var(--al)}
+#why{margin:0 0 10px}#cnt{font-size:20px;font-weight:800;line-height:1.2;margin:0 0 4px}
+</style>
+  <section class="pan" aria-label="Decisions of the detectors">
+    <p id="cnt" aria-live="polite"></p>
+    <p class="sm" id="why"></p>
+    <table id="bd"><thead><tr><th scope="col">Detector</th><th scope="col" style="padding-left:14px">Raw returns</th><th scope="col" style="padding-left:14px">Volatility-adjusted returns</th></tr></thead><tbody></tbody></table>
+    <p class="sm mut" style="margin:8px 0 0" id="bnote"></p>
+  </section>
+</div>
+
+<style>
+.net{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.8fr);gap:16px 28px;margin-top:18px}.net svg{height:150px}
+@media(max-width:900px){.net{grid-template-columns:minmax(0,1fr)}}
+.evs{max-height:420px;overflow:auto;margin-top:8px}.evs table{width:100%;border-collapse:collapse}.evs td,.evs th{text-align:left;padding:8px 10px 8px 0;border-top:1px solid var(--line);vertical-align:top}.evs button{border:0;background:none;padding:0;min-height:0;text-align:left;font-weight:600;text-decoration:underline}.evs button:hover{color:var(--ok)}
+</style>
+<section id="net" class="pan" style="margin-top:18px">
+  <h2>Inside the LSTM</h2>
+  <p class="sm">The network reads 20 days, squeezes them into 2 numbers and tries to rebuild the 20 days. The last day scores high when it cannot be rebuilt. <label for="nsel">Show</label> <select id="nsel"></select></p>
+  <div class="net">
+    <div><strong class="sm" id="n1"></strong><svg id="g1" role="img" aria-label="Return input and its reconstruction"></svg></div>
+    <div><strong class="sm">Volume input</strong><svg id="g2" role="img" aria-label="Volume input and its reconstruction"></svg></div>
+    <div class="sm" id="ntext"></div>
+  </div>
+</section>
+<section id="evs" class="pan" style="margin-top:18px">
+  <h2 id="evh"></h2>
+  <p class="sm mut">Caught means that at least one detector other than the isolation forest flagged a labelled day, on any input and any training run. Select an event to go to its day.</p>
+  <div class="evs"><table><thead><tr><th>First day</th><th>Event</th><th>Largest move</th><th>Result</th></tr></thead><tbody id="evb"></tbody></table></div>
+</section>
+</div>
+
+<style>
+#v-res{display:grid;gap:26px;margin-top:22px}.bars{display:grid;grid-template-columns:minmax(120px,210px) minmax(0,1fr);gap:4px 14px;align-items:center;max-width:980px}
+.bars .n{font-weight:600;line-height:1.2}.b2{display:grid;gap:3px;padding:7px 0;border-top:1px solid var(--line)}.br{display:flex;align-items:center;gap:8px;font-size:14px}.br i{height:16px;border-radius:0 4px 4px 0;background:var(--mut);flex:none}.br.a i{background:var(--ok)}
+.big{font-size:clamp(34px,5vw,52px);font-weight:800;line-height:1}.key{display:flex;gap:20px;font-size:14px;margin:4px 0 8px}.key i{display:inline-block;width:14px;height:14px;border-radius:2px;margin-right:6px;vertical-align:-2px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 40px}@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div id="v-res" hidden>
+  <div class="two">
+    <section><h2>False alarms on volatile days were halved</h2><p class="sm">DSE-trained LSTM with volume, average of five training runs, out of <span id="fan"></span> normal volatile days.</p><div id="fa" class="bars"></div></section>
+    <section><h2>Most known events were missed</h2><p class="big"><span id="kc"></span> of <span id="kt"></span></p><p class="sm">known market events were flagged by any detector other than the isolation forest. Half of the missed events moved the index by less than 0.7% even on their largest day.</p></section>
+  </div>
+  <section><h2>The deep network did not beat the simple detectors</h2>
+    <p class="sm">Event-based F1 on 18 anomalies added to the test days. Higher is better. A gap below 0.05 does not count as a lead.</p>
+    <div class="key"><span><i style="background:var(--mut)"></i>Raw returns</span><span><i style="background:var(--ok)"></i>Volatility-adjusted returns</span></div>
+    <div id="f1" class="bars"></div>
+    <p class="sm mut" style="margin-top:8px">The threshold rule reads returns only. All other detectors also read volume. LSTM and isolation forest: average of five runs.</p></section>
+  <section><h2>Training on global markets worked, with one condition</h2>
+    <p>With volume as an input, the LSTM trained on four global markets scored as well on the DSE as the LSTM trained on DSE data. With raw returns alone it scored 0.396 against 0.483, which counts as worse.</p></section>
+</div>
+<p class="sm mut" style="margin-top:20px" id="foot"></p>
+</div>
+<div class="tip" id="tip" hidden></div>
+
+<script id="data">const D=__DATA__;</script>
+<script id="core">
+// The detectors, written again in JavaScript. scripts/13_demo_page.py checks them against the Python code.
+const W=20,C2=Math.sqrt(2/Math.PI);
+// Filter: AR(1) mean and EGARCH(1,1,1) volatility with the training parameters. Index 0 starts from the saved state.
+function series(L,edits){
+  const p=D.p,n=L.r.length,r=L.r.slice(),lv=L.lv.slice();
+  const sig=Array(n),z=Array(n),cm=Array(n),raw=Array(n),v=Array(n),base=Array(n);
+  let ls=0;
+  for(let t=0;t<n;t++){
+    let s=0;const k=Math.min(t,W);for(let j=t-k;j<t;j++)s+=lv[j];base[t]=k?s/k:lv[t];
+    const e=edits&&edits[t];
+    if(e){if(e.r!=null)r[t]=e.r;if(e.m!=null)lv[t]=base[t]+Math.log(e.m)}
+    if(t===0){sig[0]=L.sig0;z[0]=L.z0;cm[0]=r[0]-L.z0*L.sig0;ls=2*Math.log(L.sig0)}
+    else{ls=p.om+p.al*(Math.abs(z[t-1])-C2)+p.ga*z[t-1]+p.be*ls;sig[t]=Math.exp(ls/2);cm[t]=p.mu+p.phi*r[t-1];z[t]=(r[t]-cm[t])/sig[t]}
+    raw[t]=(r[t]-p.rm)/p.rs;v[t]=(lv[t]-base[t]-p.vm)/p.vs;
+  }
+  return{r,lv,sig,z,cm,raw,v,base,n};
+}
+const win=(S,key,t)=>{const x=key==='raw'?S.raw:S.z,o=[];for(let j=t-W+1;j<=t;j++)o.push([x[j],S.v[j]]);return o};
+const sg=x=>1/(1+Math.exp(-x));
+// One LSTM layer in PyTorch's order of gates: input, forget, cell, output.
+function lstm(P,xs){
+  const h=P.b.length/4;let H=Array(h).fill(0),C=Array(h).fill(0);const out=[];
+  for(const x of xs){
+    const a=P.b.map((b,i)=>{let s=b;for(let k=0;k<x.length;k++)s+=P.i[i][k]*x[k];for(let k=0;k<h;k++)s+=P.h[i][k]*H[k];return s});
+    const nC=[],nH=[];
+    for(let k=0;k<h;k++){nC[k]=sg(a[h+k])*C[k]+sg(a[k])*Math.tanh(a[2*h+k]);nH[k]=sg(a[3*h+k])*Math.tanh(nC[k])}
+    C=nC;H=nH;out.push(H);
+  }
+  return out;
+}
+function rebuild(M,x){const code=lstm(M.enc,x)[W-1],d=lstm(M.dec,x.map(()=>code));return{code,y:d.map(h=>M.ob.map((b,i)=>b+M.ow[i][0]*h[0]+M.ow[i][1]*h[1]))}}
+function linear(M,x){const f=x.flat().map((a,i)=>a-M.mean[i]),c=M.comp.map(w=>w.reduce((s,a,i)=>s+a*f[i],0));return[38,39].map(i=>f[i]-M.comp[0][i]*c[0]-M.comp[1][i]*c[1])}
+// Every detector gives a number divided by its own alarm limit: above 1 is an alarm.
+function ratio(det,key,S,t){
+  if(det==='thr')return key==='raw'?Math.abs(S.raw[t])/D.p.cr:Math.abs(S.z[t])/D.p.cz;
+  const M=D.det[key][det],x=win(S,key,t),l=x[W-1];
+  const e=det==='mag'?l:det==='lin'?linear(M,x):rebuild(M,x).y[W-1].map((y,i)=>y-l[i]);
+  return(e[0]*e[0]/M.ref[0]+e[1]*e[1]/M.ref[1])/M.tau;
+}
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg',DET=[['thr','Threshold rule'],['mag','Magnitude score'],['lin','Linear autoencoder'],['dse','LSTM trained on the DSE'],['glo','LSTM trained on global markets']],KEY=[['raw','raw'],['std','adjusted']];
+const fmt=(x,d=1)=>(x<0?'\u2212':'')+Math.abs(x).toFixed(d),pct=x=>(x>0?'+':'')+fmt(x)+'%';
+const dt=s=>{const[y,m,d]=s.split('-').map(Number);return d+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m-1]+' '+y};
+const LV=D.live,TS=D.test,first=LV.first,st={view:'live',live:LV.dates.indexOf(D.pre[0].d),test:TS.dates.indexOf('2024-01-21'),ed:{},mark:'dse|std',net:'dse|std'};
+let S=series(LV,st.ed);
+const isT=()=>st.view==='test',cur=()=>isT()?st.test:st.live,lo=()=>isT()?0:first,data=()=>isT()?TS:{...S,dates:LV.dates,ev:LV.ev,fl:LV.fl},N=()=>isT()?TS.dates.length:S.n;
+const rat=(d,k,t)=>isT()?TS.q[d][k][t]:ratio(d,k,S,t);
+function el(p,t,a,x){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;p.append(e);return e}
+const range=()=>{const n=Math.min(84,N()-lo()),c=cur();let a=Math.max(lo(),Math.min(N()-n,c-Math.round(n*.6)));return[a,a+n]};
+let geo=null;
+function chart(){
+  const g=$('ch'),X=data(),[a,b]=range(),w=g.clientWidth,h=g.clientHeight,L=40,R=8,T=22,B=24;g.textContent='';g.setAttribute('viewBox',`0 0 ${w} ${h}`);
+  const cz=D.p.cz,up=t=>X.cm[t]+cz*X.sig[t],dn=t=>X.cm[t]-cz*X.sig[t],F1=D.p.rm+D.p.cr*D.p.rs,F0=D.p.rm-D.p.cr*D.p.rs;
+  let m=3.4;for(let t=a;t<b;t++)m=Math.max(m,Math.abs(X.r[t])*1.06,Math.min(9,up(t)),Math.min(9,-dn(t)));
+  const bw=(w-L-R)/(b-a),x=t=>L+(t-a+.5)*bw,y=v=>T+(m-v)/(2*m)*(h-T-B),cl=v=>y(Math.max(-m,Math.min(m,v)));
+  let P='';for(let t=a;t<b;t++)P+=(t>a?'L':'M')+x(t)+','+cl(up(t));for(let t=b-1;t>=a;t--)P+='L'+x(t)+','+cl(dn(t));
+  el(g,'path',{d:P+'Z',fill:'var(--env)'});
+  const c=cur();el(g,'rect',{x:x(c)-bw/2-1,y:T-6,width:bw+2,height:h-T-B+6,fill:'var(--ink)','fill-opacity':.13});
+  const step=m>5?4:2;for(let v=-Math.floor(m/step)*step;v<=m;v+=step){el(g,'line',{x1:L,x2:w-R,y1:y(v),y2:y(v),stroke:'var(--line)','stroke-width':v?0.6:1.4});el(g,'text',{x:L-6,y:y(v)+4,'text-anchor':'end'},fmt(v,0)+'%')}
+  for(const v of[F1,F0])el(g,'line',{x1:L,x2:w-R,y1:y(v),y2:y(v),stroke:'var(--ink)','stroke-width':1.4,'stroke-dasharray':'6 4'});
+  const[md,mk]=st.mark.split('|');
+  for(let t=a;t<b;t++){const f=rat(md,mk,t)>1,y0=y(0),y1=y(X.r[t]);el(g,'rect',{x:x(t)-Math.max(1,bw*.36),width:Math.max(2,bw*.72),y:Math.min(y0,y1),height:Math.max(1.2,Math.abs(y1-y0)),fill:f?'var(--al)':'var(--ok)'});
+    if(f)el(g,'circle',{cx:x(t),cy:X.r[t]<0?y1+8:y1-8,r:4.5,fill:'var(--al)'})}
+  for(const e of X.ev)if(e.t>=a&&e.t<b)el(g,'path',{d:`M${x(e.t)-6},${T-18}h12l-6,9z`,fill:'var(--ink)'});
+  const mo=[];for(let t=a;t<b;t++)if(t===a||X.dates[t].slice(0,7)!==X.dates[t-1].slice(0,7))mo.push(t);
+  mo.forEach((t,i)=>{const nx=i+1<mo.length?x(mo[i+1]):w;if(nx-x(t)>66)el(g,'text',{x:x(t),y:h-6},dt(X.dates[t]).slice(-8))});
+  geo={a,b,bw,L};
+}
+function over(){
+  const g=$('ov'),X=data(),n=N(),o=lo(),w=g.clientWidth,h=46,[a,b]=range(),x=t=>40+(t-o)/(n-o)*(w-48);g.textContent='';g.setAttribute('viewBox',`0 0 ${w} ${h}`);
+  let P='';for(let t=o;t<n;t++){const y=16-Math.max(-6,Math.min(6,X.r[t]))*2.4;P+=`M${x(t)},16V${y}`}
+  el(g,'rect',{x:x(a),y:1,width:x(b)-x(a),height:30,fill:'var(--pan)',stroke:'var(--ink)'});el(g,'path',{d:P,stroke:'var(--ok)','stroke-width':1.2});
+  let py='';for(let t=o;t<n;t++){const y=X.dates[t].slice(0,4);if(y!==py){el(g,'text',{x:x(t),y:h-1},y);py=y}}
+}
+function board(){
+  const t=cur(),X=data();let k=0;const tb=$('bd').tBodies[0];tb.textContent='';
+  for(const[d,name]of DET){const tr=tb.insertRow(),th=document.createElement('th');th.scope='row';th.textContent=name;tr.append(th);
+    for(const[key]of KEY){const q=rat(d,key,t),al=q>1,td=tr.insertCell();if(al){k++;td.className='al'}
+      const bar=document.createElement('div');bar.className='tr';const i=document.createElement('i');i.style.width=Math.min(100,q*50)+'%';bar.append(i,document.createElement('b'));
+      const s=document.createElement('div');s.className='st';const a=document.createElement('strong');a.textContent=al?'Alarm':'Normal';const m=document.createElement('span');m.textContent=q.toFixed(q<9.95?1:0)+'\u00d7 limit';s.append(a,m);td.append(bar,s)}}
+  $('cnt').textContent=k?`${k} of 10 raise an alarm`:'No detector raises an alarm';
+  const r=X.r[t],sz=Math.abs(X.z[t]),rz=Math.abs(X.raw[t]),vm=Math.exp(X.v[t]*D.p.vs+D.p.vm);
+  $('why').textContent=`${!isT()&&st.ed[t]?'You changed this day: now the index moved':'The index moved'} ${pct(r)}. On the fixed scale that is ${rz.toFixed(1)} standard deviations (alarm above ${D.p.cr.toFixed(1)}). The volatility model expected moves of about ${X.sig[t].toFixed(1)}% that day, so it is ${sz.toFixed(1)} times the expected size (alarm above ${D.p.cz.toFixed(1)}). Volume was ${vm.toFixed(1)} times the 20-day normal.`+(X.fl[t]?' Floor prices were in force.':'');
+  const note='The upright line is each detector\u2019s own alarm limit. The threshold rule reads the return only; the others also read volume. LSTM: first of five training runs.';
+  $('bnote').textContent=note;
+}
+function mini(id,xs,ys){
+  const g=$(id),w=g.clientWidth,h=150;g.textContent='';g.setAttribute('viewBox',`0 0 ${w} ${h}`);let lo=Math.min(-2,...xs,...ys),hi=Math.max(2,...xs,...ys);
+  const x=i=>30+i*(w-90)/(W-1),y=v=>8+(hi-v)/(hi-lo)*(h-30),pl=a=>a.map((v,i)=>(i?'L':'M')+x(i)+','+y(v)).join('');
+  el(g,'line',{x1:30,x2:w-60,y1:y(0),y2:y(0),stroke:'var(--line)'});el(g,'text',{x:24,y:y(0)+4,'text-anchor':'end'},'0');
+  el(g,'line',{x1:x(W-1),x2:x(W-1),y1:y(xs[W-1]),y2:y(ys[W-1]),stroke:'var(--al)','stroke-width':4});
+  el(g,'path',{d:pl(xs),fill:'none',stroke:'var(--ink)','stroke-width':2});el(g,'path',{d:pl(ys),fill:'none',stroke:'var(--ok)','stroke-width':2.4,'stroke-dasharray':'5 3'});
+  let a=y(xs[W-1])+4,b=y(ys[W-1])+4;if(Math.abs(a-b)<15){const s=a<=b?-1:1,m=(a+b)/2;a=m+s*8;b=m-s*8}
+  el(g,'text',{x:x(W-1)+8,y:a,class:'k'},'Input');el(g,'text',{x:x(W-1)+8,y:b},'Rebuilt');
+  el(g,'text',{x:30,y:h-3},'19 days earlier');el(g,'text',{x:x(W-1),y:h-3,'text-anchor':'middle'},'this day');
+}
+function net(){
+  const[d,k]=st.net.split('|'),t=st.live,x=win(S,k,t),o=rebuild(D.det[k][d],x),q=ratio(d,k,S,t);
+  $('n1').textContent=k==='raw'?'Return input (fixed scale)':'Return input (volatility-adjusted)';
+  mini('g1',x.map(a=>a[0]),o.y.map(a=>a[0]));mini('g2',x.map(a=>a[1]),o.y.map(a=>a[1]));
+  $('ntext').textContent='';const p=(b,s)=>{const e=document.createElement('p'),g=document.createElement('strong');g.textContent=b+' ';e.append(g,s);$('ntext').append(e)};
+  p('Its two numbers:',o.code.map(c=>fmt(c,2)).join(' and ')+'.');p('Its score:',q.toFixed(1)+' times the alarm limit, so '+(q>1?'it raises an alarm.':'the day counts as normal.'));
+  p('What to notice:','the rebuilt return stays near zero. The network learned volume, but hardly anything about returns, so for returns it acts like a simple size check.');
+}
+function controls(){
+  const t=st.live,e=st.ed[t]||{};$('sr').value=S.r[t];$('or').textContent=pct(S.r[t]);const m=Math.exp(S.lv[t]-S.base[t]);$('sv').value=Math.log2(m);$('ov2').textContent=m.toFixed(1)+'\u00d7 normal';
+  $('ar').textContent='Real value: '+pct(LV.r[t]);$('av').textContent='Real value: '+Math.exp(LV.lv[t]-S0.base[t]).toFixed(1)+'\u00d7 the 20-day normal';
+  $('undo').disabled=!Object.keys(st.ed).length;
+}
+const S0=series(LV);
+function events(){
+  const E=TS.ev,c=E.filter(e=>e.c).length;$('evh').textContent=`${c} of ${E.length} known events were caught`;$('evb').textContent='';
+  for(const e of E){const r=$('evb').insertRow();r.insertCell().textContent=dt(TS.dates[e.t]);const b=document.createElement('button');b.textContent=e.n;b.onclick=()=>{go(e.t);$('ch').scrollIntoView({block:'center'})};r.insertCell().append(b);r.insertCell().textContent=e.m.toFixed(1)+'%';r.insertCell().textContent=e.c?'Caught':'Missed'}
+}
+function results(){
+  const Q=D.res,bar=(p,v,max,a,txt)=>{const r=document.createElement('div');r.className='br'+(a?' a':'');const i=document.createElement('i');i.style.width=`calc(${v/max} * (100% - 70px))`;const s=document.createElement('span');s.textContent=txt;r.append(i,s);p.append(r)};
+  const row=(g,n,f)=>{const a=document.createElement('div');a.className='n';a.textContent=n;const b=document.createElement('div');b.className='b2';f(b);g.append(a,b)};
+  $('fan').textContent=Q.fan;row($('fa'),'Raw returns',b=>bar(b,Q.fa[0],Q.fa[0],0,Q.fa[0].toFixed(1)));row($('fa'),'Volatility-adjusted',b=>bar(b,Q.fa[1],Q.fa[0],1,Q.fa[1].toFixed(1)));
+  $('kc').textContent=TS.ev.filter(e=>e.c).length;$('kt').textContent=TS.ev.length;
+  for(const[n,a,b]of Q.f1)row($('f1'),n,g=>{bar(g,a,.7,0,a.toFixed(2));bar(g,b,.7,1,b.toFixed(2))});
+}
+function draw(){
+  const v=st.view,dv=v!=='res';$('v-days').hidden=!dv;$('v-res').hidden=dv;for(const k of['live','test','res'])$('t-'+k).setAttribute('aria-pressed',k===v);
+  $('ttl').textContent={live:'Would the detectors flag this day?',test:'What the detectors did on the test days',res:'What the test showed'}[v];
+  $('foot').textContent=v==='live'?'Runs in this browser with the trained models of the thesis, on DSEX days from 2021 and 2022. These are the validation days, so the test of the thesis is not run again.':v==='test'?'Saved results of the single test run of 27 December 2026, on DSEX days from January 2023 to 2 December 2026. Nothing is computed again here.':'Numbers from Chapter 4 of the thesis, test days from January 2023 to 2 December 2026.';
+  if(!dv)return;
+  $('live').hidden=$('net').hidden=$('pre').hidden=isT();$('evs').hidden=$('story').hidden=!isT();
+  $('intro').textContent=isT()?'Each bar is one trading day of the test. Choose a day or one of these three examples.':'Each bar is one trading day. Choose a day or an example, change the return or the volume, and every detector judges the day again.';
+  $('dlab').textContent=dt(data().dates[cur()]);chart();over();board();if(isT())return;controls();net();
+}
+function go(t){t=Math.max(lo(),Math.min(N()-1,t));if(isT())st.test=t;else st.live=t;draw()}
+function edit(k,v){const t=st.live;st.ed[t]={...st.ed[t],[k]:v};S=series(LV,st.ed);draw()}
+function show(v){st.view=v;$('tip').hidden=true;draw()}
+for(const v of['live','test','res'])$('t-'+v).onclick=()=>{history.replaceState(null,'','#'+v);show(v)};
+$('prev').onclick=()=>go(cur()-1);$('next').onclick=()=>go(cur()+1);
+$('sr').oninput=e=>edit('r',+e.target.value);$('sv').oninput=e=>edit('m',2**+e.target.value);
+for(const s of['mark','nsel'])for(const[d,n]of DET)for(const[k,m]of KEY)if(s==='mark'||d==='dse'||d==='glo'){const o=document.createElement('option');o.value=d+'|'+k;o.textContent=n+', '+m;$(s).append(o)}
+$('mark').value=st.mark;$('nsel').value=st.net;$('mark').onchange=e=>{st.mark=e.target.value;draw()};$('nsel').onchange=e=>{st.net=e.target.value;draw()};
+for(const p of D.pre){const b=document.createElement('button');b.textContent=p.n;b.onclick=()=>{st.live=LV.dates.indexOf(p.d);st.ed={[st.live]:{...(p.r!=null&&{r:p.r}),...(p.m!=null&&{m:p.m})}};S=series(LV,st.ed);draw()};$('pre').append(b)}
+{const b=document.createElement('button');b.id='undo';b.textContent='Undo changes';b.onclick=()=>{st.ed={};S=series(LV,st.ed);draw()};$('pre').append(b)}
+for(const[d,n]of D.story){const b=document.createElement('button');b.textContent=n;b.onclick=()=>go(TS.dates.indexOf(d));$('story').append(b)}
+const at=e=>{const r=$('ch').getBoundingClientRect(),t=geo.a+Math.floor((e.clientX-r.left-geo.L)/geo.bw);return t>=geo.a&&t<geo.b?t:null};
+$('ch').onclick=e=>{const t=at(e);if(t!=null)go(t)};
+$('ch').onpointermove=e=>{const t=at(e),q=$('tip');if(t==null){q.hidden=true;return}const X=data(),[d,k]=st.mark.split('|'),ev=X.ev.filter(v=>v.t===t).map(v=>v.n).join('; ');q.textContent=`${dt(X.dates[t])}: ${pct(X.r[t])}. Expected size ${X.sig[t].toFixed(1)}%. ${rat(d,k,t)>1?'Alarm':'Normal'}.${ev?' Event: '+ev+'.':''}`;q.hidden=false;q.style.left=Math.min(innerWidth-285,e.clientX+14)+'px';q.style.top=e.clientY+16+'px'};
+$('ch').onpointerleave=()=>$('tip').hidden=true;
+$('ov').onclick=e=>{const r=$('ov').getBoundingClientRect();go(lo()+Math.round((e.clientX-r.left-40)/(r.width-48)*(N()-lo())))};
+addEventListener('keydown',e=>{if(/INPUT|SELECT/.test(e.target.tagName)||st.view==='res')return;if(e.key==='ArrowLeft')go(cur()-1);if(e.key==='ArrowRight')go(cur()+1)});
+const hv=()=>{const h=location.hash.slice(1);if(['live','test','res'].includes(h)&&h!==st.view)show(h)};addEventListener('hashchange',hv);
+events();results();draw();hv();
+let pw=0;const ro=new ResizeObserver(()=>{const w=$('ch').clientWidth;if(w&&w!==pw){pw=w;draw()}});ro.observe($('ch'));
+}
+</script>
+</body>
+</html>
