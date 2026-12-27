@@ -9,8 +9,8 @@ detectors are trained on global market indices and transferred to the DSE, both 
 retraining and after fine-tuning. Anomaly labels come from three sources fixed before any detector is scored on DSE test data: known market events, extreme standardized residuals and injected
 anomalies. Detectors are evaluated with event-based F1 alongside point-adjusted F1 over five
 random seeds, with time-based splits and a separate analysis of calm and volatile periods.
-The DSE data are daily values of the DSEX index from 2013, with floor-price periods treated as a separate regime. Single
-stocks were left out because the histories available when the tests were planned covered only two years. A preliminary run on S\&P~500 data from
+The DSE data are daily values of the DSEX index from 2013, with floor-price periods treated as a separate regime, and
+of 20 liquid stocks in a second test. A preliminary run on S\&P~500 data from
 1999 to 2018 shows why volatility matters: a rule on residuals from a GJR model flagged 9 days,
 none of them in the 2008 to 2009 crisis, against 54 days concentrated in crisis years for a rule
 on raw returns. All detectors were then run once on DSEX data from January 2023 to December 2026.
@@ -20,4 +20,6 @@ raw returns, no more than the spread between seeds, but standardization cut fals
 DSE data; with raw returns alone it did worse. Fine-tuning added nothing measurable. No version of the network was clearly ahead of the simple detectors.
 The highest F1, 0.60, came from the sum of the day's squared standardized return and squared volume input. The autoencoders caught
 4 to 6 of 23 known market events, where chance would give fewer than one. Point-adjusted F1 exceeded
-event-based F1 for 24 of 26 combinations of detector and input.
+event-based F1 for 24 of 26 combinations of detector and input. The test on 20 stocks, planned after these results and run once with 180
+injected anomalies, led to the same conclusions. Standardized returns did not raise the score (0.50 against 0.55) but cut false alarms on volatile days from 5.1\% to 3.2\%, while calm days gained almost as many. The
+transferred network was not clearly worse than one trained on the stocks, and no network was ahead of the simple detectors, the best of which scored 0.57.

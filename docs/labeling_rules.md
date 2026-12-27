@@ -94,3 +94,15 @@ given separately for events with and without a rise in volume.
 Floor-price days (19 March 2020 to 17 June 2021, 31 July 2022 to 18 January 2024) are a separate regime. Every DSE result
 is given with and without them. An event belongs to the group of its first labelled day and is never split. Training data and
 thresholds are the same in both cases; only the scoring changes.
+
+## DSE notices on single stocks (second test, 27 December 2026)
+
+`labels/stock_notices.csv` lists the days on which the DSE let one of the 20 stocks trade without a price limit after a company declaration. The
+notice day and the next trading day are labelled. Collected on 27 December 2026, before any stock test day was scored. Column `basis`:
+
+- `notice`: the text of the DSE notice was seen in a public news archive (21)
+- `company`: dated from the company's own statement (4)
+- `press`: dated from a press report of the disclosure (12)
+- `news service`: dated from the entry in a financial news service, which appears on the evening before the notice day (4)
+
+Active Fine Chemicals has published no results since 2023 and has no entry. The list may be incomplete. It holds dates and links only, no prices.

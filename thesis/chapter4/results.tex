@@ -11,7 +11,7 @@ run before any usable DSE data were available, and their numbers are not the the
 Section~\ref{sec:dse-vol} gives the first fits on DSE data, which fix the volatility model for the
 main experiments, and Section~\ref{sec:tuning-results} the choice of the autoencoder's settings. Section~\ref{sec:expected}
 states the expected outcome for each hypothesis and how the results are read, both written before the test run, and
-Section~\ref{sec:main} gives the results on the DSE test block.
+Section~\ref{sec:main} gives the results on the DSE test block. Section~\ref{sec:stock-results} repeats the test on 20 single stocks.
 
 \section{Preliminary Results: Volatility Models on the S\&P~500}\label{sec:prelim}
 
@@ -997,7 +997,140 @@ fewer injected event caught changes recall by 0.06. A small real advantage of an
 detectors, and the best was picked on the same data, which favours the simple side slightly. The network is very small, because the tuning rule chose 2 hidden units, and 4 of the 10 DSE-only runs with volume
 stopped at the limit of 300 epochs, so a larger or longer trained network is not ruled out. The injected anomalies are sized in multiples of the EGARCH volatility, which is also the scale of the standardized input. If this favours
 either input, it is the standardized one, which was not ahead even so. The known-event list was drafted and checked by
-the same AI assistant (Section~\ref{sec:labels}). All results are for the index; no single stock has been tested.
+the same AI assistant (Section~\ref{sec:labels}). This test covers the index only; single stocks follow in Section~\ref{sec:stock-results}.
+
+\section{Second Test: Twenty Single Stocks}\label{sec:stock-results}
+The test of Section~\ref{sec:stock-design} was run once, on 27 December 2026, after its rules, labels and code had been committed. It
+covers 8{,}699 stock-days from 11 March 2024 to 22 January 2026, of which 2{,}607 are volatile and 6{,}092 calm. No setting was changed after the run.
+
+\textbf{Settings chosen on validation data.} The volatility rule chose EGARCH for 12 stocks, GARCH for 7 and GJR for 1. A model passed the rule for 19 stocks; for UCB none did
+(smallest $p$-value 0.003), and the best one was kept. The tuning rule chose 4 hidden units, with a mean event-based $F_1$ of 0.517 against 0.482 to 0.487 for
+2 and 8 units and 0.404 for 16. On the same validation copies the magnitude score reached 0.542 and the linear autoencoder with 4 units 0.556, so the network was already behind the simple
+detectors before the test.
+
+\subsection{Injected Anomalies}
+
+\begin{table}[H]
+\caption[Stock test: scores on injected anomalies.]{Stock test: scores on 180 injected anomalies in 20 stocks.}
+\label{tab:stock-injected}
+\begin{center}
+\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llccccrr}
+\hline
+Detector & Input & Event $F_1$ & 95\% interval & Point $F_1$ & F1-PA & Calm & Volatile \\
+\hline
+Threshold rule     & raw & 0.518 & 0.46--0.57 & 0.292 & 0.569 & 0.9 & 5.3 \\
+Threshold rule     & standardized & 0.196 & 0.12--0.28 & 0.055 & 0.090 & 0.2 & 0.0 \\
+\hline
+Magnitude score    & raw, volume & 0.564 & 0.50--0.63 & 0.363 & 0.628 & 0.7 & 4.3 \\
+Linear autoencoder & raw, volume & 0.574 & 0.52--0.62 & 0.327 & 0.659 & 1.3 & 4.6 \\
+Isolation forest   & raw, volume & 0.147 & 0.09--0.21 & 0.092 & 0.169 & 1.9 & 12.7 \\
+LSTM, stocks only  & raw, volume & 0.546 & 0.51--0.58 & 0.341 & 0.632 & 1.5 & 5.1 \\
+LSTM, zero-shot    & raw, volume & 0.513 & 0.46--0.56 & 0.299 & 0.582 & 1.1 & 4.8 \\
+LSTM, fine-tuned   & raw, volume & 0.547 & 0.51--0.59 & 0.345 & 0.641 & 1.6 & 5.2 \\
+\hline
+Magnitude score    & stand., volume & 0.557 & 0.50--0.62 & 0.334 & 0.591 & 1.0 & 1.5 \\
+Linear autoencoder & stand., volume & 0.542 & 0.50--0.59 & 0.261 & 0.611 & 1.7 & 1.8 \\
+Isolation forest   & stand., volume & 0.146 & 0.09--0.20 & 0.089 & 0.197 & 2.8 & 9.7 \\
+LSTM, stocks only  & stand., volume & 0.504 & 0.46--0.55 & 0.274 & 0.600 & 2.2 & 3.2 \\
+LSTM, zero-shot    & stand., volume & 0.486 & 0.44--0.54 & 0.255 & 0.539 & 1.6 & 2.1 \\
+LSTM, fine-tuned   & stand., volume & 0.484 & 0.44--0.53 & 0.245 & 0.546 & 2.1 & 2.7 \\
+\hline
+\end{tabular}
+\end{center}
+\vspace{4pt}\small Isolation forest and LSTM: mean over seeds 0 to 4. Intervals: 10{,}000 bootstrap samples of the 20 stocks.
+Calm and volatile: percentage of the normal days of that kind that were flagged.
+\end{table}
+
+\begin{table}[H]
+\caption{Pre-set comparisons on the stock test, inputs with volume.}
+\label{tab:stock-verdict}
+\begin{center}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrclr}
+\hline
+ & & \multicolumn{3}{c}{Injected, event $F_1$} & Notices \\
+Comparison & Input & Gap & 95\% interval & Difference & Gap \\
+\hline
+H1: standardized vs raw & stocks only & $-0.042$ & $-0.073$ to $-0.009$ & none & $-0.02$ \\
+H2: zero-shot vs simple & raw & $-0.061$ & $-0.095$ to $-0.029$ & behind & $-0.04$ \\
+ & standardized & $-0.071$ & $-0.098$ to $-0.043$ & behind & $+0.04$ \\
+H2: fine-tuned vs zero-shot & raw & $+0.035$ & $-0.004$ to $+0.071$ & none & $+0.03$ \\
+ & standardized & $-0.002$ & $-0.028$ to $+0.024$ & none & $-0.05$ \\
+Stocks only vs simple & raw & $-0.028$ & $-0.068$ to $+0.009$ & none & $-0.02$ \\
+ & standardized & $-0.054$ & $-0.094$ to $-0.009$ & behind & $0.00$ \\
+Zero-shot vs stocks only & raw & $-0.033$ & $-0.071$ to $+0.002$ & none & $-0.02$ \\
+ & standardized & $-0.018$ & $-0.043$ to $+0.008$ & none & $+0.05$ \\
+\hline
+\end{tabular}
+\end{center}
+\vspace{4pt}\small A difference needs a gap of 0.05 and an interval that leaves out zero. Simple: the best of the four simple detectors on that input and
+label source. Notices: gap in the share of DSE notices caught beyond chance; by the rule,
+none of these is a difference.
+\end{table}
+
+\textbf{Raw against standardized returns.} The LSTM trained on the stocks scored 0.504 on standardized and 0.546 on raw returns (Table~\ref{tab:stock-injected}). The gap of
+0.042 is below the limit of 0.05, so by the rule it is no difference, but its interval leaves out zero and it favours raw returns. False alarms moved as in the
+index test. On volatile days the standardized version flagged 3.2\% of normal days and the raw version 5.1\%, a gap of 1.9 percentage points (interval 1.1 to 2.7). On
+calm days the order is reversed, 2.2\% against 1.5\%. In total the two raised about the same number of false alarms, 199 and 207 per seed. Standardization moved
+them from volatile to calm days more than it removed them.
+
+\textbf{The network against simple detectors.} No version of the LSTM leads. The zero-shot network is behind the best simple detector on both inputs, and
+the stock-trained one is behind on standardized returns (Table~\ref{tab:stock-verdict}). The highest scores are 0.574 for the linear autoencoder on raw returns,
+0.564 for the magnitude score on raw returns and 0.557 for the magnitude score on standardized returns, all with volume. The first and the third differ by 0.017 (interval $-0.033$ to $0.064$),
+so the stocks do not say which of the three is best.
+
+\textbf{Transfer.} With volume, the network trained only on the four global indices is not clearly behind the one trained on the stocks, although it scores lower on both inputs. Fine-tuning
+makes no measurable difference. Without volume the zero-shot network also matches the stock-trained one, 0.429 against 0.410 on raw returns and 0.415 against 0.421 on standardized returns. In the
+index test it was behind on raw returns alone. That loss did not repeat.
+
+\textbf{Volume.} Volume helps more than standardization or transfer. The stock-trained LSTM rises from 0.410 to 0.546 on raw returns (gap 0.135, interval 0.098 to 0.176) and
+from 0.421 to 0.504 on standardized returns (gap 0.083, interval 0.016 to 0.156). It found 80\% of the injected events that also move volume and 38\% to 43\% of
+the others.
+
+\textbf{The threshold rule on standardized returns} flagged only 34 days and found 12\% of the events. Stock returns have heavier tails than the
+index. The fitted Student-$t$ cut-offs lie between 4.4 and 5.9 standard deviations, and the daily price limit often stops a move before it gets that far. The limit
+also cut 57 of the 180 injected events.
+
+\textbf{Point adjustment.} Point-adjusted $F_1$ is higher than event-based $F_1$ for 24 of the 26 combinations, by 0.05 on average, and higher than point-wise $F_1$ by
+0.25. The two exceptions are both on standardized returns without volume, the threshold rule and the magnitude score. The rank correlation between event-based and point-adjusted $F_1$ is 0.93, so on the
+stocks point adjustment hardly changes the order. By the area under the PA\%K curve the magnitude score on raw returns with volume is first (0.457).
+
+\subsection{Days with a DSE Notice}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{chapter4/figures/stock_test.png}
+\caption[All detectors on the test days of 20 stocks.]{No version of the LSTM is ahead of the simple detectors on the 20 stocks. Left: event-based $F_1$ on injected anomalies. Right: share of
+the 38 DSE notices with a flagged day, minus the share expected by chance. Lines are 95\% intervals over stocks. *The threshold rules read returns only.}
+\label{fig:stock-test}
+\end{figure}
+
+Of the 41 notices, 38 fall on scored days. Leaving out the isolation forest and the threshold rule on standardized returns, the detectors with the inputs of Figure~\ref{fig:stock-test} caught between 2 and 6 of them, where
+chance would give about one. The zero-shot network on standardized returns with volume caught 5.6 and the threshold rule on raw returns 6. The intervals are wide, and no pre-set
+comparison shows a difference.
+
+Most notices are not visible in the data. Outside the isolation forest, 23 of the 38 were flagged by no detector on any input or seed. On those days the largest move of the stock had a
+median of 1.0\%, less than the median of 1.6\% for the larger move of any two neighbouring test days. The market often does not react when a dividend is announced, even though the price could move freely. On the 15 notices that were flagged the
+median was 5.3\%.
+
+With only the 21 notices whose text was seen, the zero-shot network on standardized returns with volume passes the rule against the magnitude score, the stock-trained network and
+its own fine-tuned version. The gaps rest on about two notices each, and none remains with the full list, so they are not treated as a finding.
+
+\subsection{What the Stocks Confirm and What They Do Not}
+\textbf{Confirmed.} H1 is not supported: standardized returns do not raise detection, but they lower the false-alarm rate on volatile days. H2 is not supported: the transferred
+network does not beat the simple detectors, and fine-tuning does not improve it. With volume, training on global indices again gives a network that is not clearly
+worse than one trained locally. H3 fails as
+written, for 2 of 26 combinations, as on the index. Volume is the input that matters.
+
+\textbf{Not confirmed.} The magnitude score on standardized returns had the highest score on the index; on the stocks it is one of three simple detectors that cannot be told apart. The loss of the transferred network on raw
+returns alone did not repeat. False alarms on volatile days fell by about four in ten, not by half, and calm days gained almost as many as volatile days lost.
+
+\subsection{Limits of the Stock Test}
+The test was planned after the index results were known, so it repeats the first test on other data rather than testing the idea afresh. The stocks move together, and the bootstrap
+treats them as independent, which makes the intervals somewhat too narrow. The 20 companies were chosen for trading activity and have prices up to January 2026; results may differ for
+small, rarely traded stocks. The notices cover company declarations only, 20 of the 41 were dated from other sources than the notice itself, and the list may be incomplete. The prices come from a dataset that was
+checked against a second download (Section~\ref{sec:dse-data}), not from the exchange itself.
 
 \section{Summary of the Chapter}
 The preliminary runs confirmed that the pipeline works end to end. The volatility run led
@@ -1019,3 +1152,6 @@ a result that rests on about five flagged days. On the DSE test block the autoen
 standardized returns than with raw ones, but it raised about half as many false alarms on volatile days. Trained on global indices alone it did as
 well as when trained on the DSE if it read volume, and worse on raw returns alone. No version of it was clearly ahead of the simple detectors, and the highest score came from the sum of the day's squared
 standardized return and squared volume input. Known market events were caught more often than chance would give, but most of them moved the index too little to be found.
+The second test, on 20 single stocks with 180 injected anomalies, led to the same verdicts on the three hypotheses. No version of the network was ahead of the simple detectors, the transferred one was
+behind them on both inputs, and standardized returns again lowered the false-alarm rate on volatile days without raising detection. It did not repeat two details of the index test: the first place of the
+magnitude score on standardized returns, and the loss of the transferred network on raw returns alone.

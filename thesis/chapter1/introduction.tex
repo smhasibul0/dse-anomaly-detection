@@ -81,8 +81,8 @@ that can be transferred from global market indices to the Dhaka Stock Exchange.
 
 \section{Scope and Delimitation}
 The study uses daily data only, because free intraday DSE data do not exist. On the DSE it
-covers the DSEX index from its launch in January 2013. A set of 10 to 20 liquid stocks was planned as well, but was left out
-because the price histories available at the time covered only two years (Section~\ref{sec:dse-data}). Periods under BSEC floor prices are treated as a separate regime. Four
+covers the DSEX index from its launch in January 2013 and, in a second test, 20 liquid stocks up to January 2026. The stock test was added after the index results were known, once a dataset with long enough
+price histories had been checked (Section~\ref{sec:dse-data}). Periods under BSEC floor prices are a separate regime for the index and are cut out of the stock series. Four
 developed-market indices, the S\&P~500, FTSE~100, DAX and Nikkei~225, serve as the source domain for transfer. Market
 manipulation cases, order-book data, and news or text data are outside the scope.
 
@@ -91,7 +91,7 @@ For the DSE, the study provides the first out-of-sample test of deep anomaly det
 among the work reviewed, together with documented handling of the exchange's data problems.
 For anomaly detection on financial data more generally, it tests whether removing the
 volatility level from the input changes which days a deep detector flags, and it measures
-how much point adjustment overstates performance. The code, the list of DSE market events and the labelled
+how much point adjustment overstates performance. The code, the list of DSE market events, the dates of 41 DSE notices on single stocks and the labelled
 days are public. DSE prices are not, because their terms of use have not been reviewed. The labels are a step towards a
 financial benchmark, which current collections lack~\cite{paparrizos2022tsb,schmidl2022anomaly}.
 
@@ -113,4 +113,4 @@ financial benchmark, which current collections lack~\cite{paparrizos2022tsb,schm
 Chapter~2 reviews related work on volatility modelling, financial and time-series anomaly
 detection, evaluation practice and transfer learning. Chapter~3 describes the data
 pipeline, labels, models and evaluation protocol. Chapter~4 reports the preliminary runs, the expected outcomes and
-the results on the DSE test block. Chapter~5 answers the research questions and sets out contributions, limitations and future work.
+the results on the DSE test block and on 20 single stocks. Chapter~5 answers the research questions and sets out contributions, limitations and future work.

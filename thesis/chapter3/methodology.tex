@@ -121,14 +121,14 @@ The end-of-day dataset~\cite{muhammad2026dse} was checked only after the index t
 company shares, from October 2012 to 22 January 2026. For the 19 stocks of the second pull, all 5{,}049 closing prices
 that both sources have are identical. It also has 3{,}095 of the 3{,}096 DSEX trading days in its range, and 3{,}077 of these index closes agree
 with the series used here to within 0.01\%; 11 differ by more than 0.1\%. From 2013, 207 companies have under 2\% missing days outside
-floor-price periods, so the criterion for stocks can now be met.
+floor-price periods, so the criterion for stocks can now be met. A second test on 20 stocks was therefore added (Section~\ref{sec:stock-design}).
 
 \section{Data Cleaning and Preprocessing}
 Returns are daily log returns in percent, $r_t = 100\ln(P_t/P_{t-1})$. Scaling by 100 keeps
 the GARCH optimiser well conditioned.
 
-Four rules were written for DSE data. The floor-price rule applies to the index. The bonus-share, price-limit and
-liquidity rules were written for stocks, and no result in this thesis depends on them.
+Four rules were written for DSE data. The floor-price rule applies to the index and the stocks. The bonus-share, price-limit and
+liquidity rules apply only to the stocks of the second test (Section~\ref{sec:stock-design}).
 
 \textbf{Floor prices.} The Bangladesh Securities and Exchange Commission (BSEC) imposed
 minimum prices on 19 March 2020, removed them in stages from April 2021 and lifted the last
@@ -139,8 +139,8 @@ January 2024~\cite{dailystar2024floor}. The second order was announced after tra
 are taken as 19 March 2020 to 17 June 2021 and 31 July 2022 to 18 January 2024. Two companies were still under
 a floor in June 2026~\cite{bonikbarta2026floor}, which matters only for stock-level series. During these periods
 many stocks printed the same close with near-zero volume for months. Such flat runs are not
-calm markets and must not be treated as normal behaviour. They are flagged as a separate
-regime, and results are reported with and without them. The dates come from press
+calm markets and must not be treated as normal behaviour. For the index they are flagged as a separate
+regime, and results are reported with and without them. For single stocks they are cut out. The dates come from press
 reports. The orders of 19 March 2020, 17 June 2021 and 28 July 2022 also appear with these dates in BSEC's own list
 of orders~\cite{bsec2026orders}; the order of 18 January 2024 was not found there.
 
@@ -155,12 +155,12 @@ their sources in the project repository, both the day and the size match. The ad
 than the daily limit 409 times in the 207 complete stocks, against 58 times for the raw closes. The raw closes of 22 March 2015 are left
 out, because that day mixes raw and adjusted prices.
 
-\textbf{Price limits.} Daily moves on the DSE are capped, at about $\pm 10\%$ for most of
-the sample, so stock returns are truncated. The rule flags days on which a stock closes at a limit and does not
-treat them as ordinary extreme returns.
+\textbf{Price limits.} Daily moves on the DSE are capped, so stock returns are truncated. The limit depends on the previous close: 10\% up to 200 taka, then 8.75\% up to 500, 7.5\% up to
+1{,}000, 6.25\% up to 2{,}000, 5\% up to 5{,}000 and 3.75\% above that~\cite{cse2026pricelimit}. In 2022 and 2024 the lower limit was narrower for some months, between 2\% and 5\%. The
+returns themselves are not changed. The limits are used to keep injected anomalies inside what was possible for that stock on that day.
 
 \textbf{Calendar and liquidity.} DSEX trading dates define the calendar. Missing days and
-zero-volume days are counted for each stock, and stocks were to be chosen by
+zero-volume days are counted for each stock, and stocks are chosen by
 median daily turnover.
 
 \section{Train, Validation and Test Splits}\label{sec:splits}
@@ -587,4 +587,4 @@ The method builds a leakage-safe pipeline for global and DSE daily data, removes
 the volatility level from returns with GARCH-family models fitted on training data, labels
 anomalies from three sources fixed in advance, and compares an autoencoder on raw and on
 standardized returns, within and across markets. Evaluation uses event-based and
-point-adjusted scores over five seeds, with results broken down by volatility regime.
+point-adjusted scores over five seeds, with results broken down by volatility regime. A second test repeats the comparison on 20 single stocks.
