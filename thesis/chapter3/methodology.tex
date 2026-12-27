@@ -88,9 +88,9 @@ The DSE publishes daily data for listed stocks in its day-end archive, with open
 low and close prices, the previous close (\texttt{ycp}), the number of trades, traded value
 and volume. For long-listed stocks the archive goes back to about 1999. Index levels come
 from the DSE market summary pages. Both sources are accessed through the open-source
-\texttt{bdshare} package. A public dataset on Mendeley (DSE historical data, 1999 to April
-2025, over 700 tickers) was identified as a second source for stocks but was not used. It has no previous-close field, so
-it cannot be used to detect corporate-action adjustments.
+\texttt{bdshare} package. Two public datasets on Mendeley Data also hold daily stock prices. One covers 1999 to April
+2025 and does not say whether its prices are adjusted for bonus shares; it was not used. The other is version 4 of the
+DSE end-of-day dataset, published in March 2026~\cite{muhammad2026dse}, which is checked at the end of this section.
 
 The market index is the DSE Broad Index (DSEX), which was introduced on 28 January 2013. Before
 that the exchange published the DSE General Index (DGEN), which used a different method. The
@@ -117,6 +117,12 @@ periods. If they were not met, the target market was to change to India. DSEX pa
 stayed the target, but the study was limited to the index. India was used only for the preliminary transfer run of
 Section~\ref{sec:transfer-prelim}.
 
+The end-of-day dataset~\cite{muhammad2026dse} was checked only after the index test was finished. It holds 486 instruments, 395 of them
+company shares, from October 2012 to 22 January 2026. For the 19 stocks of the second pull, all 5{,}049 closing prices
+that both sources have are identical. It also has 3{,}095 of the 3{,}096 DSEX trading days in its range, and 3{,}077 of these index closes agree
+with the series used here to within 0.01\%; 11 differ by more than 0.1\%. From 2013, 207 companies have under 2\% missing days outside
+floor-price periods, so the criterion for stocks can now be met.
+
 \section{Data Cleaning and Preprocessing}
 Returns are daily log returns in percent, $r_t = 100\ln(P_t/P_{t-1})$. Scaling by 100 keeps
 the GARCH optimiser well conditioned.
@@ -139,11 +145,15 @@ reports. The orders of 19 March 2020, 17 June 2021 and 28 July 2022 also appear 
 of orders~\cite{bsec2026orders}; the order of 18 January 2024 was not found there.
 
 \textbf{Bonus shares and other corporate actions.} DSE prices are not adjusted, and
-Bangladeshi firms issue bonus shares often, so raw closes fall sharply on record dates. The
-DSE resets the previous close after a corporate action. A day on which \texttt{ycp} differs
-from the prior day's close is treated as an adjustment day, and the earlier part of the
-series is scaled by the ratio of the two. This rule is an inference about how the DSE sets
-\texttt{ycp} and has not been checked against known bonus dates.
+Bangladeshi firms issue bonus shares often, so raw closes fall sharply after record dates. The
+first version of this rule assumed that the DSE resets the previous close (\texttt{ycp}) after a bonus issue. The
+data contradict it. In the 19 stock files \texttt{ycp} equals the last close on all 9{,}082 days, including 26 May 2025, the first
+trading day after the record date of BRAC Bank's 12.5\% bonus, so the rule finds nothing and was dropped. Bonus days are read instead
+from the end-of-day dataset~\cite{muhammad2026dse}, which has raw and adjusted closes. Their ratio changes once and for good when a bonus
+issue takes effect, and later raw closes are multiplied by that change. For five announced bonus issues, listed with
+their sources in the project repository, both the day and the size match. The adjusted closes themselves are not used: in 2019 they move by more
+than the daily limit 409 times in the 207 complete stocks, against 58 times for the raw closes. The raw closes of 22 March 2015 are left
+out, because that day mixes raw and adjusted prices.
 
 \textbf{Price limits.} Daily moves on the DSE are capped, at about $\pm 10\%$ for most of
 the sample, so stock returns are truncated. The rule flags days on which a stock closes at a limit and does not
@@ -518,8 +528,8 @@ seeds 0 to 4 (Section~\ref{sec:seeds}). The tuning and checking scripts draw no 
 model seed of every run.
 
 \section{Ethical Considerations}
-The study uses public market prices only and no personal data. The DSE website terms and
-the licence of the Mendeley dataset have not been reviewed, so the code and download
+The study uses public market prices only and no personal data. The end-of-day stock dataset is
+published under a CC BY 4.0 licence. The DSE website terms have not been reviewed, so the code and download
 scripts are public but raw DSE prices are not redistributed.
 
 \section{Limitations of the Methodology}

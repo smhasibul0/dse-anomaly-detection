@@ -58,8 +58,9 @@ rather than a better detector on the index.
 
 \section{Limitations}
 \begin{itemize}
-    \item \textbf{Index only.} No single stock was tested, because complete stock histories could not be obtained
-    (Section~\ref{sec:dse-data}). The corrections for bonus shares and price limits in Chapter~\ref{ch:method} are therefore untested.
+    \item \textbf{Index only.} No single stock was tested. The histories available when the tests were planned covered two years, and a longer
+    dataset was checked only after the index test (Section~\ref{sec:dse-data}). The correction for bonus shares has been checked on five announced
+    issues, the rule for price limits not at all.
     \item \textbf{Small test.} With 18 injected and 23 known events, a small real difference between detectors would not be visible. The standard errors cover
     training seeds, not the choice of events.
     \item \textbf{Injected anomalies.} Their shapes and sizes were chosen for this study, and real anomalies may look different.
@@ -76,8 +77,8 @@ rather than a better detector on the index.
 \begin{itemize}
     \item \textbf{New test data.} The test block has been used and cannot guide further choices. Trading days after 2 December 2026 are unseen. The magnitude
     score and the transferred network can be run on them with every setting unchanged.
-    \item \textbf{Stocks.} With complete histories for 10 to 20 liquid stocks, the same comparison can be repeated at stock level, where floor
-    prices, bonus shares and price limits matter most.
+    \item \textbf{Stocks.} Usable daily histories now exist for 207 companies (Section~\ref{sec:dse-data}). The same comparison can be repeated on
+    liquid stocks, where floor prices, bonus shares and price limits matter most.
     \item \textbf{Independent labels.} A second person should check the event list against its sources without seeing prices or detector output.
     \item \textbf{Larger models.} Larger LSTMs or a Transformer-based detector~\cite{xu2022anomaly} could be tuned on the source markets, which have longer
     histories, and then transferred.

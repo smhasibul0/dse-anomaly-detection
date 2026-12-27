@@ -41,6 +41,8 @@ labels/                       known events, events left out, labelled days; rule
 scripts/10_real_labels_validation.py  scoring against known events and statistical labels, checked on validation
 scripts/11_read_dse_test.py   pre-set comparisons on the saved DSE test results (thesis Section 4.8)
 scripts/12_dse_test_figure.py figure of the DSE test results
+scripts/14_stock_data_check.py  quality of the stock dataset (Mendeley, version 4) and its bonus issues
+src/stocks.py                 load that dataset, find bonus issues, correct raw closes
 scripts/13_demo_page.py       offline page for the defence that runs the detectors in the browser (page itself not in git: it holds DSE data)
 demo/                         template and example buttons of that page
 src/labels.py                 known-event and statistical labels as day arrays

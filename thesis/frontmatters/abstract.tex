@@ -10,7 +10,7 @@ retraining and after fine-tuning. Anomaly labels come from three sources fixed b
 anomalies. Detectors are evaluated with event-based F1 alongside point-adjusted F1 over five
 random seeds, with time-based splits and a separate analysis of calm and volatile periods.
 The DSE data are daily values of the DSEX index from 2013, with floor-price periods treated as a separate regime. Single
-stocks were left out because complete histories could not be obtained. A preliminary run on S\&P~500 data from
+stocks were left out because the histories available when the tests were planned covered only two years. A preliminary run on S\&P~500 data from
 1999 to 2018 shows why volatility matters: a rule on residuals from a GJR model flagged 9 days,
 none of them in the 2008 to 2009 crisis, against 54 days concentrated in crisis years for a rule
 on raw returns. All detectors were then run once on DSEX data from January 2023 to December 2026.

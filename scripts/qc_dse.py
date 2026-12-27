@@ -3,8 +3,11 @@
     python qc_dse.py --raw data/raw/dse --out data/qc
 
 Writes qc_summary.csv (one row per series), adj_events.csv (days where DSE's
-ycp differs from the previous close, i.e. likely bonus/rights/split
-adjustments) and adjusted/<SYM>.csv with back-adjusted prices.
+ycp differs from the previous close) and adjusted/<SYM>.csv.
+
+Checked 2026-12-27: in our files ycp is always the last close, also after a bonus
+issue, so adj_events.csv stays empty and the "adjusted" prices equal the raw ones.
+Bonus issues are found by src/stocks.py (scripts/14_stock_data_check.py) instead.
 """
 import argparse
 from pathlib import Path
@@ -37,8 +40,8 @@ def check_stock(sym, df, calendar):
     df = df.sort_values("date").reset_index(drop=True)
     prev_close = df["close"].shift(1)
     ret = np.log(df["close"] / prev_close)
-    # DSE resets ycp after corporate actions; a mismatch with the prior close
-    # marks an adjustment day. factor < 1 means a bonus/split diluted the price.
+    # Written on the assumption that DSE resets ycp after corporate actions. It does not
+    # (see the top of this file), so this finds no adjustment day.
     factor = df["ycp"] / prev_close
     # Mask before assigning: assigning a full-length Series to an empty frame
     # would re-expand it to every row and miscount stocks with no events.
