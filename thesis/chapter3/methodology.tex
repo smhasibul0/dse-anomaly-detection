@@ -503,6 +503,38 @@ computed a second time without them. An event belongs to the regime of its first
 side of a removed period are not treated as consecutive. Only the scoring changes. The training data and the
 threshold stay the same, so the threshold is set on a validation block in which 217 of the 484 days are under floor prices.
 
+\section{Second Test: Twenty Single Stocks}\label{sec:stock-design}
+The index test uses one series with 18 injected events, so small differences between detectors cannot be seen in it. A
+second test repeats the comparison on 20 stocks. It was planned on 27 December 2026, after the index results were known and once the
+stock data had been checked (Section~\ref{sec:dse-data}). It is therefore not independent of the first test in its design. Its rules were written down and
+committed before any volatility model or detector was run on a stock, and its test days are scored once.
+
+\textbf{Stocks.} The 20 companies are those with the highest median daily turnover from 2013 to 2020 among the companies that have under 2\% missing
+days and at most two unexplained moves beyond the price limit in those years. Only training years enter the choice. Two companies that would
+have been included, BEXIMCO and KPCL, were left out because their own floor prices stayed in force after January 2024 and left too few free trading days.
+
+\textbf{Days.} The split dates are those of the index. The two floor-price periods are cut out of every series, because most stocks did not move at all
+under them, and so is any run of ten or more equal closes. Detectors do not score the first 34 days after a cut: 15 days are needed for the volume mean and 19
+for the window. Training then ends on 18 March 2020, validation runs from June 2021 to July 2022, and the test from January 2024 to 22 January 2026,
+where the dataset ends.
+
+\textbf{Models.} Each stock gets its own volatility model with an AR(1) mean, chosen by the rule of Section~\ref{sec:vol-model}, and its own scaling. The autoencoder is
+trained in three ways, as in Section~\ref{sec:transfer}: on the training windows of the 20 stocks together, on the four global indices, and on the
+global indices followed by fine-tuning on the stocks. The baselines are also fitted on the 20 stocks together. The number of hidden units is
+chosen again, from 2, 4, 8 and 16, by the rule of Section~\ref{sec:tuning} on five injected copies of the stocks' validation days; the window stays at 20 days. Each
+detector gets one threshold, the 99th percentile of the validation scores of all 20 stocks together, because one stock alone has too few validation
+days for that percentile.
+
+\textbf{Labels.} Each stock receives nine injected events, three of each type, with the sizes of Section~\ref{sec:injection}; about half also raise volume. An injected
+return cannot pass the daily price limit that applied to that stock on that day. Real labels come from the notices of the DSE itself. On the
+trading day after a company declares a dividend or results, the DSE announces that the stock trades without a price limit that day. That day
+and the next trading day are labelled. The rule needs no judgement about which news matters, but it covers only this kind of news.
+
+\textbf{Reading.} Event-based F1 is computed over all stocks together. One detector counts as ahead of another only if the difference is at least 0.05 and
+the 95\% interval of the difference leaves out zero. The interval comes from 10{,}000 bootstrap samples of the 20 stocks, with the five seeds averaged. For the DSE notices the
+same rule is applied to the share of events caught beyond chance. The main comparison uses returns with volume, as in the index test. Stocks
+move together, so the interval is likely to be somewhat too narrow.
+
 \section{Leakage Controls}
 The design prevents information from the evaluation period reaching any fitted component.
 \begin{itemize}
