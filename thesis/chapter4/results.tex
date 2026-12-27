@@ -92,7 +92,7 @@ validation block exceeds 0.05, and among passing models the one whose smallest v
 p-value is largest is kept. Plain GARCH fails on validation. EGARCH and GJR both pass, with
 smallest p-values of 0.21 and 0.36, so GJR is chosen. Validation alone would not have
 excluded EGARCH, whose failure appears only on the test block; the rule prefers GJR by its
-wider margin. The rule was set after this run and will be applied unchanged to the DSE.
+wider margin. The rule was set after this run and was then applied unchanged to the DSE (Section~\ref{sec:dse-vol}).
 
 The labelling rule of Chapter~\ref{ch:method} with $p = 0.002$ was applied to the GJR
 residuals ($\nu = 10.4$), giving a cutoff of $|z_t| > 3.68$. The naive rule on raw returns
@@ -138,17 +138,17 @@ filter with rolling and expanding re-estimation before statistical labels are fi
 
 \subsection{Implications for the Main Experiments}
 The preliminary run supports three decisions. The volatility model is chosen on validation
-diagnostics with a fixed rule, which picked GJR here. The frozen-parameter filter must be
+diagnostics with a fixed rule, which picked GJR here. The frozen-parameter filter is
 compared with rolling and expanding re-estimation before statistical labels are fixed. Volatility standardization changes which days are
 flagged, moving flags away from crisis periods towards days that were unusual for their own
-period, which is the effect the autoencoder comparison will test. All three need to be
-checked on DSE data.
+period, which is the effect the autoencoder comparison tests. All three were
+repeated on DSE data (Sections~\ref{sec:dse-vol} and~\ref{sec:main}).
 
 \section{Preliminary Results: Detector Pipeline Check}\label{sec:pipeline}
 This section reports a first run of the detectors on the same S\&P~500 data, with anomalies
 injected into the test block. It was run to check that the training, scoring, thresholding
-and evaluation code work end to end. Window length and network size have not been tuned,
-the data are not the thesis data and the DSE labelling rules are not yet fixed, so these
+and evaluation code work end to end. Window length and network size had not been tuned,
+the data are not the thesis data and the DSE labelling rules were not yet fixed, so these
 numbers are not thesis results. The code is \texttt{scripts/02\_ae\_pipeline\_check.py} and
 the outputs are in \texttt{reports/ae\_pipeline\_check/}.
 
@@ -264,15 +264,15 @@ F1-PA was 0.58 against a point-wise $F_1$ of 0.25; for the raw-input model it wa
 The check has clear limits. It uses one market, one draw of injected anomalies and 18
 events. Window length and network size were not tuned, and nine of the ten autoencoder runs
 stopped at the 100-epoch limit rather than by early stopping. The validation loss used for early stopping kept
-falling in longer runs, so a different criterion for choosing these settings is needed
-before the DSE experiments. Level shifts of this size were close to undetectable for all
+falling in longer runs, so a different criterion for choosing these settings was needed
+before the DSE experiments (Section~\ref{sec:tuning}). Level shifts of this size were close to undetectable for all
 methods. The comparison is therefore evidence that the pipeline works and that the
-expected effect of standardization can appear. It is not yet evidence for H1.
+expected effect of standardization can appear. It is not evidence for H1.
 
 \section{Preliminary Results: Downloaded Indices and Transfer to India}\label{sec:transfer-prelim}
 This section reports the first runs on downloaded data: the detector pipeline check on
 the S\&P~500 from 2010 to 2025, and the transfer experiment of Section~\ref{sec:transfer}
-with the four candidate source indices and the NIFTY~50 as target. India is the fallback
+with the four candidate source indices and the NIFTY~50 as target. India was the fallback
 market of Section~\ref{sec:dse-data}, used here because the DSE pull was not complete when the runs were made.
 The runs were made in Google Colab on a T4 GPU. The outputs are in the folders
 \texttt{ae\_pipeline\_check/GSPC/} and \texttt{transfer/NSEI/} of \texttt{reports/}. Window length
@@ -363,7 +363,7 @@ The regime split says little here. In the NIFTY~50 test block only 123 of 987 da
 volatile by the training-block cut-off, and only 2 of the 18 events fell in them.
 
 \subsection{Limits}
-India is the fallback market, not the DSE. Each result rests on one draw of 18 injected
+India was the fallback market, not the main target. Each result rests on one draw of 18 injected
 anomalies. The autoencoders are untuned, and the standardized-input models stopped at the
 100-epoch limit in most runs. The raw-input failure depends on the choice of validation
 years; a different split could reduce it, and the thesis will report it as a property of

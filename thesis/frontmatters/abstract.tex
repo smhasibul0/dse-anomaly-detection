@@ -1,7 +1,7 @@
 Daily stock returns alternate between calm and turbulent periods. Deep anomaly detectors
 trained on raw returns therefore tend to flag whole turbulent periods rather than
-individual abnormal days, and no deep, out-of-sample anomaly detection study exists for the
-Dhaka Stock Exchange (DSE). This thesis proposes a volatility-aware approach. Returns are
+individual abnormal days, and no deep, out-of-sample anomaly detection study was found for the
+Dhaka Stock Exchange (DSE). This thesis tests a volatility-aware approach. Returns are
 standardized by the conditional volatility of GARCH, EGARCH or GJR models fitted on
 training data only, and an LSTM autoencoder trained on the standardized returns is compared
 with the same autoencoder trained on raw returns. Both also read trading volume. Because the DSE has a short clean history,
@@ -9,8 +9,8 @@ detectors are trained on global market indices and transferred to the DSE, both 
 retraining and after fine-tuning. Anomaly labels come from three sources fixed before any detector is scored on DSE test data: known market events, extreme standardized residuals and injected
 anomalies. Detectors are evaluated with event-based F1 alongside point-adjusted F1 over five
 random seeds, with time-based splits and a separate analysis of calm and volatile periods.
-DSE data are taken from the DSEX index from 2013 and liquid stocks, with corrections for
-floor-price periods and bonus-share adjustments. A preliminary run on S\&P~500 data from
+The DSE data are daily values of the DSEX index from 2013, with floor-price periods treated as a separate regime. Single
+stocks were left out because complete histories could not be obtained. A preliminary run on S\&P~500 data from
 1999 to 2018 shows why volatility matters: a rule on residuals from a GJR model flagged 9 days,
 none of them in the 2008 to 2009 crisis, against 54 days concentrated in crisis years for a rule
 on raw returns. All detectors were then run once on DSEX data from January 2023 to December 2026.

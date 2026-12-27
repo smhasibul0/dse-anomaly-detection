@@ -1,100 +1,89 @@
-% Chapter 5: at the proposal stage this chapter holds the work plan, risks and fallbacks.
-% At final submission it becomes the conclusion: findings, contributions, limitations and
-% future work.
+% Chapter 5: Conclusion. Every number here is taken from Chapter 4 (Section 4.8 unless stated).
+% The proposal's work plan, risks and division of work were removed on 27 Dec 2026; they are in the git history.
 
-\section{Summary of the Proposal}
-This thesis proposes to detect abnormal trading days on the Dhaka Stock Exchange with a
-deep autoencoder whose inputs are trading volume and returns standardized by GARCH-family conditional
-volatility, and to train it on global market indices before transferring it to the DSE. The
-work tests three hypotheses: that standardization improves detection and reduces false
-alarms in volatile periods, that detectors transfer from global markets to the DSE, and that
-point adjustment inflates reported performance on financial data. Phase~0 of the project is
-complete: DSE data sources have been identified, 23 papers have been reviewed, the code
-repository is set up, and a first volatility model run on S\&P~500 data has shaped the
-design. The detection and transfer code has also been written and run: the detectors on S\&P~500
-data with injected anomalies, and the transfer experiment with India as the target
-(Section~\ref{sec:transfer-prelim}). DSEX has since been downloaded from its launch in 2013,
-and all detectors have been run once on its test block (Section~\ref{sec:main}). The stock
-histories are still incomplete.
+\section{Summary of the Study}
+This thesis asked whether abnormal trading days on the Dhaka Stock Exchange can be found by a deep autoencoder that reads trading volume and
+returns standardized by GARCH-family volatility, and whether such a detector can be trained on global markets instead of the DSE. An LSTM
+autoencoder was trained on raw and on standardized returns, once on DSEX data from 2013 to 2020 and once on four developed-market indices. Its
+settings and thresholds were chosen on DSEX data from 2021 and 2022. It was then compared with four simple detectors on the 940 trading days from
+January 2023 to 2 December 2026, using 18 injected anomalies and 23 known market events. The labels, the settings and the rules for reading the
+results were fixed before this test, and the test was run once.
 
-\section{Work Plan}
-The work proceeds in five phases, numbered 0 to 4, each ending with a milestone that must be reached before
-the next phase depends on it. Table~\ref{tab:plan} lists them in order.
+\section{Answers to the Research Questions}
 
-\begin{table}[H]
-\caption{Work plan.}
-\label{tab:plan}
-\begin{center}
-\begin{tabular}{p{0.5cm} p{2.6cm} p{6.0cm} p{4.0cm}}
-\hline
- & Phase & Work & Milestone \\
-\hline
-0 & Validation & DSE data sources identified; literature review
-of 23 papers; first GARCH run; code repository and seed policy & Scope agreed with the
-supervisor \\
-1 & Proposal and setup & Research questions and hypotheses; global and DSE data collection;
-DSE quality check & Proposal defended; DSE data pass the go/no-go criteria, or the
-fallback market is chosen \\
-2 & Data and labels & Cleaning (missing days, halts, floor prices, bonus shares, price
-limits); GARCH, EGARCH and GJR fits with diagnostics; known-event, residual and injected
-labels & Labelling rules fixed before any detector is scored on the DSE test block \\
-3 & Models and experiments & Baselines; raw versus standardized autoencoder; transfer
-from global indices to the DSE; five-seed evaluation; regime analysis & All results
-reported over five seeds \\
-4 & Writing and submission & Thesis book; code release; data release if licensing allows;
-IEEE paper draft & Thesis submitted \\
-\hline
-\end{tabular}
-\end{center}
-\end{table}
+\textbf{RQ1: Does standardizing returns improve deep anomaly detection?} It did not improve detection, but it reduced false alarms. The
+autoencoder reached a mean event-based $F_1$ of 0.537 on standardized returns and 0.515 on raw returns, a gap no larger than its standard
+error, and neither version caught clearly more known events. On volatile days the standardized version flagged 5.3\% of normal days and the
+raw version 10.1\%. H1 required both a higher score and fewer false alarms, so it is not supported.
 
-\section{Division of Work}
-Each team member owns one strand of the work:
-\begin{itemize}
-    \item \textbf{\StudentTwoName:} data collection, cleaning and labels.
-    \item \textbf{\StudentThreeName:} GARCH-family modelling and baselines.
-    \item \textbf{\StudentOneName:} deep models and transfer experiments.
-\end{itemize}
-All three members write the thesis, with one member responsible for final integration.
+On S\&P~500 data the standardized version had been well ahead (Sections~\ref{sec:pipeline} and~\ref{sec:transfer-prelim}). One possible reason for
+the difference is the choice of dates. In the downloaded S\&P~500 data the validation block contains the crash of 2020, which made the raw-return threshold far
+too high for the calmer test years. The DSEX blocks were chosen to have similar volatility, so the raw-return threshold still fitted.
+This explanation was not tested.
 
-\section{Risks and Fallbacks}\label{sec:risks}
-\begin{itemize}
-    \item \textbf{DSE data quality.} If the DSE pull fails the go/no-go criteria in
-    Section~\ref{sec:dse-data}, the target market changes to India: the NIFTY~50 index and large-cap NSE
-    stocks, which are available through \texttt{yfinance} with more than 15 years of
-    adjusted daily data. India is an emerging market, not a frontier one, so the transfer
-    question becomes weaker, and the thesis would say so.
-    \item \textbf{Floor-price periods.} About two and a half of the 13 or so DSEX years fall
-    under floor prices. If excluding them leaves too little normal data, results are
-    reported both with and without them.
-    \item \textbf{Scarce labels.} Real anomaly labels on the DSE are few. The three label
-    sources reduce dependence on any one of them, and injected anomalies give a controlled
-    test.
-    \item \textbf{Negative results.} If standardization or transfer does not help, the
-    thesis reports it, along with the regimes or markets in which it helps or hurts.
-    \item \textbf{Data licensing.} The DSE website terms have not yet been reviewed. Until
-    they are, the code and download scripts will be released but raw DSE prices will not.
-    \item \textbf{Compute.} The models are small enough to train on a laptop or on free
-    Colab or Kaggle GPUs.
-\end{itemize}
+\textbf{RQ2: Can a detector trained on global indices be transferred to the DSE?} Yes: no loss could be measured. Without any retraining the
+network scored 0.541 on raw and 0.533 on standardized returns, against 0.515 and 0.537 when it was trained on the DSE. H2 asked for
+more. The transferred network was expected to beat the simple detectors, and fine-tuning was expected to improve it. Neither happened,
+so H2 is not supported. The transferred network still needs DSE data for its scaling, volatility model and threshold, so the result does not
+cover a market with no history at all.
 
-\section{Expected Contributions}
+\textbf{RQ3: How much does point adjustment inflate scores?} Over 26 combinations of detector and input, point-adjusted $F_1$ was higher than
+event-based $F_1$ by 0.09 on average, and higher than point-wise $F_1$ by 0.30. The size of the inflation therefore depends on the score it is compared
+with. Point adjustment also changed part of the ranking, with a rank correlation of 0.75. H3 expected an increase for every
+detector. It appeared for 24 of the 26 combinations, so H3 is not supported as written.
+
+\section{What the Results Mean for the DSE}
+The test gives no reason to prefer the deep network. No version of it was clearly ahead of the simple detectors, and the highest score on injected
+anomalies, 0.595, came from the magnitude score, which adds the day's squared standardized return and squared volume input. This score needs a volatility model, two scaled
+inputs and one threshold, and a flag can be explained by the return and volume of that day. Without injected anomalies it flagged 12 of the 940 test
+days, about three a year. Its first place was seen only on the test block, while the validation block had favoured the linear autoencoder. It should be
+confirmed on new data before anyone relies on it.
+
+A detector that reads only the index will miss most events. Of the 23 known events, 16 were flagged by no detector other than the isolation
+forest, which was not clearly better than chance. On the days of those 16 events the largest move of the index had a median of 0.7\%. Finding them would take stock-level or news data
+rather than a better detector on the index.
+
+\section{Contributions}
 \begin{enumerate}
-    \item A controlled test of GARCH standardization as the input to a deep anomaly
-    detector.
-    \item The first deep, out-of-sample anomaly detection study on the DSE among the work
-    reviewed, with documented handling of floor prices, bonus shares and price limits.
-    \item Evidence on transferring anomaly detectors from global markets to a frontier
-    market.
-    \item A measurement of how much point adjustment inflates performance on financial data.
-    \item Public code and, if licensing allows, labelled DSE series.
+    \item A controlled test of GARCH standardization as the input to a deep anomaly detector, with the network, data and seeds held fixed.
+    \item The first out-of-sample test of a deep anomaly detector on the DSE among the work reviewed, with floor-price periods scored separately.
+    \item Evidence that a detector trained on four developed-market indices did as well on the DSE index as one trained on it.
+    \item A measurement of point adjustment on financial data, against both event-based and point-wise scores.
+    \item A public list of 54 dated market events with sources and inclusion rules, together with the code and every detector's flagged test
+    days. DSE prices are not included, because the terms of the DSE website have not been reviewed.
 \end{enumerate}
 
+\section{Limitations}
+\begin{itemize}
+    \item \textbf{Index only.} No single stock was tested, because complete stock histories could not be obtained
+    (Section~\ref{sec:dse-data}). The corrections for bonus shares and price limits in Chapter~\ref{ch:method} are therefore untested.
+    \item \textbf{Small test.} With 18 injected and 23 known events, a small real difference between detectors would not be visible. The standard errors cover
+    training seeds, not the choice of events.
+    \item \textbf{Injected anomalies.} Their shapes and sizes were chosen for this study, and real anomalies may look different.
+    \item \textbf{Event list.} An AI assistant that had already seen the largest index moves drafted the list and later checked it. No person has
+    repeated the check.
+    \item \textbf{Small network.} The tuning rule chose 2 hidden units, and some runs stopped at the limit of 300 epochs. A larger network was
+    not tested on the DSE test block.
+    \item \textbf{Inputs differ in two ways.} For the DSE, standardization also removes the predictable part of the return, so the effect cannot be
+    credited to volatility scaling alone.
+    \item \textbf{No claim about manipulation.} The data are daily, and confirmed manipulation cases on the DSE are not publicly labelled.
+\end{itemize}
+
+\section{Future Work}
+\begin{itemize}
+    \item \textbf{New test data.} The test block has been used and cannot guide further choices. Trading days after 2 December 2026 are unseen. The magnitude
+    score and the transferred network can be run on them with every setting unchanged.
+    \item \textbf{Stocks.} With complete histories for 10 to 20 liquid stocks, the same comparison can be repeated at stock level, where floor
+    prices, bonus shares and price limits matter most.
+    \item \textbf{Independent labels.} A second person should check the event list against its sources without seeing prices or detector output.
+    \item \textbf{Larger models.} Larger LSTMs or a Transformer-based detector~\cite{xu2022anomaly} could be tuned on the source markets, which have longer
+    histories, and then transferred.
+    \item \textbf{Other inputs and markets.} News or the share of rising and falling stocks might show events that the index hides. Tests on other frontier markets would show whether transfer
+    works beyond the DSE.
+\end{itemize}
+
 \section{Concluding Remarks}
-The preliminary run already shows the problem the thesis addresses: on raw returns, a
-statistical rule flags crisis years, while on standardized returns it flags days that were
-unusual for their own period. The same contrast appears on DSEX. The test on DSEX data from 2023 to 2026 gives three answers. Standardizing returns did not make the autoencoder
-detect more events, but it about halved the false alarms on volatile days. A detector trained only on global indices worked on the DSE as well as
-one trained there. The deep network was not needed: a score that adds the day's squared standardized return and squared volume input did
-better on injected events and was not clearly behind on known ones. For a market with a short history this is a useful result, because that score is easy to compute and to explain. What it does not settle is whether the
-same holds for single stocks, whose histories are still incomplete.
+The study began with the expectation that a deep network fed with volatility-adjusted returns would detect more abnormal days than the same network on raw
+returns, and more than simple rules. On the DSEX it did neither. Adjusting for volatility was still useful, because it about halved the false alarms on volatile
+days, and data from larger markets could replace local training data. For monitoring the index, the evidence supports starting with a simple score that can be
+explained and replacing it only with a model that beats it on unseen data.

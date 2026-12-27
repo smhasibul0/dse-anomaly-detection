@@ -82,19 +82,19 @@ that can be transferred from global market indices to the Dhaka Stock Exchange.
 
 \section{Scope and Delimitation}
 The study uses daily data only, because free intraday DSE data do not exist. On the DSE it
-covers the DSEX index from its launch in January 2013 and 10 to 20 liquid stocks chosen by
-turnover. Periods under BSEC floor prices are treated as a separate regime. Global market
-indices, starting with the S\&P~500, serve as the source domain for transfer. Market
+covers the DSEX index from its launch in January 2013. A set of 10 to 20 liquid stocks was planned as well, but was left out
+because complete price histories could not be obtained (Section~\ref{sec:dse-data}). Periods under BSEC floor prices are treated as a separate regime. Four
+developed-market indices, the S\&P~500, FTSE~100, DAX and Nikkei~225, serve as the source domain for transfer. Market
 manipulation cases, order-book data, and news or text data are outside the scope.
 
 \section{Significance of the Study}
-For the DSE, the study would provide the first out-of-sample test of deep anomaly detection
+For the DSE, the study provides the first out-of-sample test of deep anomaly detection
 among the work reviewed, together with documented handling of the exchange's data problems.
 For anomaly detection on financial data more generally, it tests whether removing the
 volatility level from the input changes which days a deep detector flags, and it measures
-how much point adjustment overstates performance. The code will be public, and the labelled
-DSE series will be released if the data licence allows, which would give later work a
-financial benchmark that current collections lack~\cite{paparrizos2022tsb,schmidl2022anomaly}.
+how much point adjustment overstates performance. The code, the list of DSE market events and the labelled
+days are public. DSE prices are not, because their terms of use have not been reviewed. The labels are a step towards a
+financial benchmark, which current collections lack~\cite{paparrizos2022tsb,schmidl2022anomaly}.
 
 \section{Definition of Terms}
 \begin{itemize}
@@ -112,6 +112,6 @@ financial benchmark that current collections lack~\cite{paparrizos2022tsb,schmid
 
 \section{Organization of the Thesis}
 Chapter~2 reviews related work on volatility modelling, financial and time-series anomaly
-detection, evaluation practice and transfer learning. Chapter~3 describes the proposed data
-pipeline, labels, models and evaluation protocol. Chapter~4 reports preliminary results and
-the expected outcomes. Chapter~5 sets out the work plan, risks and fallbacks.
+detection, evaluation practice and transfer learning. Chapter~3 describes the data
+pipeline, labels, models and evaluation protocol. Chapter~4 reports the preliminary runs, the expected outcomes and
+the results on the DSE test block. Chapter~5 answers the research questions and sets out contributions, limitations and future work.
