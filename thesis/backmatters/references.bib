@@ -1,23 +1,27 @@
-% Seeded from /mnt/project-files/literature/literature_table.xlsx (23 verified papers).
-% Only fields listed in that table are filled in. Before submission:
-%   * entries with "and others" were "et al." in the table: add the full author list;
-%   * click every DOI once (the table notes the DOI resolver was not checked);
-%   * add page numbers where missing.
+% Checked on 27 Dec 2026: title, year and authors of all 30 papers against Paper Nexus (OpenAlex and
+% Semantic Scholar data), and every author list that had been shortened also against the paper, the
+% publisher or a library record. The pages, volumes and DOIs added that day come from the same records.
+% The DOI links have not been clicked one by one.
 
 % ---------- GARCH + deep learning ----------
 @article{kim2018forecasting,
   title   = {Forecasting the volatility of stock price index: A hybrid model integrating {LSTM} with multiple {GARCH}-type models},
   author  = {Kim, H. Y. and Won, C. H.},
   journal = {Expert Systems with Applications},
+  volume  = {103},
+  pages   = {25--37},
   year    = {2018},
   doi     = {10.1016/j.eswa.2018.03.002}
 }
 
 @article{koo2022hybrid,
   title   = {A Hybrid Prediction Model Integrating {GARCH} Models With a Distribution Manipulation Strategy Based on {LSTM} Networks for Stock Market Volatility},
-  author  = {Koo, E. and others},
+  author  = {Koo, E. and Kim, G.},
   journal = {IEEE Access},
-  year    = {2022}
+  volume  = {10},
+  pages   = {34743--34754},
+  year    = {2022},
+  doi     = {10.1109/ACCESS.2022.3163723}
 }
 
 % ---------- GARCH + outliers ----------
@@ -28,22 +32,31 @@
   volume  = {86},
   number  = {3},
   pages   = {347--352},
-  year    = {2005}
+  year    = {2005},
+  doi     = {10.1016/j.econlet.2004.07.019}
 }
 
 % ---------- DSE / emerging market ----------
 @article{siddikee2016volatility,
   title   = {Volatility of {Dhaka Stock Exchange}},
-  author  = {Siddikee, M. N. and others},
+  author  = {Siddikee, M. N. and Begum, N. N.},
   journal = {International Journal of Economics and Finance},
-  year    = {2016}
+  volume  = {8},
+  number  = {5},
+  pages   = {220--229},
+  year    = {2016},
+  doi     = {10.5539/ijef.v8n5p220}
 }
 
 @article{haque2021modeling,
   title   = {Modeling Asymmetric Effects and Long Memory in Conditional Volatility of {Dhaka Stock Exchange}: New Evidence from Family of {FIGARCH} Models},
-  author  = {Haque, M. and others},
+  author  = {Haque, M. E. and Farzana, N.},
   journal = {Universal Journal of Accounting and Finance},
-  year    = {2021}
+  volume  = {9},
+  number  = {5},
+  pages   = {1103--1115},
+  year    = {2021},
+  doi     = {10.13189/ujaf.2021.090520}
 }
 
 % ---------- Financial anomaly detection ----------
@@ -51,6 +64,8 @@
   title   = {A survey of anomaly detection techniques in financial domain},
   author  = {Ahmed, M. and Mahmood, A. N. and Islam, M. R.},
   journal = {Future Generation Computer Systems},
+  volume  = {55},
+  pages   = {278--288},
   year    = {2016},
   doi     = {10.1016/j.future.2015.01.001}
 }
@@ -59,65 +74,79 @@
   title   = {Financial fraud: A review of anomaly detection techniques and recent advances},
   author  = {Hilal, W. and Gadsden, S. A. and Yawney, J.},
   journal = {Expert Systems with Applications},
+  volume  = {193},
+  pages   = {116429},
   year    = {2022},
   doi     = {10.1016/j.eswa.2021.116429}
 }
 
 @inproceedings{golmohammadi2015time,
   title     = {Time series contextual anomaly detection for detecting market manipulation in stock market},
-  author    = {Golmohammadi, K. and Zaiane, O. R.},
+  author    = {Golmohammadi, K. and Za{\"\i}ane, O. R.},
   booktitle = {IEEE International Conference on Data Science and Advanced Analytics (DSAA)},
-  year      = {2015}
+  pages     = {1--10},
+  year      = {2015},
+  doi       = {10.1109/DSAA.2015.7344856}
 }
 
 @article{leangarun2021stock,
   title   = {Stock Price Manipulation Detection Using Deep Unsupervised Learning: The Case of {Thailand}},
-  author  = {Leangarun, T. and others},
+  author  = {Leangarun, T. and Tangamchit, P. and Thajchayapong, S.},
   journal = {IEEE Access},
-  year    = {2021}
+  volume  = {9},
+  pages   = {106824--106838},
+  year    = {2021},
+  doi     = {10.1109/ACCESS.2021.3100359}
 }
 
 @article{chullamonthon2023ensemble,
   title   = {Ensemble of supervised and unsupervised deep neural networks for stock price manipulation detection},
-  author  = {Chullamonthon, P. and others},
+  author  = {Chullamonthon, P. and Tangamchit, P.},
   journal = {Expert Systems with Applications},
-  year    = {2023}
+  volume  = {220},
+  pages   = {119698},
+  year    = {2023},
+  doi     = {10.1016/j.eswa.2023.119698}
 }
 
-@inproceedings{mariani2021autoencoder,
+@inproceedings{takara2021autoencoder,
   title     = {Autoencoder Neural Network Approaches for Anomaly Detection in {IBOVESPA} Stock Market Index},
-  author    = {Mariani, V. and others},
-  booktitle = {Brazilian Congress on Computational Intelligence (CBIC)},
-  year      = {2021}
+  author    = {{de Azevedo Takara}, L. and Mariani, V. C. and {dos Santos Coelho}, L.},
+  booktitle = {Anais do 15. Congresso Brasileiro de Intelig{\^e}ncia Computacional (CBIC)},
+  pages     = {1--8},
+  year      = {2021},
+  doi       = {10.21528/CBIC2021-37}
 }
 
 % ---------- Time-series anomaly detection methods ----------
 @misc{malhotra2016lstm,
   title        = {{LSTM}-based Encoder-Decoder for Multi-sensor Anomaly Detection},
-  author       = {Malhotra, P. and others},
-  howpublished = {ICML Anomaly Detection Workshop, arXiv:1607.00148},
-  year         = {2016}
+  author       = {Malhotra, P. and Ramakrishnan, A. and Anand, G. and Vig, L. and Agarwal, P. and Shroff, G.},
+  year         = {2016},
+  howpublished = {ICML Anomaly Detection Workshop, arXiv:1607.00148}
 }
 
 @inproceedings{hundman2018detecting,
   title     = {Detecting Spacecraft Anomalies Using {LSTMs} and Nonparametric Dynamic Thresholding},
-  author    = {Hundman, K. and others},
+  author    = {Hundman, K. and Constantinou, V. and Laporte, C. and Colwell, I. and Soderstrom, T.},
   booktitle = {Proceedings of the ACM SIGKDD International Conference on Knowledge Discovery and Data Mining (KDD)},
+  pages     = {387--395},
   year      = {2018},
   doi       = {10.1145/3219819.3219845}
 }
 
 @inproceedings{xu2018unsupervised,
   title     = {Unsupervised Anomaly Detection via Variational Auto-Encoder for Seasonal {KPIs} in Web Applications},
-  author    = {Xu, H. and others},
+  author    = {Xu, H. and Chen, W. and Zhao, N. and Li, Z. and Bu, J. and Li, Z. and Liu, Y. and Zhao, Y. and Pei, D. and Feng, Y. and Chen, J. and Wang, Z. and Qiao, H.},
   booktitle = {Proceedings of The Web Conference (WWW)},
+  pages     = {187--196},
   year      = {2018},
   doi       = {10.1145/3178876.3185996}
 }
 
 @inproceedings{xu2022anomaly,
   title     = {Anomaly Transformer: Time Series Anomaly Detection with Association Discrepancy},
-  author    = {Xu, J. and others},
+  author    = {Xu, J. and Wu, H. and Wang, J. and Long, M.},
   booktitle = {International Conference on Learning Representations (ICLR)},
   year      = {2022},
   note      = {arXiv:2110.02642}
@@ -126,8 +155,10 @@
 % ---------- TSAD evaluation and benchmarks ----------
 @inproceedings{tatbul2018precision,
   title     = {Precision and Recall for Time Series},
-  author    = {Tatbul, N. and others},
+  author    = {Tatbul, N. and Lee, T. J. and Zdonik, S. and Alam, M. and Gottschlich, J.},
   booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  volume    = {31},
+  pages     = {1920--1930},
   year      = {2018},
   note      = {arXiv:1803.03639}
 }
@@ -136,6 +167,9 @@
   title     = {Towards a Rigorous Evaluation of Time-Series Anomaly Detection},
   author    = {Kim, S. and Choi, K. and Choi, H.-S. and Lee, B. and Yoon, S.},
   booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  volume    = {36},
+  number    = {7},
+  pages     = {7194--7201},
   year      = {2022},
   doi       = {10.1609/aaai.v36i7.20680}
 }
@@ -144,26 +178,33 @@
   title   = {Current Time Series Anomaly Detection Benchmarks are Flawed and are Creating the Illusion of Progress},
   author  = {Wu, R. and Keogh, E. J.},
   journal = {IEEE Transactions on Knowledge and Data Engineering},
+  volume  = {35},
+  number  = {3},
+  pages   = {2421--2429},
   year    = {2023},
-  note    = {arXiv:2009.13807}
+  doi     = {10.1109/TKDE.2021.3112126}
 }
 
 @article{paparrizos2022tsb,
   title   = {{TSB-UAD}: An End-to-End Benchmark Suite for Univariate Time-Series Anomaly Detection},
-  author  = {Paparrizos, J. and others},
+  author  = {Paparrizos, J. and Kang, Y. and Boniol, P. and Tsay, R. S. and Palpanas, T. and Franklin, M. J.},
   journal = {Proceedings of the VLDB Endowment},
   volume  = {15},
   number  = {8},
-  year    = {2022}
+  pages   = {1697--1711},
+  year    = {2022},
+  doi     = {10.14778/3529337.3529354}
 }
 
 @article{paparrizos2022volume,
   title   = {Volume Under the Surface: A New Accuracy Evaluation Measure for Time-Series Anomaly Detection},
-  author  = {Paparrizos, J. and others},
+  author  = {Paparrizos, J. and Boniol, P. and Palpanas, T. and Tsay, R. S. and Elmore, A. and Franklin, M. J.},
   journal = {Proceedings of the VLDB Endowment},
   volume  = {15},
   number  = {11},
-  year    = {2022}
+  pages   = {2774--2787},
+  year    = {2022},
+  doi     = {10.14778/3551793.3551830}
 }
 
 @article{schmidl2022anomaly,
@@ -172,18 +213,21 @@
   journal = {Proceedings of the VLDB Endowment},
   volume  = {15},
   number  = {9},
-  year    = {2022}
+  pages   = {1779--1797},
+  year    = {2022},
+  doi     = {10.14778/3538598.3538602}
 }
 
 % ---------- Transfer learning in finance ----------
 @article{koshiyama2022quantnet,
   title   = {{QuantNet}: transferring learning across trading strategies},
-  author  = {Koshiyama, A. and Flennerhag, S. and Blumberg, S. B. and Firoozye, N. and Treleaven, P.},
+  author  = {Koshiyama, A. and Blumberg, S. B. and Firoozye, N. and Treleaven, P. and Flennerhag, S.},
   journal = {Quantitative Finance},
   volume  = {22},
   number  = {6},
   pages   = {1071--1090},
-  year    = {2022}
+  year    = {2022},
+  doi     = {10.1080/14697688.2021.1999487}
 }
 
 @article{nguyen2019novel,
@@ -193,12 +237,12 @@
   volume  = {9},
   number  = {22},
   pages   = {4745},
-  year    = {2019}
+  year    = {2019},
+  doi     = {10.3390/app9224745}
 }
 
 % ---------- Foundational volatility and diagnostic references ----------
-% Added for the methodology chapter; not in the literature table. Check each
-% against the publisher page before submission.
+% Added for the methodology chapter; not in the literature table.
 @article{engle1982autoregressive,
   title   = {Autoregressive Conditional Heteroscedasticity with Estimates of the Variance of {United Kingdom} Inflation},
   author  = {Engle, R. F.},
@@ -206,7 +250,8 @@
   volume  = {50},
   number  = {4},
   pages   = {987--1007},
-  year    = {1982}
+  year    = {1982},
+  doi     = {10.2307/1912773}
 }
 
 @article{bollerslev1986generalized,
@@ -216,7 +261,8 @@
   volume  = {31},
   number  = {3},
   pages   = {307--327},
-  year    = {1986}
+  year    = {1986},
+  doi     = {10.1016/0304-4076(86)90063-1}
 }
 
 @article{nelson1991conditional,
@@ -226,7 +272,8 @@
   volume  = {59},
   number  = {2},
   pages   = {347--370},
-  year    = {1991}
+  year    = {1991},
+  doi     = {10.2307/2938260}
 }
 
 @article{glosten1993relation,
@@ -236,7 +283,8 @@
   volume  = {48},
   number  = {5},
   pages   = {1779--1801},
-  year    = {1993}
+  year    = {1993},
+  doi     = {10.1111/j.1540-6261.1993.tb05128.x}
 }
 
 @article{ljung1978measure,
@@ -246,7 +294,8 @@
   volume  = {65},
   number  = {2},
   pages   = {297--303},
-  year    = {1978}
+  year    = {1978},
+  doi     = {10.1093/biomet/65.2.297}
 }
 
 @inproceedings{liu2008isolation,

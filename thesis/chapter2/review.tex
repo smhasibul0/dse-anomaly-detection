@@ -37,7 +37,7 @@ single observation that is unusual compared with the rest of the data. A context
 is unusual only given its context, such as its time or the behaviour of related series; a
 value that is normal in one setting can be anomalous in another. A collective anomaly is a
 sequence of observations that is unusual as a whole, even if no single value is.
-Golmohammadi and Zaiane~\cite{golmohammadi2015time} treat market manipulation as a
+Golmohammadi and Za{\"\i}ane~\cite{golmohammadi2015time} treat market manipulation as a
 contextual anomaly, using a stock's peer group as the context.
 
 This thesis treats the volatility of the surrounding period as the context. A return is
@@ -50,8 +50,8 @@ which may last several days, are treated as collective anomalies and evaluated a
 \subsection{GARCH Models Combined with Deep Learning}
 Kim and Won~\cite{kim2018forecasting} fed the outputs of GARCH, EGARCH and EWMA models
 into an LSTM and forecast the realized volatility of the KOSPI~200 index, reporting lower
-errors than either the econometric models or the networks alone. Koo et
-al.~\cite{koo2022hybrid} combined GARCH-type inputs with a root-type transform of the
+errors than either the econometric models or the networks alone. Koo and
+Kim~\cite{koo2022hybrid} combined GARCH-type inputs with a root-type transform of the
 volatility distribution before an LSTM, motivated by the observation that volatility is
 concentrated near zero, so a network trained on the raw distribution fits the common
 region and misses the tail. They report a 21\% reduction in RMSE over earlier LSTM-GARCH
@@ -73,17 +73,17 @@ the estimation window will distort the fitted model, which is one reason the vol
 models here are estimated on the training block only.
 
 \subsection{Volatility Studies of the Dhaka Stock Exchange}
-Siddikee et al.~\cite{siddikee2016volatility} fitted GARCH(1,1) and ARCH models to the DSE
+Siddikee and Begum~\cite{siddikee2016volatility} fitted GARCH(1,1) and ARCH models to the DSE
 General Index (DGEN) from January 2002 to July 2013 and identified an episode of abnormal
 volatility between 2009 and 2012, peaking in the first half of 2011. They report that
-GARCH could not be applied in some years and used ARCH instead. Haque et
-al.~\cite{haque2021modeling} fitted long-memory models (FIGARCH, FIEGARCH, FIAPARCH and
+GARCH could not be applied in some years and used ARCH instead. Haque and
+Farzana~\cite{haque2021modeling} fitted long-memory models (FIGARCH, FIEGARCH, FIAPARCH and
 HYGARCH) to the DSEX and DSES indices and examined asymmetry through news impact curves.
 
 Both studies are in-sample descriptions of DSE volatility. Neither evaluates models out of
-sample or addresses anomaly detection. The DGEN series studied by Siddikee et al.\ was
-replaced by DSEX in 2013, so their sample and the DSEX series used in this thesis do not
-overlap.
+sample or addresses anomaly detection. Siddikee and Begum studied DGEN,
+the index that DSEX replaced in 2013, and their sample shares only about six months with
+the DSEX series used in this thesis, from 28 January to July 2013.
 
 \subsection{Anomaly Detection in Financial Markets}
 Two surveys frame the area. Ahmed et al.~\cite{ahmed2016survey} review anomaly detection
@@ -93,14 +93,14 @@ detection, including deep learning, and identify the scarcity of public labelled
 recurring obstacle.
 
 Work on stock markets faces the same labelling problem. Golmohammadi and
-Zaiane~\cite{golmohammadi2015time} detected contextual anomalies in S\&P~500 constituents
+Za{\"\i}ane~\cite{golmohammadi2015time} detected contextual anomalies in S\&P~500 constituents
 by comparing each stock with its peer group, and evaluated on injected synthetic anomalies
 because confirmed manipulation cases were not available. On the Stock Exchange of Thailand,
 Leangarun et al.~\cite{leangarun2021stock} trained an autoencoder and a GAN on normal
 limit-order-book behaviour and detected five of six prosecuted manipulation cases, and
-Chullamonthon et al.~\cite{chullamonthon2023ensemble} stacked an LSTM classifier and an
+Chullamonthon and Tangamchit~\cite{chullamonthon2023ensemble} stacked an LSTM classifier and an
 LSTM autoencoder with an SVM and detected all six. Six cases are too few to support
-statistical comparisons between methods. Mariani et al.~\cite{mariani2021autoencoder}
+statistical comparisons between methods. Takara et al.~\cite{takara2021autoencoder}
 applied LSTM, bidirectional LSTM and convolutional autoencoders to the IBOVESPA index and
 flagged days with high reconstruction error, without a defined ground truth.
 
@@ -161,7 +161,7 @@ The review points to seven gaps.
     \cite{kim2018forecasting,koo2022hybrid}. None of the studies reviewed uses
     GARCH-standardized returns as the input to a deep anomaly detector.
     \item Anomaly detectors applied to stock data do not adjust for volatility
-    clustering~\cite{golmohammadi2015time,mariani2021autoencoder}, so calm and turbulent
+    clustering~\cite{golmohammadi2015time,takara2021autoencoder}, so calm and turbulent
     periods are scored on the same scale.
     \item Published DSE studies fit GARCH-family models in
     sample~\cite{siddikee2016volatility,haque2021modeling}. None of the studies reviewed

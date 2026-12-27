@@ -67,9 +67,9 @@ The template states no page or word limit.
 
 ## References
 
-`backmatters/references.bib` holds the 23 papers from the project's literature table.
-Entries with `and others` were "et al." in the table and need full author lists; DOIs
-still need a click-check; page numbers are missing for most entries.
+`backmatters/references.bib` holds the 23 papers from the project's literature table, 7 more
+for the methods, and the news and regulator pages used for the floor-price dates. Author lists
+are complete and were checked on 27 December 2026. The DOI links still need a click-check.
 
 ## IEEE paper
 
