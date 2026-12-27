@@ -1,0 +1,69 @@
+question,labels,main,a,b,a_score,b_score,difference,low,high,verdict
+"S1 standardized vs raw, stock-trained",injected,True,stock-trained / std+vol,stock-trained / raw+vol,0.5038179878533737,0.5456899286360389,-0.04187194078266521,-0.07302692158239855,-0.009446859446673504,no difference
+S2 zero-shot vs best simple,injected,True,zero-shot / raw+vol,linear AE / raw+vol,0.512547054821254,0.573960564212392,-0.0614135093911381,-0.09451805272402161,-0.029106501242650983,behind
+S2 fine-tuned vs zero-shot,injected,True,fine-tuned / raw+vol,zero-shot / raw+vol,0.5470598067512195,0.512547054821254,0.0345127519299655,-0.0038644690084346646,0.07133111374647993,no difference
+stock-trained vs best simple,injected,True,stock-trained / raw+vol,linear AE / raw+vol,0.5456899286360389,0.573960564212392,-0.02827063557635312,-0.06830750032714673,0.008902320519180194,no difference
+zero-shot vs stock-trained,injected,True,zero-shot / raw+vol,stock-trained / raw+vol,0.512547054821254,0.5456899286360389,-0.03314287381478498,-0.07056695040788222,0.002472533498988099,no difference
+fine-tuned vs stock-trained,injected,True,fine-tuned / raw+vol,stock-trained / raw+vol,0.5470598067512195,0.5456899286360389,0.0013698781151805228,-0.011175820386126186,0.014238796064692642,no difference
+S2 zero-shot vs best simple,injected,True,zero-shot / std+vol,magnitude / std+vol,0.48623663872038414,0.55744610098099,-0.07120946226060587,-0.09762610209830548,-0.04301486906252314,behind
+S2 fine-tuned vs zero-shot,injected,True,fine-tuned / std+vol,zero-shot / std+vol,0.48424948166846277,0.48623663872038414,-0.0019871570519213733,-0.027896989727803346,0.023851550487993395,no difference
+stock-trained vs best simple,injected,True,stock-trained / std+vol,magnitude / std+vol,0.5038179878533737,0.55744610098099,-0.053628113127616284,-0.09429265069910632,-0.009303393135030244,behind
+zero-shot vs stock-trained,injected,True,zero-shot / std+vol,stock-trained / std+vol,0.48623663872038414,0.5038179878533737,-0.017581349132989588,-0.043346261893664195,0.00790248436631909,no difference
+fine-tuned vs stock-trained,injected,True,fine-tuned / std+vol,stock-trained / std+vol,0.48424948166846277,0.5038179878533737,-0.01956850618491096,-0.035217370072855136,-0.005604069501273861,no difference
+"S1 standardized vs raw, stock-trained",all notices,True,stock-trained / std+vol,stock-trained / raw+vol,0.0753448266144523,0.097548289782866,-0.022203463168413706,-0.11262433615686143,0.06657203472271418,no difference
+S2 zero-shot vs best simple,all notices,True,zero-shot / raw+vol,threshold rule / raw,0.08200241692109528,0.12176080489781417,-0.03975838797671889,-0.11882422723003011,0.016910124631101513,no difference
+S2 fine-tuned vs zero-shot,all notices,True,fine-tuned / raw+vol,zero-shot / raw+vol,0.10785969680307855,0.08200241692109528,0.025857279881983275,-0.01250489487006439,0.08875791321356051,no difference
+stock-trained vs best simple,all notices,True,stock-trained / raw+vol,threshold rule / raw,0.097548289782866,0.12176080489781417,-0.024212515114948166,-0.0739619163486348,0.009129841953818942,no difference
+zero-shot vs stock-trained,all notices,True,zero-shot / raw+vol,stock-trained / raw+vol,0.08200241692109528,0.097548289782866,-0.015545872861770726,-0.0552080237062783,0.012111173738248852,no difference
+fine-tuned vs stock-trained,all notices,True,fine-tuned / raw+vol,stock-trained / raw+vol,0.10785969680307855,0.097548289782866,0.010311407020212549,-0.011301343998016902,0.03923886726851115,no difference
+S2 zero-shot vs best simple,all notices,True,zero-shot / std+vol,linear AE / std+vol,0.12191624495929974,0.07853577008796729,0.04338047487133245,-0.018045812946440278,0.118787202612177,no difference
+S2 fine-tuned vs zero-shot,all notices,True,fine-tuned / std+vol,zero-shot / std+vol,0.06739184410557496,0.12191624495929974,-0.054524400853724786,-0.12897569452555288,0.005366110212954344,no difference
+stock-trained vs best simple,all notices,True,stock-trained / std+vol,linear AE / std+vol,0.0753448266144523,0.07853577008796729,-0.0031909434735149927,-0.05822488288487242,0.03911818119611092,no difference
+zero-shot vs stock-trained,all notices,True,zero-shot / std+vol,stock-trained / std+vol,0.12191624495929974,0.0753448266144523,0.046571418344847446,-0.011912942889639597,0.1156279601995757,no difference
+fine-tuned vs stock-trained,all notices,True,fine-tuned / std+vol,stock-trained / std+vol,0.06739184410557496,0.0753448266144523,-0.00795298250887734,-0.0401121145870431,0.02524180137835089,no difference
+"S1 standardized vs raw, stock-trained",notice text seen,True,stock-trained / std+vol,stock-trained / raw+vol,0.03832662955878309,0.04891166462963007,-0.01058503507084698,-0.14257399912573762,0.1304192359104342,no difference
+S2 zero-shot vs best simple,notice text seen,True,zero-shot / raw+vol,linear AE / raw+vol,0.019823035988457686,0.06632027002470732,-0.046497234036249634,-0.16047904827002574,0.003629937872584906,no difference
+S2 fine-tuned vs zero-shot,notice text seen,True,fine-tuned / raw+vol,zero-shot / raw+vol,0.07757987191423968,0.019823035988457686,0.05775683592578199,-0.0013820646359401438,0.17211445502027725,no difference
+stock-trained vs best simple,notice text seen,True,stock-trained / raw+vol,linear AE / raw+vol,0.04891166462963007,0.06632027002470732,-0.01740860539507725,-0.06349668178165722,0.0069578435347726975,no difference
+zero-shot vs stock-trained,notice text seen,True,zero-shot / raw+vol,stock-trained / raw+vol,0.019823035988457686,0.04891166462963007,-0.029088628641172384,-0.0980189632101092,0.0029981891076488335,no difference
+fine-tuned vs stock-trained,notice text seen,True,fine-tuned / raw+vol,stock-trained / raw+vol,0.07757987191423968,0.04891166462963007,0.028668207284609608,-0.0011944661525622707,0.07671229345603414,no difference
+S2 zero-shot vs best simple,notice text seen,True,zero-shot / std+vol,magnitude / std+vol,0.1164851211542914,0.0229596033582564,0.09352551779603499,2.2523531746635376e-05,0.22200334375534295,ahead
+S2 fine-tuned vs zero-shot,notice text seen,True,fine-tuned / std+vol,zero-shot / std+vol,0.020476744683453795,0.1164851211542914,-0.0960083764708376,-0.22337122908526047,-0.0027082887053026575,behind
+stock-trained vs best simple,notice text seen,True,stock-trained / std+vol,magnitude / std+vol,0.03832662955878309,0.0229596033582564,0.015367026200526691,-0.004719633412954128,0.04379070680820321,no difference
+zero-shot vs stock-trained,notice text seen,True,zero-shot / std+vol,stock-trained / std+vol,0.1164851211542914,0.03832662955878309,0.0781584915955083,0.0025332308061986387,0.17895895955500082,ahead
+fine-tuned vs stock-trained,notice text seen,True,fine-tuned / std+vol,stock-trained / std+vol,0.020476744683453795,0.03832662955878309,-0.017849884875329295,-0.045605934727313203,0.0010240022728627836,no difference
+"S1 false alarms on volatile days, stock-trained",injected,True,stock-trained / std+vol,stock-trained / raw+vol,0.0318864774624374,0.051168614357262096,-0.0192821368948247,-0.027402729498706115,-0.010958783096955324,ahead
+"S1 standardized vs raw, stock-trained",injected,False,stock-trained / std,stock-trained / raw,0.4208224457228257,0.41037044937436,0.010451996348465664,-0.035060757204598225,0.05501464701977493,no difference
+S2 zero-shot vs best simple,injected,False,zero-shot / raw,threshold rule / raw,0.42930674751960457,0.5181550539744848,-0.08884830645488023,-0.11894490170435361,-0.062132362293697306,behind
+S2 fine-tuned vs zero-shot,injected,False,fine-tuned / raw,zero-shot / raw,0.3719767451976784,0.42930674751960457,-0.05733000232192614,-0.09388510685152933,-0.022578132654032565,behind
+stock-trained vs best simple,injected,False,stock-trained / raw,threshold rule / raw,0.41037044937436,0.5181550539744848,-0.10778460460012479,-0.1522995364070589,-0.06938136997260644,behind
+zero-shot vs stock-trained,injected,False,zero-shot / raw,stock-trained / raw,0.42930674751960457,0.41037044937436,0.018936298145244557,-0.00992254462215657,0.04928339393581312,no difference
+fine-tuned vs stock-trained,injected,False,fine-tuned / raw,stock-trained / raw,0.3719767451976784,0.41037044937436,-0.03839370417668159,-0.05095447550552764,-0.025201089660361435,no difference
+S2 zero-shot vs best simple,injected,False,zero-shot / std,linear AE / std,0.41501644554949113,0.43986646038596205,-0.024850014836470924,-0.06557610377457736,0.017843472452388397,no difference
+S2 fine-tuned vs zero-shot,injected,False,fine-tuned / std,zero-shot / std,0.4309441166213596,0.41501644554949113,0.015927671071868488,-0.010073709355151029,0.044063640893900725,no difference
+stock-trained vs best simple,injected,False,stock-trained / std,linear AE / std,0.4208224457228257,0.43986646038596205,-0.019044014663136377,-0.07616710427292281,0.03629117603527801,no difference
+zero-shot vs stock-trained,injected,False,zero-shot / std,stock-trained / std,0.41501644554949113,0.4208224457228257,-0.005806000173334547,-0.03905746807985374,0.029537605866936316,no difference
+fine-tuned vs stock-trained,injected,False,fine-tuned / std,stock-trained / std,0.4309441166213596,0.4208224457228257,0.010121670898533941,-0.015544855606419892,0.0361166837026195,no difference
+"S1 standardized vs raw, stock-trained",all notices,False,stock-trained / std,stock-trained / raw,0.10273106669168357,0.11266021820589107,-0.009929151514207507,-0.09676966275817252,0.07897079649796539,no difference
+S2 zero-shot vs best simple,all notices,False,zero-shot / raw,linear AE / raw,0.09747940710145417,0.1311306276420469,-0.03365122054059272,-0.08750327164379736,-0.00012907244329765435,no difference
+S2 fine-tuned vs zero-shot,all notices,False,fine-tuned / raw,zero-shot / raw,0.0890296788008178,0.09747940710145417,-0.008449728300636367,-0.04208306673637163,0.024995826052742448,no difference
+stock-trained vs best simple,all notices,False,stock-trained / raw,linear AE / raw,0.11266021820589107,0.1311306276420469,-0.018470409436155813,-0.09665159738318375,0.03339924098473563,no difference
+zero-shot vs stock-trained,all notices,False,zero-shot / raw,stock-trained / raw,0.09747940710145417,0.11266021820589107,-0.015180811104436906,-0.052573435339748266,0.02093819527586433,no difference
+fine-tuned vs stock-trained,all notices,False,fine-tuned / raw,stock-trained / raw,0.0890296788008178,0.11266021820589107,-0.023630539405073273,-0.05255429556388266,-0.0007552986961579333,no difference
+S2 zero-shot vs best simple,all notices,False,zero-shot / std,linear AE / std,0.07822298149273575,0.08222693821962061,-0.004003956726884861,-0.058646414390434276,0.04249048830585613,no difference
+S2 fine-tuned vs zero-shot,all notices,False,fine-tuned / std,zero-shot / std,0.06987418300657856,0.07822298149273575,-0.008348798486157188,-0.029807809587428572,0.011901676059228924,no difference
+stock-trained vs best simple,all notices,False,stock-trained / std,linear AE / std,0.10273106669168357,0.08222693821962061,0.020504128472062955,-0.04764963141701972,0.09558392004788768,no difference
+zero-shot vs stock-trained,all notices,False,zero-shot / std,stock-trained / std,0.07822298149273575,0.10273106669168357,-0.024508085198947815,-0.09625358944099895,0.040572012535186996,no difference
+fine-tuned vs stock-trained,all notices,False,fine-tuned / std,stock-trained / std,0.06987418300657856,0.10273106669168357,-0.032856883685105004,-0.10694513014842756,0.03331599161229207,no difference
+"S1 standardized vs raw, stock-trained",notice text seen,False,stock-trained / std,stock-trained / raw,0.08870381379297501,0.0665941760191368,0.022109637773838217,-0.09662418779195094,0.1566980474164385,no difference
+S2 zero-shot vs best simple,notice text seen,False,zero-shot / raw,linear AE / raw,0.0760552374282547,0.11752791451032116,-0.041472677082066464,-0.132870640815886,0.00012184207310455994,no difference
+S2 fine-tuned vs zero-shot,notice text seen,False,fine-tuned / raw,zero-shot / raw,0.05744237378470548,0.0760552374282547,-0.018612863643549214,-0.04577073145417719,-0.0050406166089841395,no difference
+stock-trained vs best simple,notice text seen,False,stock-trained / raw,linear AE / raw,0.0665941760191368,0.11752791451032116,-0.05093373849118436,-0.19024859149471957,0.02370616119755825,no difference
+zero-shot vs stock-trained,notice text seen,False,zero-shot / raw,stock-trained / raw,0.0760552374282547,0.0665941760191368,0.009461061409117899,-0.026027551130550965,0.05734763985451978,no difference
+fine-tuned vs stock-trained,notice text seen,False,fine-tuned / raw,stock-trained / raw,0.05744237378470548,0.0665941760191368,-0.009151802234431315,-0.03676623837633757,0.014683299466359781,no difference
+S2 zero-shot vs best simple,notice text seen,False,zero-shot / std,isolation forest / std,0.03859192930321959,0.035406688043650034,0.0031852412595695587,-0.11539282060561258,0.13787276393732623,no difference
+S2 fine-tuned vs zero-shot,notice text seen,False,fine-tuned / std,zero-shot / std,0.022991686326742533,0.03859192930321959,-0.01560024297647706,-0.044783780461901714,0.004707999610939225,no difference
+stock-trained vs best simple,notice text seen,False,stock-trained / std,isolation forest / std,0.08870381379297501,0.035406688043650034,0.05329712574932498,-0.06841182317333133,0.18466525330451444,no difference
+zero-shot vs stock-trained,notice text seen,False,zero-shot / std,stock-trained / std,0.03859192930321959,0.08870381379297501,-0.05011188448975542,-0.14145977315823086,-0.0014322546730670463,behind
+fine-tuned vs stock-trained,notice text seen,False,fine-tuned / std,stock-trained / std,0.022991686326742533,0.08870381379297501,-0.06571212746623248,-0.1803326599815026,0.0011032327049911887,no difference
+"S1 false alarms on volatile days, stock-trained",injected,False,stock-trained / std,stock-trained / raw,0.011936560934891486,0.05183639398998331,-0.03989983305509183,-0.04743556368330464,-0.030798847267982418,ahead

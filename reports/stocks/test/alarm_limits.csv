@@ -1,0 +1,89 @@
+setting,input,seed,limit
+magnitude,raw,,12.518227269371557
+linear AE,raw,,10.844296449562064
+isolation forest,raw,0.0,0.5431976923824129
+isolation forest,raw,1.0,0.5438285437413879
+isolation forest,raw,2.0,0.5478152334777499
+isolation forest,raw,3.0,0.5520962426738508
+isolation forest,raw,4.0,0.5459167641782761
+magnitude,std,,10.232109363966385
+linear AE,std,,9.583210786875501
+isolation forest,std,0.0,0.4494508207005645
+isolation forest,std,1.0,0.4456511195634467
+isolation forest,std,2.0,0.45822190621716813
+isolation forest,std,3.0,0.45004559776115194
+isolation forest,std,4.0,0.44835144459898146
+magnitude,raw+vol,,18.07296736699863
+linear AE,raw+vol,,16.487271716407403
+isolation forest,raw+vol,0.0,0.5470337080290927
+isolation forest,raw+vol,1.0,0.5507728714503294
+isolation forest,raw+vol,2.0,0.557023081794414
+isolation forest,raw+vol,3.0,0.5525791566887934
+isolation forest,raw+vol,4.0,0.5560938113828265
+magnitude,std+vol,,17.547200937102193
+linear AE,std+vol,,16.28686275467037
+isolation forest,std+vol,0.0,0.5188200774726297
+isolation forest,std+vol,1.0,0.5212693165870995
+isolation forest,std+vol,2.0,0.5231823518293913
+isolation forest,std+vol,3.0,0.5242817946078221
+isolation forest,std+vol,4.0,0.5186405972169317
+zero-shot,raw,0.0,11.595427097207338
+zero-shot,raw,1.0,11.22763049529363
+zero-shot,raw,2.0,11.538811224481893
+zero-shot,raw,3.0,9.9329993538423
+zero-shot,raw,4.0,9.885898376392298
+zero-shot,raw+vol,0.0,17.392213317625362
+zero-shot,raw+vol,1.0,18.142726797661965
+zero-shot,raw+vol,2.0,17.654296995003033
+zero-shot,raw+vol,3.0,18.86531792340327
+zero-shot,raw+vol,4.0,19.666958614152257
+zero-shot,std,0.0,8.952245228792279
+zero-shot,std,1.0,7.535038574643591
+zero-shot,std,2.0,7.395423692715225
+zero-shot,std,3.0,7.739693717178232
+zero-shot,std,4.0,8.615202472360155
+zero-shot,std+vol,0.0,17.468580933524997
+zero-shot,std+vol,1.0,17.173569645651746
+zero-shot,std+vol,2.0,17.036859858690555
+zero-shot,std+vol,3.0,18.232991430302217
+zero-shot,std+vol,4.0,15.462253319403223
+stock-trained,raw,0.0,9.537406553364773
+stock-trained,raw,1.0,9.541136183996464
+stock-trained,raw,2.0,9.887320645443765
+stock-trained,raw,3.0,12.790535964656938
+stock-trained,raw,4.0,8.695629224399966
+stock-trained,raw+vol,0.0,16.03634741405951
+stock-trained,raw+vol,1.0,15.612741676329764
+stock-trained,raw+vol,2.0,15.685220417407974
+stock-trained,raw+vol,3.0,16.069417674976705
+stock-trained,raw+vol,4.0,14.786898752206941
+stock-trained,std,0.0,7.527453448785479
+stock-trained,std,1.0,8.09391227482638
+stock-trained,std,2.0,8.621248088232429
+stock-trained,std,3.0,7.493581311472697
+stock-trained,std,4.0,7.750470043948645
+stock-trained,std+vol,0.0,14.44460878590248
+stock-trained,std+vol,1.0,14.238569698386256
+stock-trained,std+vol,2.0,13.966505184437246
+stock-trained,std+vol,3.0,14.776680762146603
+stock-trained,std+vol,4.0,13.242140058702695
+fine-tuned,raw,0.0,9.305235213928384
+fine-tuned,raw,1.0,8.872891778428217
+fine-tuned,raw,2.0,8.83294012083362
+fine-tuned,raw,3.0,9.016822830240512
+fine-tuned,raw,4.0,8.995243070651076
+fine-tuned,raw+vol,0.0,15.94682339085536
+fine-tuned,raw+vol,1.0,15.412366008789434
+fine-tuned,raw+vol,2.0,16.348084886512066
+fine-tuned,raw+vol,3.0,13.926130611100103
+fine-tuned,raw+vol,4.0,15.12069178239309
+fine-tuned,std,0.0,7.775978806167754
+fine-tuned,std,1.0,8.04528172787039
+fine-tuned,std,2.0,7.763658624460986
+fine-tuned,std,3.0,7.7572122010025675
+fine-tuned,std,4.0,7.152469177459325
+fine-tuned,std+vol,0.0,15.333134953362855
+fine-tuned,std+vol,1.0,14.337052808863541
+fine-tuned,std+vol,2.0,14.99423304858453
+fine-tuned,std+vol,3.0,15.148287947085615
+fine-tuned,std+vol,4.0,15.787861684902397
