@@ -529,6 +529,10 @@ days for that percentile.
 return cannot pass the daily price limit that applied to that stock on that day. Real labels come from the notices of the DSE itself. On the
 trading day after a company declares a dividend or results, the DSE announces that the stock trades without a price limit that day. That day
 and the next trading day are labelled. The rule needs no judgement about which news matters, but it covers only this kind of news.
+The notices could not be downloaded as a list. They were looked up company by company in public news archives, and 41 were found for 19 of the 20 stocks; Active
+Fine Chemicals has published no results since 2023. The text of the notice itself was seen for 21 of them. The other 20 were dated from
+the company's own statement, a press report or a financial news service that gives the day of the disclosure. Whether the list is complete could not be checked. Results
+are therefore also given for the 21 alone.
 
 \textbf{Reading.} Event-based F1 is computed over all stocks together. One detector counts as ahead of another only if the difference is at least 0.05 and
 the 95\% interval of the difference leaves out zero. The interval comes from 10{,}000 bootstrap samples of the 20 stocks, with the five seeds averaged. For the DSE notices the
@@ -543,6 +547,9 @@ The design prevents information from the evaluation period reaching any fitted c
     validation data only. If rolling or expanding re-estimation replaces the frozen
     filter (Section~\ref{sec:vol-model}), each re-fit uses only data up to the re-fit
     date.
+    One small exception was found on 27 December 2026, after the index test. The software takes the starting value of the volatility filter from the whole
+    series it is given. In the index test this changed the standardized return on three training days in early 2013 by 0.001 to 0.0024 and no validation or test day. In
+    the stock test (Section~\ref{sec:stock-design}) everything is fitted on series that end before the test days.
     \item Labelling rules are fixed before any detector is scored on the DSE test block.
     \item Hyperparameters are chosen on validation data, and the test block is used once
     per final configuration.
@@ -553,7 +560,8 @@ All settings, including split dates, model specifications and label thresholds, 
 one configuration file (\texttt{config.yaml}) in the project repository. Seeds have three
 roles. The base seed, 42, is set for Python, NumPy and PyTorch at the start of the four scripts that fit
 the volatility models and run the detectors (\texttt{01} to \texttt{04}). Anomaly injection uses 1042 on the test block
-(Section~\ref{sec:injection}) and 2042 to 2061 for tuning. Each deep model and isolation forest is trained once with each of the model
+(Section~\ref{sec:injection}) and 2042 to 2061 for tuning. The stock test uses a seed for each stock, 1042 (test) or 2042 to 2046 (tuning) times 1{,}000 plus
+the position of the stock in the list, and seed 42 for the bootstrap. Each deep model and isolation forest is trained once with each of the model
 seeds 0 to 4 (Section~\ref{sec:seeds}). The tuning and checking scripts draw no other random numbers. The code is public at
 \url{https://github.com/smhasibul0/dse-anomaly-detection}, and its
 \texttt{requirements.txt} gives the lowest package versions the code accepts, not the exact ones used. The result files record the

@@ -157,11 +157,12 @@ stocks:
   settle_days: 34              # days after a cut that are not scored: 15 for the volume mean and 19 for the window
   last_day: "2026-01-22"       # end of the dataset; later days stay unused
   hidden: [2, 4, 8, 16]        # one network size for all, chosen on validation copies by the rule under "tuning", on raw+vol
+  chosen_hidden: 4             # by that rule on 2026-12-27 (reports/stocks/tune/summary.csv); the index used 2
   tuning_seeds: [2042, 2043, 2044, 2045, 2046]
   tuning_events_per_type: 2    # validation has 267 free days per stock
   test_events_per_type: 3      # 9 injected events per stock, 180 in all
   # Injected returns stop at the daily price limit of the stock and day: [previous close up to, limit].
-  price_limits: [[200, 0.10], [500, 0.0875], [1000, 0.075], [2000, 0.0625], [5000, 0.05], [1.0e9, 0.0375]]
+  price_limits: [[200, 0.10], [500, 0.0875], [1000, 0.075], [2000, 0.0625], [5000, 0.05], [1000000000, 0.0375]]
   lower_limits:                # orders that narrowed the lower limit for (almost) all stocks
     - ["2022-03-09", "2022-04-20", 0.02]
     - ["2022-04-21", "2022-05-25", 0.05]
@@ -170,6 +171,9 @@ stocks:
   # Alarm limit: the 99th percentile of the validation scores of all 20 stocks together.
   # Real labels: days on which the DSE announced "no price limit today" for the stock, which it does
   # on the trading day after a company declaration (dividend, results), and the next trading day.
+  # List: labels/stock_notices.csv, collected on 2026-12-27 before any stock test day was scored. For 21 of
+  # the 41 the text of the notice was seen; the others are dated from company statements, press reports or a
+  # news service. The verdict uses all 41, and the 21 alone are a check.
   reading:
     main_inputs: ["raw+vol", "std+vol"]
     min_f1_gap: 0.05           # a lead counts only if it is at least this large and the 95% interval
