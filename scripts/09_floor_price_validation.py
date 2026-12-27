@@ -56,7 +56,7 @@ groups = {"floor 1": in_period[0], "floor 2": in_period[1], "outside": ~(in_peri
 volatile = regime_mask(m, days, cfg["regimes"]["volatile_quantile"])
 r = m.ret.reindex(days)
 per = pd.DataFrame([{"group": k, "first": days[g][0].date(), "last": days[g][-1].date(), "days": int(g.sum()),
-                     "annual_volatility": r[g].std() * np.sqrt(252), "volatile_share": volatile[g].mean()} for k, g in groups.items()])
+                     "annual_volatility": r[g].std() * np.sqrt(245), "volatile_share": volatile[g].mean()} for k, g in groups.items()])
 per.round(4).to_csv(OUT / "periods.csv", index=False)
 flags = []
 for key in INPUTS:

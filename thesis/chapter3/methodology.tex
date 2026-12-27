@@ -50,7 +50,7 @@ Figure~\ref{fig:pipeline} shows the pipeline.
 \draw[arr] (transfer) -- (eval);
 \draw[arr] (labels) -- (eval);
 \end{tikzpicture}
-\caption{The pipeline. Raw returns and GARCH-standardized returns feed the same
+\caption[The pipeline.]{The pipeline. Raw returns and GARCH-standardized returns feed the same
 detector, and labels are fixed before any detector is scored on the test block.}
 \label{fig:pipeline}
 \end{figure}
@@ -72,7 +72,7 @@ first index used is the S\&P~500 (\texttt{\^{}GSPC}), daily, from January 2010 t
 kept. The FTSE~100, DAX and Nikkei~225 were added as transfer sources, and this list of four was final before any detector was scored on the DSE test block.
 
 Daily trading volume of the indices comes from the same place and is used as the second detector input. Yahoo Finance
-records a few days at about 1\% of their usual volume (16 and 17 March 2021 for the FTSE~100 and the DAX, 4 March 2024 for the
+records a few days at 1\% to 2\% of their usual volume (16 and 17 March 2021 for the FTSE~100 and the DAX, 4 March 2024 for the
 DAX), while genuine half-day sessions stay above 8\%. A day whose volume is more than 30 times above or below the median of the
 previous 20 days is therefore treated as missing. An index with volume missing on more than 2\% of its days is not used in
 detectors that read volume. All four source indices pass, with at most 0.4\% of days missing. The NIFTY~50 does not: it has no
@@ -92,8 +92,8 @@ from the DSE market summary pages. Both sources are accessed through the open-so
 2025, over 700 tickers) was identified as a second source for stocks but was not used. It has no previous-close field, so
 it cannot be used to detect corporate-action adjustments.
 
-The market index is the DSE Broad Index (DSEX), which starts on 28 January 2013. Before
-2013 the exchange published the DSE General Index (DGEN), which used a different method. The
+The market index is the DSE Broad Index (DSEX), which was introduced on 28 January 2013. Before
+that the exchange published the DSE General Index (DGEN), which used a different method. The
 two series are not spliced, so the DSE index sample begins in 2013.
 
 Intraday DSE data are not freely available; the only historical source found is a paid
@@ -105,8 +105,8 @@ earlier; the twentieth stock (LHBL) returned no data. The cut-off matches a know
 of \texttt{bdshare} versions before 1.2.10, which read only the new dsebd.org archive and
 return nothing for dates before it begins. Later versions fill the earlier dates from the
 old DSE site. A second pull, run with the corrected script on 3 December 2026, returned
-DSEX from its launch in late January 2013 to 2 December 2026: 3{,}302 trading days with a DSEX
-value. The rows before the launch, from 1 January 2013, carry only the older DGEN
+DSEX from its launch to 2 December 2026: 3{,}302 trading days with a DSEX
+value. The first value is dated 27 January 2013, one day before the official start. The earlier rows, from 1 January 2013, carry only the older DGEN
 index and are not used. Volume is present on every one of the 3{,}302 days. The longest break between trading days is 67 calendar days,
 and one daily move exceeds 10\%. The old site supplied index history but not stock history:
 the 19 stocks again returned only two years, 479 days from 3 December 2024. 
@@ -121,7 +121,7 @@ Section~\ref{sec:transfer-prelim}.
 Returns are daily log returns in percent, $r_t = 100\ln(P_t/P_{t-1})$. Scaling by 100 keeps
 the GARCH optimiser well conditioned.
 
-DSE prices need four corrections before returns are computed. The floor-price rule applies to the index. The bonus-share, price-limit and
+Four rules were written for DSE data. The floor-price rule applies to the index. The bonus-share, price-limit and
 liquidity rules were written for stocks, and no result in this thesis depends on them.
 
 \textbf{Floor prices.} The Bangladesh Securities and Exchange Commission (BSEC) imposed
@@ -146,11 +146,11 @@ series is scaled by the ratio of the two. This rule is an inference about how th
 \texttt{ycp} and has not been checked against known bonus dates.
 
 \textbf{Price limits.} Daily moves on the DSE are capped, at about $\pm 10\%$ for most of
-the sample, so returns are truncated. Days that close at a limit are flagged and are not
-treated as ordinary extreme returns.
+the sample, so stock returns are truncated. The rule flags days on which a stock closes at a limit and does not
+treat them as ordinary extreme returns.
 
 \textbf{Calendar and liquidity.} DSEX trading dates define the calendar. Missing days and
-zero-volume days are counted for each stock, and stocks are to be chosen by
+zero-volume days are counted for each stock, and stocks were to be chosen by
 median daily turnover.
 
 \section{Train, Validation and Test Splits}\label{sec:splits}
@@ -167,7 +167,7 @@ candidates that end training between 2017 and 2021 and give validation two or th
 The India experiment showed that a validation block much more volatile than the
 test block makes validation-based thresholds useless for raw inputs
 (Section~\ref{sec:transfer-prelim}). The candidate with the closest block volatilities was
-therefore taken: annualised volatility is 13.9\% in training, 13.0\% in validation and
+therefore taken: annualised volatility, at 245 trading days a year, is 13.9\% in training, 13.0\% in validation and
 12.3\% in test. This choice used the volatility of the test block, but no model, label or
 detector result. It was written into the configuration file before any model was fitted to
 DSE data.
@@ -509,12 +509,13 @@ The design prevents information from the evaluation period reaching any fitted c
 \section{Reproducibility}
 All settings, including split dates, model specifications and label thresholds, are kept in
 one configuration file (\texttt{config.yaml}) in the project repository. Seeds have three
-roles. The base seed, 42, is set for Python, NumPy and PyTorch at the start of every
-script and covers data handling. Anomaly injection uses 1042
-(Section~\ref{sec:injection}). Each deep model is trained once with each of the model
-seeds 0 to 4 (Section~\ref{sec:seeds}). The code is public at
-\url{https://github.com/smhasibul0/dse-anomaly-detection}, and package versions are pinned
-in its \texttt{requirements.txt}. Every result is logged with its seed and configuration.
+roles. The base seed, 42, is set for Python, NumPy and PyTorch at the start of the four scripts that fit
+the volatility models and run the detectors (\texttt{01} to \texttt{04}). Anomaly injection uses 1042 on the test block
+(Section~\ref{sec:injection}) and 2042 to 2061 for tuning. Each deep model and isolation forest is trained once with each of the model
+seeds 0 to 4 (Section~\ref{sec:seeds}). The tuning and checking scripts draw no other random numbers. The code is public at
+\url{https://github.com/smhasibul0/dse-anomaly-detection}, and its
+\texttt{requirements.txt} gives the lowest package versions the code accepts, not the exact ones used. The result files record the
+model seed of every run.
 
 \section{Ethical Considerations}
 The study uses public market prices only and no personal data. The DSE website terms and

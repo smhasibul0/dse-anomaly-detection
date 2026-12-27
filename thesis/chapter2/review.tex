@@ -16,8 +16,9 @@ this study.
 \section{Theoretical Background}\label{sec:lr-theory}
 
 \subsection{Volatility Clustering and GARCH-Family Models}
-Daily stock returns are close to uncorrelated, but their magnitude is not: large moves
-tend to follow large moves. Engle's ARCH model~\cite{engle1982autoregressive} captured this
+Daily returns of large stock markets are close to uncorrelated, but their magnitude is not: large moves
+tend to follow large moves. DSEX returns are an exception, because they are also correlated with the
+previous day's return (Section~\ref{sec:dse-vol}). Engle's ARCH model~\cite{engle1982autoregressive} captured this
 by letting the conditional variance depend on past squared innovations, and
 Bollerslev's GARCH model~\cite{bollerslev1986generalized} added a dependence on past
 conditional variance, which gives a parsimonious description of persistent volatility.
@@ -54,7 +55,7 @@ errors than either the econometric models or the networks alone. Koo and
 Kim~\cite{koo2022hybrid} combined GARCH-type inputs with a root-type transform of the
 volatility distribution before an LSTM, motivated by the observation that volatility is
 concentrated near zero, so a network trained on the raw distribution fits the common
-region and misses the tail. They report a 21\% reduction in RMSE over earlier LSTM-GARCH
+region and misses the tail. They report a 21\% lower RMSE than the average of existing LSTM-GARCH
 hybrids on S\&P~500 realized volatility.
 
 Both studies use GARCH output to improve a volatility forecast on a single index. Neither
@@ -69,8 +70,9 @@ bias GARCH parameter estimates and test statistics, and proposed a procedure to 
 correct them during estimation. Their work treats outliers as a nuisance for estimation
 rather than as targets. For this thesis it has two consequences. Labelling a day as
 anomalous from an extreme standardized residual is an established idea, and extreme days in
-the estimation window will distort the fitted model, which is one reason the volatility
-models here are estimated on the training block only.
+the estimation sample distort the fitted model. The models here are estimated on the training
+block only, so extreme days in the validation and test blocks cannot affect them, but those in
+the training block still can.
 
 \subsection{Volatility Studies of the Dhaka Stock Exchange}
 Siddikee and Begum~\cite{siddikee2016volatility} fitted GARCH(1,1) and ARCH models to the DSE
@@ -78,12 +80,13 @@ General Index (DGEN) from January 2002 to July 2013 and identified an episode of
 volatility between 2009 and 2012, peaking in the first half of 2011. They report that
 GARCH could not be applied in some years and used ARCH instead. Haque and
 Farzana~\cite{haque2021modeling} fitted long-memory models (FIGARCH, FIEGARCH, FIAPARCH and
-HYGARCH) to the DSEX and DSES indices and examined asymmetry through news impact curves.
+HYGARCH) to the DSEX and DSES indices and used news impact curves to check them for misspecification.
+They give their sample as July 2004 to December 2020, which starts before DSEX was introduced.
 
 Both studies are in-sample descriptions of DSE volatility. Neither evaluates models out of
 sample or addresses anomaly detection. Siddikee and Begum studied DGEN,
 the index that DSEX replaced in 2013, and their sample shares only about six months with
-the DSEX series used in this thesis, from 28 January to July 2013.
+the DSEX series used in this thesis, from late January to July 2013.
 
 \subsection{Anomaly Detection in Financial Markets}
 Two surveys frame the area. Ahmed et al.~\cite{ahmed2016survey} review anomaly detection
@@ -174,7 +177,7 @@ The review points to seven gaps.
     \cite{golmohammadi2015time}, and the shortage of public labelled data is a known
     obstacle~\cite{hilal2022financial}.
     \item The inflation caused by point adjustment has been measured on industrial and
-    operations benchmarks~\cite{kim2022towards,wu2023current} but not on financial data.
+    operations benchmarks~\cite{kim2022towards} but, among the studies reviewed, not on financial data.
     \item Large anomaly detection benchmarks contain no financial
     series~\cite{paparrizos2022tsb,schmidl2022anomaly}.
 \end{enumerate}
@@ -184,11 +187,11 @@ GARCH-standardized returns, analyses false alarms by volatility regime, evaluate
 data with time-based splits, transfers detectors from global indices to the DSE, and builds
 labels from three sources: known market events, extreme standardized residuals and injected
 anomalies. It addresses the sixth by reporting point-adjusted and unadjusted scores side by
-side.
+side. For the seventh it offers only a first step, a public list of labelled market events for one index.
 
 \section{Summary of Literature Review}
-GARCH-family models describe DSE volatility well in sample, and deep detectors work on
-sensor and operations data, but the two have not been combined for anomaly detection in
-stock markets, and nothing comparable exists for the DSE. Evaluation practice in the field
+GARCH-family models have been fitted to DSE volatility in sample, and deep detectors have been tested on
+sensor and operations data. No study reviewed here combines the two for anomaly detection in
+stock markets, and none covers the DSE. Evaluation practice in the field
 also overstates performance when point adjustment is used. Chapter~\ref{ch:method} describes
 the data, labels, models and evaluation protocol designed around these gaps.

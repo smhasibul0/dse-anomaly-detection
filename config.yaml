@@ -11,7 +11,7 @@ data:
   # Candidate transfer-source indices (developed markets). The final list is fixed with the
   # labelling rules, before any detector is trained (thesis Section 3.3.1).
   global_indices: ["^GSPC", "^FTSE", "^GDAXI", "^N225"]
-  # Fallback target market if the DSE pull fails the go/no-go test (Section 5.4).
+  # Fallback target market if the DSE pull fails the go/no-go test (thesis Section 3.3.2).
   fallback_index: "^NSEI"
 
 # Time-based splits only. Dates are inclusive end dates of each block.

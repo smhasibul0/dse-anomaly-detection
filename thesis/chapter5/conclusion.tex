@@ -21,8 +21,9 @@ the difference is the choice of dates. In the downloaded S\&P~500 data the valid
 too high for the calmer test years. The DSEX blocks were chosen to have similar volatility, so the raw-return threshold still fitted.
 This explanation was not tested.
 
-\textbf{RQ2: Can a detector trained on global indices be transferred to the DSE?} Yes: no loss could be measured. Without any retraining the
-network scored 0.541 on raw and 0.533 on standardized returns, against 0.515 and 0.537 when it was trained on the DSE. H2 asked for
+\textbf{RQ2: Can a detector trained on global indices be transferred to the DSE?} Yes, if it reads volume. Without any retraining the
+network with volume scored 0.541 on raw and 0.533 on standardized returns, against 0.515 and 0.537 when it was trained on the DSE. With raw returns
+alone the transferred network did worse, 0.396 against 0.483, and with standardized returns alone the two were level. H2 asked for
 more. The transferred network was expected to beat the simple detectors, and fine-tuning was expected to improve it. Neither happened,
 so H2 is not supported. The transferred network still needs DSE data for its scaling, volatility model and threshold, so the result does not
 cover a market with no history at all.
@@ -34,7 +35,8 @@ detector. It appeared for 24 of the 26 combinations, so H3 is not supported as w
 
 \section{What the Results Mean for the DSE}
 The test gives no reason to prefer the deep network. No version of it was clearly ahead of the simple detectors, and the highest score on injected
-anomalies, 0.595, came from the magnitude score, which adds the day's squared standardized return and squared volume input. This score needs a volatility model, two scaled
+anomalies, 0.595, came from the magnitude score, which adds the day's squared standardized return and squared volume input. By the area under the PA\%K curve the linear
+autoencoder on raw returns with volume is first instead. This score needs a volatility model, two scaled
 inputs and one threshold, and a flag can be explained by the return and volume of that day. Without injected anomalies it flagged 12 of the 940 test
 days, about three a year. Its first place was seen only on the test block, while the validation block had favoured the linear autoencoder. It should be
 confirmed on new data before anyone relies on it.
@@ -47,7 +49,8 @@ rather than a better detector on the index.
 \begin{enumerate}
     \item A controlled test of GARCH standardization as the input to a deep anomaly detector, with the network, data and seeds held fixed.
     \item The first out-of-sample test of a deep anomaly detector on the DSE among the work reviewed, with floor-price periods scored separately.
-    \item Evidence that a detector trained on four developed-market indices did as well on the DSE index as one trained on it.
+    \item Evidence that a detector of returns and volume trained on four developed-market indices did as well on the DSE index as one trained on it, and that
+    this did not hold for raw returns alone.
     \item A measurement of point adjustment on financial data, against both event-based and point-wise scores.
     \item A public list of 54 dated market events with sources and inclusion rules, together with the code and every detector's flagged test
     days. DSE prices are not included, because the terms of the DSE website have not been reviewed.
@@ -85,5 +88,5 @@ rather than a better detector on the index.
 \section{Concluding Remarks}
 The study began with the expectation that a deep network fed with volatility-adjusted returns would detect more abnormal days than the same network on raw
 returns, and more than simple rules. On the DSEX it did neither. Adjusting for volatility was still useful, because it about halved the false alarms on volatile
-days, and data from larger markets could replace local training data. For monitoring the index, the evidence supports starting with a simple score that can be
+days, and for a detector that reads volume, data from larger markets could replace local training data. For monitoring the index, the evidence supports starting with a simple score that can be
 explained and replacing it only with a model that beats it on unseen data.

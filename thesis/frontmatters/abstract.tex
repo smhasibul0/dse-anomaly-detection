@@ -16,8 +16,8 @@ none of them in the 2008 to 2009 crisis, against 54 days concentrated in crisis 
 on raw returns. All detectors were then run once on DSEX data from January 2023 to December 2026.
 On injected anomalies the autoencoder reached a mean event-based F1 of 0.54 on standardized returns and 0.52 on
 raw returns, no more than the spread between seeds, but standardization cut false alarms on volatile days from
-10.1\% to 5.3\%. An autoencoder trained only on four developed-market indices did as well on the DSE as one trained on
-DSE data, and fine-tuning added nothing measurable. No version of the network was clearly ahead of the simple detectors.
+10.1\% to 5.3\%. With volume as an input, an autoencoder trained only on four developed-market indices did as well on the DSE as one trained on
+DSE data; with raw returns alone it did worse. Fine-tuning added nothing measurable. No version of the network was clearly ahead of the simple detectors.
 The highest F1, 0.60, came from the sum of the day's squared standardized return and squared volume input. The autoencoders caught
 4 to 6 of 23 known market events, where chance would give fewer than one. Point-adjusted F1 exceeded
-event-based F1 for 24 of 26 detectors.
+event-based F1 for 24 of 26 combinations of detector and input.

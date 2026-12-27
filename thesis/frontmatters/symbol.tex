@@ -2,12 +2,13 @@
 \begin{tabular}{p{3.0cm}p{10.0cm}}
 
 $P_t$			&closing price (or index level) on trading day $t$;\\
-$r_t$			&daily log return, $r_t = \ln(P_t / P_{t-1})$;\\
-$\mu$			&conditional mean of the return;\\
-$\varepsilon_t$	&return innovation, $\varepsilon_t = r_t - \mu$;\\
+$r_t$			&daily log return in percent, $r_t = 100\ln(P_t / P_{t-1})$;\\
+$\mu$			&constant of the mean equation;\\
+$\phi$			&first-order autoregressive coefficient of the mean equation (DSEX only);\\
+$\varepsilon_t$	&return innovation, $r_t - \mu$, or $r_t - \mu - \phi r_{t-1}$ for DSEX;\\
 $\sigma_t^2$	&conditional variance of $r_t$ given information up to $t-1$;\\
 $z_t$			&GARCH-standardized residual, $z_t = \varepsilon_t / \sigma_t$;\\
-$\omega, \alpha, \beta$	&GARCH(1,1) constant, ARCH and GARCH coefficients;\\
+$\omega, \alpha, \beta$	&constant, ARCH and GARCH coefficients of the variance equations;\\
 $\gamma$		&leverage (asymmetry) coefficient in EGARCH and GJR models;\\
 $\nu$			&degrees of freedom of the Student-$t$ innovation distribution;\\
 $s_t$			&anomaly score assigned to day $t$ by a detector;\\

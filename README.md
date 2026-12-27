@@ -46,7 +46,7 @@ src/volume.py, src/baselines.py     volume input and volume anomalies; reference
 scripts/01_first_garch.py   first end-to-end GARCH run
 reports/              tables and figures written by scripts
 literature/literature_review.csv   shared reading table
-docs/                 seed policy, DSE data sources (and, next, the frozen labeling rules)
+docs/                 seed policy, DSE data sources, final labeling rules
 notebooks/00_colab_setup.ipynb   Colab entry point
 notebooks/01_colab_detector.ipynb  Colab: datasets to Drive, models and detector runs
 notebooks/            otherwise exploration only; anything reused moves to src/
@@ -59,7 +59,7 @@ notebooks/            otherwise exploration only; anything reused moves to src/
 3. Fits GARCH(1,1), EGARCH(1,1,1) and GJR-GARCH(1,1,1) with Student-t errors **on train only**.
 4. Runs the whole series through each model with the **training parameters frozen**, so val/test volatility never uses future data.
 5. Residual checks per block: Ljung-Box on z and z² (lags 10, 20), ARCH-LM (lag 10), Jarque-Bera.
-6. Picks the lowest-BIC model and flags days where |z| exceeds the fitted Student-t two-sided 0.2% cutoff. Compares with a naive raw-return z-score using the same tail probability.
+6. Picks the model with the validation rule in `config.yaml` (not by lowest BIC) and flags days where |z| exceeds the fitted Student-t two-sided 0.2% cutoff. Compares with a naive raw-return z-score using the same tail probability.
 
 Outputs land in `reports/first_garch/` and `data/processed/`.
 

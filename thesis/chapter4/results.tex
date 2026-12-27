@@ -46,7 +46,7 @@ GJR(1,1,1)    & $-5165.8$ & 10380.6 & 0.000 & 0.920 & 0.142    & 0.991 & 10.4 \\
 \hline
 \end{tabular}
 \end{center}
-\small Persistence is $\alpha+\beta$ for GARCH, $\beta$ for EGARCH and $\alpha+\beta+\gamma/2$ for GJR.
+\vspace{4pt}\small Persistence is $\alpha+\beta$ for GARCH, $\beta$ for EGARCH and $\alpha+\beta+\gamma/2$ for GJR.
 \end{table}
 
 \subsection{Residual Diagnostics}
@@ -76,14 +76,13 @@ GJR    & Train & 0.063 & 0.008 & 0.008 \\
 \end{table}
 
 On the training block all three models leave some volatility clustering in the residuals
-(p $< 0.01$ for $z^2$ and ARCH-LM). This is common in a sample that includes 2008, and a
-richer specification may remove it. The more important result is out of sample. EGARCH, the
+(p $< 0.01$ for $z^2$ and ARCH-LM). A richer specification might remove it. The more important result is out of sample. EGARCH, the
 model with the lowest training BIC, fails badly on the test block: its squared residuals are
 strongly autocorrelated (p $< 10^{-9}$). GJR passes on both validation and test, and plain
 GARCH fails on validation. Selecting the volatility model by training BIC alone would have
 chosen the model that generalises worst, so training BIC is not used for model selection in
 this thesis. The Jarque-Bera test rejects normality of the residuals for every
-model and block, which supports the Student-$t$ assumption.
+model and block, which is in line with the fat-tailed Student-$t$ innovations.
 
 \subsection{Statistical Labels}
 The volatility model for labels was chosen with the validation rule of
@@ -129,7 +128,7 @@ known market events as a separate label source.
 
 One result shows a limit of the frozen-parameter setup. Five of the 9 GJR flags fall in
 the 754 test days, where about 1.5 would be expected. In 2017 the filtered volatility fell
-below anything seen in the training period (Figure~\ref{fig:first-garch}, middle panel),
+to the lowest level of the training period and on some days slightly below it (Figure~\ref{fig:first-garch}, middle panel),
 so moderate moves produced large standardized residuals. A 1.8\% fall on 17 May 2017, for
 example, gave $z=-4.1$. The parameters,
 fixed at the end of 2012, do not adapt to this calmer regime. This is the leakage-safe
@@ -137,12 +136,12 @@ design behaving as intended, but it is why Section~\ref{sec:vol-model} compares 
 filter with rolling and expanding re-estimation before statistical labels are fixed.
 
 \subsection{Implications for the Main Experiments}
-The preliminary run supports three decisions. The volatility model is chosen on validation
+The preliminary run supports two decisions and one expectation. The volatility model is chosen on validation
 diagnostics with a fixed rule, which picked GJR here. The frozen-parameter filter is
-compared with rolling and expanding re-estimation before statistical labels are fixed. Volatility standardization changes which days are
+compared with rolling and expanding re-estimation before statistical labels are fixed. The expectation is that volatility standardization changes which days are
 flagged, moving flags away from crisis periods towards days that were unusual for their own
 period, which is the effect the autoencoder comparison tests. All three were
-repeated on DSE data (Sections~\ref{sec:dse-vol} and~\ref{sec:main}).
+taken up again on DSE data (Sections~\ref{sec:dse-vol} and~\ref{sec:main}).
 
 \section{Preliminary Results: Detector Pipeline Check}\label{sec:pipeline}
 This section reports a first run of the detectors on the same S\&P~500 data, with anomalies
@@ -190,7 +189,7 @@ LSTM-AE (standardized) & 0.521 (0.033) & 0.246 (0.029) & 0.578 (0.096) & 0.317 (
 \hline
 \end{tabular}
 \end{center}
-\small Mean over seeds 0 to 4, standard deviation in brackets. Flags is the number of
+\vspace{4pt}\small Mean over seeds 0 to 4, standard deviation in brackets. Flags is the number of
 flagged test days.
 \end{table}
 
@@ -246,7 +245,7 @@ LSTM-AE (standardized)     & 1.9\% & 5.9\%  & 0.53 & 0.80 \\
 \hline
 \end{tabular}
 \end{center}
-\small Means over seeds 0 to 4 for the three detectors with a random component. Numbers in
+\vspace{4pt}\small Means over seeds 0 to 4 for the three detectors with a random component. Numbers in
 brackets are events per regime.
 \end{table}
 
@@ -257,16 +256,19 @@ against 0.33). This is the pattern H1 predicts. The raw-input model's perfect re
 volatile regime covers only three events, and it comes with the highest false-alarm rate.
 
 \subsection{Evaluation Gap and Limits of the Check}
-Point adjustment raised every detector's score. For the standardized-input autoencoder,
+Point adjustment raised every detector's point-wise score. For the standardized-input autoencoder,
 F1-PA was 0.58 against a point-wise $F_1$ of 0.25; for the raw-input model it was 0.39 against
-0.20. This is the gap that H3 concerns, here on multi-day injected events.
+0.20. H3 compares F1-PA with event-based $F_1$ instead, and there the picture is mixed. F1-PA was above event-based $F_1$ for the
+two autoencoders (0.58 against 0.52 and 0.39 against 0.38), about equal for the isolation forest and well below it for
+the threshold rules (0.31 against 0.46 and 0.29 against 0.48). Event-based $F_1$ counts every event once, whereas F1-PA counts
+days, so missing a long event costs more under F1-PA.
 
 The check has clear limits. It uses one market, one draw of injected anomalies and 18
 events. Window length and network size were not tuned, and nine of the ten autoencoder runs
 stopped at the 100-epoch limit rather than by early stopping. The validation loss used for early stopping kept
 falling in longer runs, so a different criterion for choosing these settings was needed
-before the DSE experiments (Section~\ref{sec:tuning}). Level shifts of this size were close to undetectable for all
-methods. The comparison is therefore evidence that the pipeline works and that the
+before the DSE experiments (Section~\ref{sec:tuning}). Recall by type was examined for one seed of the two autoencoders only, and
+level shifts of this size were almost never found there. The comparison is therefore evidence that the pipeline works and that the
 expected effect of standardization can appear. It is not evidence for H1.
 
 \section{Preliminary Results: Downloaded Indices and Transfer to India}\label{sec:transfer-prelim}
@@ -334,7 +336,7 @@ Target-only    & standardized & 0.530 (0.069) & 0.194 (0.028) & 0.513 (0.175) & 
 \hline
 \end{tabular}
 \end{center}
-\small Mean over seeds 0 to 4, standard deviation in brackets. Sources: S\&P~500, FTSE~100, DAX
+\vspace{4pt}\small Mean over seeds 0 to 4, standard deviation in brackets. Sources: S\&P~500, FTSE~100, DAX
 and Nikkei~225. Each threshold rule was run once.
 \end{table}
 
@@ -356,8 +358,8 @@ The simplest detector did best. A fixed cut-off on raw returns, scaled by the tr
 standard deviation, reached an event-based $F_1$ of 0.70 on the NIFTY~50 and 0.55 on the
 S\&P~500, ahead of every autoencoder. Its threshold comes from the training block and a fixed
 tail probability, not from validation scores, so the volatile validation period did not affect
-it. The autoencoders must at least match this rule once their settings are tuned, or the
-thesis must report that they do not.
+it. The tuned autoencoders therefore had to be compared with this rule on the DSE. There the versions that read
+volume did score above it (Table~\ref{tab:main-injected}).
 
 The regime split says little here. In the NIFTY~50 test block only 123 of 987 days were
 volatile by the training-block cut-off, and only 2 of the 18 events fell in them.
@@ -366,7 +368,7 @@ volatile by the training-block cut-off, and only 2 of the 18 events fell in them
 India was the fallback market, not the main target. Each result rests on one draw of 18 injected
 anomalies. The autoencoders are untuned, and the standardized-input models stopped at the
 100-epoch limit in most runs. The raw-input failure depends on the choice of validation
-years; a different split could reduce it, and the thesis will report it as a property of
+years, and a different split could reduce it. It is a property of
 threshold calibration rather than of the raw-input network itself.
 
 \section{DSE Split Dates and Volatility Model}\label{sec:dse-vol}
@@ -381,8 +383,8 @@ Section~\ref{sec:vol-model}. The variance equations are not the problem: on vali
 smallest Ljung-Box p-value for $z_t^2$ is above 0.5 for all three. The failure is in $z_t$
 itself, where the 10-lag test gives p-values of about 0.001 on validation and below
 $10^{-26}$ on training. DSEX returns are partly predictable from the previous day. Their
-first-order autocorrelation is 0.14 in training and 0.11 in validation, and between 0.12 and
-0.26 in every year from 2014 to 2020.
+first-order autocorrelation is 0.14 in training and 0.11 in validation. It lies between 0.12 and
+0.26 in every year from 2014 to 2020, and only in 2013 is it close to zero ($-0.01$).
 
 The rule was written with a constant mean in mind, so the mean equation was changed after
 this failure was seen. Table~\ref{tab:dse-mean} compares autoregressive means of order 0
@@ -409,14 +411,15 @@ AR lags & BIC & p & BIC & p & BIC & p \\
 \hline
 \end{tabular}
 \end{center}
-\small All rows are fitted on the same observations, so BIC values are comparable.
+\vspace{4pt}\small All rows are fitted on the same observations, so BIC values are comparable.
 \end{table}
 
 \subsection{Model Choice}
 With the AR(1) mean, EGARCH and GJR pass on validation, with smallest p-values of 0.100 and
 0.091, and GARCH narrowly fails at 0.048. EGARCH is therefore chosen. It also has the lowest
-training BIC (4048.9, against 4065.7 for GJR and 4077.3 for GARCH). The margin over GJR is
-small. EGARCH won on training BIC for the S\&P~500 as well and then failed on its test block
+training BIC (4048.9, against 4065.7 for GJR and 4077.3 for GARCH). These values are about 10 points higher than in
+Table~\ref{tab:dse-mean} because the final fits do not drop the first five returns, which the table does to compare lags on equal terms.
+The margin over GJR on validation is small. EGARCH won on training BIC for the S\&P~500 as well and then failed on its test block
 (Section~\ref{sec:prelim}), so the DSE choice was checked once on the test block, after the detectors had been run. There EGARCH passed
 every test, with a smallest p-value of 0.238, while GARCH and GJR both failed the 20-lag test on $z_t^2$ (p = 0.004 and 0.001). The choice
 made on validation data held.
@@ -424,8 +427,8 @@ made on validation data held.
 In the chosen model $\beta$ is 0.943, $\gamma$ is $-0.072$ and $\nu$ is 11.7. The negative
 $\gamma$ means that falls raise volatility more than rises, as on the S\&P~500, where the
 estimate was $-0.137$. The AR(1) mean does not remove all the autocorrelation in training: the 10-lag
-test on $z_t$ still rejects there (p $< 10^{-6}$). At least four or five lags are needed
-before that value rises towards 0.05, and BIC does not support them.
+test on $z_t$ still rejects there (p $< 10^{-6}$). Five lags are needed
+before that value passes 0.05, and BIC does not support them.
 
 \subsection{Frozen Parameters Are Kept}
 Table~\ref{tab:dse-refit} compares the frozen EGARCH filter with quarterly re-estimation on the
@@ -447,7 +450,7 @@ Rolling   & 0.096 & 1.000 & $-1.1279$ & 0.91 \\
 \hline
 \end{tabular}
 \end{center}
-\small DM p-value: one-sided Diebold-Mariano test that the scheme has a higher log score than the
+\vspace{4pt}\small DM p-value: one-sided Diebold-Mariano test that the scheme has a higher log score than the
 frozen filter.
 \end{table}
 
@@ -510,7 +513,7 @@ Window & Hidden & Event $F_1$ & Loss & Event $F_1$ & Loss \\
 \hline
 \end{tabular}
 \end{center}
-\small Mean over five model seeds, each averaged over 20 injected copies; standard deviation over
+\vspace{4pt}\small Mean over five model seeds, each averaged over 20 injected copies; standard deviation over
 seeds in brackets. Loss is the lowest validation reconstruction loss.
 \end{table}
 
@@ -545,7 +548,7 @@ Autoencoder, 16 units & 0.458 & 0.47 & 25\% & 0.470 & 0.34 & 24\% \\
 \hline
 \end{tabular}
 \end{center}
-\small Corr.: Spearman correlation between the detector's validation scores and the magnitude score.
+\vspace{4pt}\small Corr.: Spearman correlation between the detector's validation scores and the magnitude score.
 Rec.: share of the squared validation input that the network reconstructs.
 \end{table}
 
@@ -558,8 +561,8 @@ smallest one.
 
 A likely reason is the input. A single series of daily returns has little structure beyond its
 volatility and weak autocorrelation, and the volatility model removes most of both, so there is not
-much for an autoencoder to learn. This is a risk to the design. If it holds on the test block, any
-gain on the DSE comes from the volatility model rather than from the deep network, and the thesis will say so.
+much for an autoencoder to learn. This was a risk to the design: if it also held on the test block, any
+gain on the DSE would come from the volatility model rather than from the deep network.
 Two changes followed. The magnitude score became one of the baselines, and the network was given a second input.
 
 \subsection{Adding Volume as a Second Input}
@@ -597,7 +600,7 @@ Window & Hidden & LSTM & Linear & LSTM & Linear \\
 \hline
 \end{tabular}
 \end{center}
-\small LSTM: mean over five model seeds, standard deviation in brackets. Linear: linear autoencoder with as many
+\vspace{4pt}\small LSTM: mean over five model seeds, standard deviation in brackets. Linear: linear autoencoder with as many
 components as the network has hidden units; it has no random part. All values are averages over the same 20 injected copies.
 \end{table}
 
@@ -634,8 +637,9 @@ Standardized, volume & Magnitude score & 0.591 & 0.430 & 0.766 \\
 \hline
 \end{tabular}
 \end{center}
-\small Means over 20 injected copies and, for the LSTM, five model seeds. Of the 180 injected events, 91 also raise volume.
-All LSTM runs here have the 300-epoch limit.
+\vspace{4pt}\small Means over 20 injected copies and, for the LSTM, five model seeds. Of the 180 injected events, 91 also raise volume.
+Recall is averaged over copies, which hold three to six events of each kind, so the two columns need not average to the overall recall in
+Table~\ref{tab:floor-val}. All LSTM runs here have the 300-epoch limit.
 \end{table}
 
 On standardized returns alone the network does pass the rule, at 0.565 against 0.550 and 0.532. This result is fragile. The rule
@@ -645,8 +649,8 @@ autoencoder in 11 and of the magnitude score in 12, little more than half.
 Volume helps in the way expected. The network's recall for events that raise volume goes from 0.55 to 0.83 on
 raw returns and from 0.62 to 0.85 on standardized returns. For events that change price only it falls slightly, from 0.52 to
 0.50 and from 0.53 to 0.49. The gain follows from the design of the injected events, so it
-shows that the detectors use volume, not that volume marks real anomalies on the DSE. That has to be tested on known market
-events.
+shows that the detectors use volume, not that volume marks real anomalies on the DSE. Known market events are the
+test of that (Sections~\ref{sec:real-val} and~\ref{sec:main}).
 
 Standardization does not help once volume is included. The network scores 0.593 on standardized returns with volume and
 0.615 on raw returns with volume, and the other two detectors show the same order. The validation years contain nothing like
@@ -654,7 +658,7 @@ March 2020, however, so this block says little about false alarms in turbulent p
 
 Three points follow for the main experiments. The settings stay at a 20-day window and 2 hidden units, with both inputs. The linear
 autoencoder is a full competitor and goes through the same evaluation as the network. If the test block
-repeats this pattern, the thesis will conclude that a deep network is not needed for this task on daily index data. The
+repeated this pattern, a deep network would not be needed for this task on daily index data. The
 settings were not searched further after this result, because continuing until the network wins would make the comparison
 meaningless.
 
@@ -689,7 +693,7 @@ Standardized, volume & Magnitude score & 0.591 & 0.694 & 0.60 & 0.87 & 0.59 & 0.
 \hline
 \end{tabular}
 \end{center}
-\small Means over 20 injected copies and, for the LSTM, five model seeds. A copy has nine events, of which three to six
+\vspace{4pt}\small Means over 20 injected copies and, for the LSTM, five model seeds. A copy has nine events, of which three to six
 are inside floor-price periods, so scores of single copies are coarse.
 \end{table}
 
@@ -699,8 +703,8 @@ about five clean days, mostly the same ones in every copy. For the magnitude sco
 counted, four or five of the five lie in floor-price periods, although these periods hold 45\% of the validation days.
 
 The reason is probably turbulence rather than frozen prices. From January to June 2021 the DSEX had an annualised volatility of
-17.5\%, against 12.4\% outside floor-price days, and more than half of its days were volatile by the definition
-of Section~\ref{sec:seeds}. From August to December 2022 it was 9.4\%. The floor-price year in the test block is
+17.3\%, against 12.2\% outside floor-price days, and more than half of its days were volatile by the definition
+of Section~\ref{sec:seeds}. From August to December 2022 it was 9.3\%. The floor-price year in the test block is
 different again, with a volatility of 3.2\% in 2023 (Section~\ref{sec:splits}). The validation result therefore does not say what
 to expect there.
 
@@ -722,7 +726,7 @@ days. The event list was still a draft, so only totals were looked at, not which
 The threshold is set on this same block, so each detector flags five days there apart from the two threshold rules, which flag three and two.
 
 \begin{table}[H]
-\caption{Known events caught in the DSEX validation block, out of 9 (draft list, five flagged days per detector).}
+\caption{Known events caught in the DSEX validation block, out of 9 (draft list).}
 \label{tab:real-val}
 \begin{center}
 \small
@@ -738,7 +742,7 @@ LSTM autoencoder & 3 & 2 & 1 & 0.6 \\
 \hline
 \end{tabular}
 \end{center}
-\small Expected by chance: 0.1 to 0.2 events in every cell. Isolation forest and LSTM: mean over five seeds.
+\vspace{4pt}\small Each detector flags five days, except the threshold rules (three and two). Expected by chance: 0.1 to 0.2 events in every cell. Isolation forest and LSTM: mean over five seeds.
 \end{table}
 
 Most detectors catch one to three events where chance would give about 0.2, and the isolation forest catches none. With
@@ -817,47 +821,54 @@ was changed after the run and no seed was dropped.
 \caption[DSE test block: scores on injected anomalies.]{DSE test block: scores on 18 injected anomalies.}
 \label{tab:main-injected}
 \begin{center}
-\small\setlength{\tabcolsep}{4pt}
-\begin{tabular}{llcccrr}
+\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llccccrr}
 \hline
-Detector & Input & Event $F_1$ & Point $F_1$ & F1-PA & Flags & Volatile (\%) \\
+Detector & Input & Event $F_1$ & Point $F_1$ & F1-PA & PA\%K & Flags & Volatile (\%) \\
 \hline
-Threshold rule     & raw          & 0.408         & 0.229 & 0.595 & 22 & 5.1 \\
-Threshold rule     & standardized & 0.444         & 0.145 & 0.429 & 9  & 0.5 \\
+Threshold rule     & raw          & 0.408         & 0.229 & 0.595 & 0.332 & 22 & 5.1 \\
+Threshold rule     & standardized & 0.444         & 0.145 & 0.429 & 0.187 & 9  & 0.5 \\
 \hline
-Magnitude score    & raw, volume  & 0.481         & 0.357 & 0.585 & 38 & 6.6 \\
-Linear autoencoder & raw, volume  & 0.552         & 0.357 & 0.641 & 55 & 11.6 \\
-Isolation forest   & raw, volume  & 0.187 (0.010) & 0.142 & 0.240 & 53 & 15.6 \\
-LSTM, DSE only     & raw, volume  & 0.515 (0.038) & 0.334 & 0.594 & 52 & 10.1 \\
-LSTM, zero-shot    & raw, volume  & 0.541 (0.009) & 0.309 & 0.637 & 40 & 8.2 \\
-LSTM, fine-tuned   & raw, volume  & 0.565 (0.022) & 0.352 & 0.639 & 55 & 11.2 \\
+Magnitude score    & raw, volume  & 0.481         & 0.357 & 0.585 & 0.453 & 38 & 6.6 \\
+Linear autoencoder & raw, volume  & 0.552         & 0.357 & 0.641 & 0.462 & 55 & 11.6 \\
+Isolation forest   & raw, volume  & 0.187 (0.010) & 0.142 & 0.240 & 0.185 & 53 & 15.6 \\
+LSTM, DSE only     & raw, volume  & 0.515 (0.038) & 0.334 & 0.594 & 0.432 & 52 & 10.1 \\
+LSTM, zero-shot    & raw, volume  & 0.541 (0.009) & 0.309 & 0.637 & 0.418 & 40 & 8.2 \\
+LSTM, fine-tuned   & raw, volume  & 0.565 (0.022) & 0.352 & 0.639 & 0.453 & 55 & 11.2 \\
 \hline
-Magnitude score    & stand., volume & 0.595         & 0.286 & 0.718 & 24 & 1.5 \\
-Linear autoencoder & stand., volume & 0.515         & 0.265 & 0.590 & 39 & 5.6 \\
-Isolation forest   & stand., volume & 0.161 (0.037) & 0.077 & 0.230 & 39 & 11.5 \\
-LSTM, DSE only     & stand., volume & 0.537 (0.032) & 0.281 & 0.601 & 38 & 5.3 \\
-LSTM, zero-shot    & stand., volume & 0.533 (0.026) & 0.239 & 0.600 & 35 & 5.2 \\
-LSTM, fine-tuned   & stand., volume & 0.523 (0.016) & 0.263 & 0.585 & 40 & 6.4 \\
+Magnitude score    & stand., volume & 0.595         & 0.286 & 0.718 & 0.387 & 24 & 1.5 \\
+Linear autoencoder & stand., volume & 0.515         & 0.265 & 0.590 & 0.359 & 39 & 5.6 \\
+Isolation forest   & stand., volume & 0.161 (0.037) & 0.077 & 0.230 & 0.120 & 39 & 11.5 \\
+LSTM, DSE only     & stand., volume & 0.537 (0.032) & 0.281 & 0.601 & 0.378 & 38 & 5.3 \\
+LSTM, zero-shot    & stand., volume & 0.533 (0.026) & 0.239 & 0.600 & 0.325 & 35 & 5.2 \\
+LSTM, fine-tuned   & stand., volume & 0.523 (0.016) & 0.263 & 0.585 & 0.356 & 40 & 6.4 \\
 \hline
 \end{tabular}
 \end{center}
-\small Isolation forest and LSTM: mean over seeds 0 to 4, standard deviation of event $F_1$ in brackets. Volatile: share of the normal
-volatile days that were flagged.
+\vspace{4pt}\small Isolation forest and LSTM: mean over seeds 0 to 4, standard deviation of event $F_1$ in brackets. PA\%K: area under the
+$F_1$-versus-$K$ curve. Volatile: share of the normal volatile days that were flagged.
 \end{table}
 
 \textbf{Raw against standardized returns.} The DSE-only autoencoder scored 0.537 on standardized returns and 0.515 on raw returns
 (Table~\ref{tab:main-injected}). The difference of 0.022 is as large as its standard error, so standardization did not improve
 event-based $F_1$. It did change where the false alarms fall. On volatile days the standardized version flagged 5.3\% of normal days and the raw
-version 10.1\%, and the other detectors show the same drop. On calm days the order is reversed but the gap is small, 2.2\% against 1.8\%.
+version 10.1\%. That is about 10 against 20 of the 198 normal volatile days, a difference of 4.8 percentage points with a standard error of 0.7 over seeds, and every
+standardized run raised fewer false alarms than any raw run. The other detectors show the same drop. On calm days the order is reversed but the gap is small, 2.2\% against 1.8\%.
 
 \textbf{The network against simple detectors.} No LSTM leads the best simple detector on either input. On raw returns with volume the
 DSE-only network is 0.037 behind the linear autoencoder, which is below the 0.05 limit. On standardized returns with volume it is 0.058 behind the
-magnitude score, which counts as a lead for the magnitude score. That score has no parameters to train beyond the scale of each input: it adds the
+magnitude score, which counts as a lead for the magnitude score. Apart from the volatility model, that score fits nothing but the scale of each input: it adds the
 squared standardized return and the squared volume input of the day. It has the highest event-based $F_1$ in the table, 0.595. The validation results of
 Section~\ref{sec:tuning-results} had pointed the same way.
 
 \textbf{Volume.} The detectors with volume found the events that also move volume far more often. The DSE-only network on raw returns found 80\% of
 them, against 44\% without volume. On events that move only the price the two versions found 38\% and 42\%.
+On known events the gain is small. The DSE-only network caught 4.8 of 23 with volume and 4.0 without it on raw returns, and 5.4 and 4.0 on
+standardized returns, which is below the limit of three events.
+
+\textbf{Recall by regime.} Of the 18 injected events, 5 begin on calm days, 7 on volatile days and 6 on floor-price days. The DSE-only network
+with volume found 60\%, 80\% and 33\% of them on raw returns and 72\%, 69\% and 40\% on standardized returns. Each difference between the two
+inputs is worth less than one event.
 
 \subsection{Transfer from Global Indices}
 The zero-shot autoencoder, trained on the S\&P~500, FTSE~100, DAX and Nikkei~225 only, scored 0.541 on raw and 0.533 on standardized returns with
@@ -865,9 +876,14 @@ volume. The same network trained on the DSE scored 0.515 and 0.537. A detector t
 them, as in the India experiment of Section~\ref{sec:transfer-prelim}. This comparison was not one of the three hypotheses, and its threshold and scaling still come
 from DSE data.
 
+The match depends on volume. On raw returns alone the zero-shot network scored 0.396 and the DSE-only network 0.483. The gap of 0.087 (standard error
+0.037) would count as a loss under the rule of Section~\ref{sec:reading}, and four of the five source-trained seeds scored no higher than 0.447, the lowest DSE-only
+score. On standardized returns alone the two are level, 0.465 against 0.479.
+
 H2 asks for more, and does not hold. Against the best simple detector the zero-shot network is 0.011 behind on raw returns, which is no
 difference, and 0.062 behind on standardized returns, which is a lead for the magnitude score. Fine-tuning changed the score by
-$+0.024$ and $-0.010$, both within the limits.
+$+0.024$ and $-0.010$, both within the limits. Compared with the DSE-only network, which was not a pre-set comparison, the fine-tuned one is
+ahead by 0.050 on raw returns with volume, which just reaches the limit, and behind by 0.014 on standardized returns with volume.
 
 Standardization did not bring the markets closer together. The Kolmogorov-Smirnov distance between the pooled source inputs and the DSEX inputs is
 0.029 for raw and for standardized returns, and the Wasserstein distance is 0.070 and 0.076. The expectation of
@@ -904,7 +920,7 @@ LSTM, fine-tuned           & 21 & 4.4 & 0.8 & 16 & 5.8 & 0.6 \\
 \hline
 \end{tabular}
 \end{center}
-\small Clean series, without injected anomalies. Isolation forest and LSTM: mean over five seeds. Chance: mean over all shifts of the flags.
+\vspace{4pt}\small Clean series, without injected anomalies. Isolation forest and LSTM: mean over five seeds. Chance: mean over all shifts of the flags.
 \end{table}
 
 Except for the isolation forest, every detector caught clearly more known events than chance would give (Table~\ref{tab:main-known}). At most 1.3\% of the shifts caught as
@@ -916,8 +932,8 @@ median of 0.7\%, and the largest standardized residual in any of them was 2.1. F
 that reads only index returns and volume cannot see an event to which the index did not react.
 
 The seven are the floor-price orders of March 2023 and January 2024, the July 2024 curfew, the change of government in August 2024, the February 2026
-election, and the start of the war between the US and Iran and its April 2026 ceasefire. Two of them show what standardization does. When
-floor prices were lifted on 21 January 2024 the index fell by 1.5\%, a size reached on about one test day in twenty, but after 18 months of calm the
+election, and the start of the war between the US and Iran and its April 2026 ceasefire. Two of them show what standardization does. On
+21 January 2024, the first trading day after floor prices were lifted for most stocks, the index fell by 1.5\%. A move of that size is reached on about one test day in twenty, but after almost 18 months of calm the
 standardized residual was $-5.0$. Only the detectors on standardized returns flagged it. On 8 April 2026 the index rose by 3.1\% in an already volatile
 period, a residual of 2.4, and only detectors on raw returns flagged it.
 
@@ -930,6 +946,9 @@ Point-adjusted $F_1$ is higher than event-based $F_1$ for 24 of the 26 combinati
 threshold rule on standardized returns (0.429 against 0.444) and the isolation forest on raw returns (0.214 against 0.242). H3 asked for every detector and so does not hold as written, although the
 direction is as expected. Against point-wise $F_1$ the inflation is much larger, 0.30 on average. The ranking of detectors changes in part, with a rank
 correlation of 0.75 between the two scores, but the magnitude score on standardized returns with volume is first on both.
+The area under the PA\%K curve lies between the point-wise and the point-adjusted score for all 26 combinations. By that measure the linear
+autoencoder on raw returns with volume is first (0.462), and the magnitude score on standardized returns with volume (0.387) is behind every detector
+on raw returns with volume except the isolation forest. Which detector looks best therefore depends on the metric.
 
 \subsection{The Hypotheses}
 
@@ -951,7 +970,7 @@ H2: fine-tuned vs zero-shot & raw        & $+0.024$ (0.011) & no difference & $+
 \hline
 \end{tabular}
 \end{center}
-\small SE: standard error of the difference over model seeds. Known events: difference in events caught beyond chance. Simple: the best of the four simple
+\vspace{4pt}\small SE: standard error of the difference over model seeds. Known events: difference in events caught beyond chance. Simple: the best of the four simple
 detectors on that input and label source.
 \end{table}
 
@@ -959,9 +978,14 @@ detectors on that input and label source.
 hypothesis does hold: false alarms on volatile days were about half as frequent.
 
 \textbf{H2 is not supported.} Neither transfer without retraining nor fine-tuning beat the simple detectors or each other. What the data do show is that training on
-global indices cost nothing compared with training on the DSE.
+global indices cost nothing compared with training on the DSE when the network reads volume, and did cost something on raw returns alone.
 
 \textbf{H3 is not supported as written}, because it fails for 2 of 26 combinations.
+
+\textbf{Returns alone.} The second comparison, without volume, gives the same verdicts on all days. For H1 the DSE-only network scored 0.479 on standardized and 0.483 on raw
+returns, with false-alarm rates on volatile days of 1.5\% and 6.1\%. For H2 the zero-shot network is behind the linear autoencoder by 0.104 on raw returns,
+which counts as a lead for the linear autoencoder, and by just under 0.050 on standardized returns, which does not. Fine-tuning adds 0.035 and 0.045, both within two standard errors. No
+difference on known events reaches three.
 
 Without the floor-price days the first two verdicts are the same. Scores rise a little for most detectors, and the zero-shot network on raw returns with
 volume reaches 0.609 against 0.586 for the linear autoencoder, still inside the 0.05 limit. With returns alone and no floor-price days, raw returns lead standardized ones on
@@ -971,14 +995,15 @@ injected events (0.543 against 0.412), so the evidence against the first half of
 The standard errors cover the training seeds only. The test rests on one set of 18 injected events and 23 known ones, and one more or one
 fewer injected event caught changes recall by 0.06. A small real advantage of any detector could not be seen with a block of this size. H2 compares the network with the best of four simple
 detectors, and the best was picked on the same data, which favours the simple side slightly. The network is very small, because the tuning rule chose 2 hidden units, and 4 of the 10 DSE-only runs with volume
-stopped at the limit of 300 epochs, so a larger or longer trained network is not ruled out. The known-event list was drafted and checked by
+stopped at the limit of 300 epochs, so a larger or longer trained network is not ruled out. The injected anomalies are sized in multiples of the EGARCH volatility, which is also the scale of the standardized input. If this favours
+either input, it is the standardized one, which was not ahead even so. The known-event list was drafted and checked by
 the same AI assistant (Section~\ref{sec:labels}). All results are for the index; no single stock has been tested.
 
 \section{Summary of the Chapter}
 The preliminary runs confirmed that the pipeline works end to end. The volatility run led
-to three design decisions: choose the volatility model on validation diagnostics with a
-fixed rule, test re-estimation of it before labels are fixed, and expect volatility
-standardization to move flags away from crisis periods. The detector check showed the
+to two design decisions, to choose the volatility model on validation diagnostics with a
+fixed rule and to test re-estimation of it before labels are fixed. It also gave reason to expect that volatility
+standardization moves flags away from crisis periods. The detector check showed the
 standardized-input autoencoder ahead of the raw-input one, with fewer false alarms in
 volatile periods, and showed that validation reconstruction loss cannot be used on its own
 to choose the autoencoder's settings. On downloaded data with 2019 to 2021 as the validation
@@ -992,5 +1017,5 @@ trading volume as a second input all detectors improved, but a linear autoencode
 scored higher than the LSTM on validation data. All detectors scored higher once floor-price days were left out,
 a result that rests on about five flagged days. On the DSE test block the autoencoder did not detect more events with
 standardized returns than with raw ones, but it raised about half as many false alarms on volatile days. Trained on global indices alone it did as
-well as when trained on the DSE. No version of it was clearly ahead of the simple detectors, and the highest score came from the sum of the day's squared
+well as when trained on the DSE if it read volume, and worse on raw returns alone. No version of it was clearly ahead of the simple detectors, and the highest score came from the sum of the day's squared
 standardized return and squared volume input. Known market events were caught more often than chance would give, but most of them moved the index too little to be found.
