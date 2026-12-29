@@ -1,4 +1,4 @@
-"""Does the autoencoder do more than measure how large a day's input is? (thesis Section 4.6)
+"""Does the autoencoder do more than measure how large a day's input is? (thesis Section 4.4)
 
 An autoencoder that always outputs zero scores day t by x_t^2. This script compares each
 network size at the chosen window with that magnitude score, on the same DSEX validation

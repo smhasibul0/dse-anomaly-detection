@@ -1,4 +1,4 @@
-"""Figure for thesis Section 4.9: every detector on the test days of 20 stocks, from the saved results only.
+"""Figure for thesis Section 4.7: every detector on the test days of 20 stocks, from the saved results only.
 
     python scripts/17_stock_test_figure.py [test|dry]   # writes reports/stocks/<step>/stock_test.png,
                                                         # and for the test a copy in thesis/chapter4/figures/

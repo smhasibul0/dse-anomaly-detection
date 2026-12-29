@@ -1,4 +1,4 @@
-"""Apply the reading rules of thesis Section 4.7 to the saved results of the DSE test run.
+"""Apply the reading rules of thesis Section 4.5 to the saved results of the DSE test run.
 
 Reads only the CSV files that scripts/03_transfer.py wrote to reports/transfer/DSEX/. Nothing is
 trained or scored again. The rules are in config.yaml under test_reading, fixed before the run.

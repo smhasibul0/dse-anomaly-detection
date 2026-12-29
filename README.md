@@ -39,15 +39,17 @@ scripts/08_event_labels.py    known-event list to labelled trading days (dates o
 scripts/09_floor_price_validation.py  validation scores with and without floor-price days
 labels/                       known events, events left out, labelled days; DSE notices on single stocks; rules in docs/labeling_rules.md
 scripts/10_real_labels_validation.py  scoring against known events and statistical labels, checked on validation
-scripts/11_read_dse_test.py   pre-set comparisons on the saved DSE test results (thesis Section 4.8)
+scripts/11_read_dse_test.py   pre-set comparisons on the saved DSE test results (thesis Section 4.6)
 scripts/12_dse_test_figure.py figure of the DSE test results
 scripts/14_stock_data_check.py  quality of the stock dataset (Mendeley, version 4) and its bonus issues
 src/stocks.py                 load that dataset, find bonus issues, correct raw closes
 scripts/15_stock_test.py      second test on 20 stocks: tune (validation), dry (validation), test (once; refuses to run again)
-scripts/16_read_stock_test.py pre-set comparisons, intervals over stocks and DSE notices (thesis Section 4.9)
+scripts/16_read_stock_test.py pre-set comparisons, intervals over stocks and DSE notices (thesis Section 4.7)
 scripts/17_stock_test_figure.py  figure of the stock test
+scripts/18_interval_check.py  wider error ranges for both tests from the saved flags (thesis Section 4.8)
 src/panel.py                  stock series, inputs, injected anomalies inside the price limits, pooled scores, bootstrap
 tests/test_panel.py           made-up cases with known answers for src/panel.py and src/stocks.py
+tests/test_intervals.py       made-up cases for src/intervals.py
 scripts/13_demo_page.py       offline page for the defence that runs the detectors in the browser (page itself not in git: it holds DSE data)
 demo/                         template and example buttons of that page
 src/labels.py                 known-event and statistical labels as day arrays

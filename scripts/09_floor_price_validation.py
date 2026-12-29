@@ -1,4 +1,4 @@
-"""Validation scores with and without floor-price days (thesis Section 4.6.5).
+"""Validation scores with and without floor-price days (thesis Section 4.4.5).
 
 Reads reports/tuning/floor_price/copies_<input>.csv, written by scripts/05_tune_detector.py with
 --pairs 20,2 --tag floor_price for each of the four inputs, and counts where the clean flagged days

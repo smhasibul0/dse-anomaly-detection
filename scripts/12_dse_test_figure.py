@@ -1,4 +1,4 @@
-"""Figure for thesis Section 4.8: every detector on the DSE test block, from the saved results only.
+"""Figure for thesis Section 4.6: every detector on the DSE test block, from the saved results only.
 
     python scripts/12_dse_test_figure.py    # writes thesis/chapter4/figures/dse_test.png
 """

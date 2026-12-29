@@ -79,7 +79,7 @@ ap.add_argument("--simulated-target", action="store_true",
 ap.add_argument("--simulated-dse", action="store_true",
                 help="score the simulated target with the DSE floor-price periods and known events (code check only)")
 ap.add_argument("--seeds", nargs="*", type=int, default=D["model_seeds"])
-ap.add_argument("--hidden", type=int, default=D["hidden"], help="the untuned run in thesis Section 4.4 used 8 and at most 100 epochs")
+ap.add_argument("--hidden", type=int, default=D["hidden"], help="the untuned run in thesis Section C.3 used 8 and at most 100 epochs")
 args = ap.parse_args()
 D = {**D, "hidden": args.hidden}
 if args.target.upper() == "DSE" and not args.simulated_target and not cfg["known_events"]["final"]:

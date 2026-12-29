@@ -10,4 +10,4 @@ The test block must not be used to choose anything from here on.
 - `flags.csv`, `test_days.csv`: every flagged day of every detector, and the labels of every test day (no prices)
 - `reading.csv`: the pre-set comparisons, written by `scripts/11_read_dse_test.py`
 
-Written up in thesis Section 4.8. Figure: `scripts/12_dse_test_figure.py`.
+Written up in thesis Section 4.6. Figure: `scripts/12_dse_test_figure.py`.

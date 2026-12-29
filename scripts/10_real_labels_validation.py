@@ -1,4 +1,4 @@
-"""Check of the scoring against real labels on the DSEX validation block (thesis Section 4.6.6).
+"""Check of the scoring against real labels on the DSEX validation block (thesis Section 4.4.7).
 
 All detectors at the chosen window and hidden size are fitted on the training block, thresholded on
 the clean validation block and scored on that same block against known market events and statistical

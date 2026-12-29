@@ -1,4 +1,4 @@
-"""Does the network add anything over simple detectors on the same inputs? (thesis Section 4.6)
+"""Does the network add anything over simple detectors on the same inputs? (thesis Section 4.4)
 
 Applies the rule in config.yaml (tuning) to the outputs of scripts/05_tune_detector.py at the
 chosen window and hidden size: the network adds something for an input only if its mean event

@@ -4,4 +4,4 @@ Copied from Hasib's Colab run of `notebooks/01_colab_detector.ipynb` on 2 Decemb
 
 Data: Yahoo Finance daily closes, 2010 to 2025. Splits: train to 2018, validation 2019 to 2021, test 2022 to 2025. 18 injected events in 987 test days (seed 1042).
 
-Preliminary, not a thesis result: India is the fallback market, not the DSE; one injection draw; window and network size untuned. Written up in thesis Section 4.4.
+Preliminary, not a thesis result: India is the fallback market, not the DSE; one injection draw; window and network size untuned. Written up in thesis Section C.3.
