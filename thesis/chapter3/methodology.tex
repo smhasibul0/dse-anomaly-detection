@@ -78,7 +78,7 @@ previous 20 days is therefore treated as missing. An index with volume missing o
 detectors that read volume. All four source indices pass, with at most 0.4\% of days missing. The NIFTY~50 does not: it has no
 volume before 2013 and 20\% of its days are missing, so India can only be run on returns.
 
-The preliminary results in Chapter~4 were produced before Yahoo Finance could be reached
+The first two early runs in Appendix~C were made before Yahoo Finance could be reached
 from the development environment. They use the copy of S\&P~500 daily prices that ships with
 the Python \texttt{arch} package, which covers January 1999 to December 2018 and was
 originally sourced from Yahoo Finance.
@@ -239,7 +239,7 @@ is $z_t = \varepsilon_t/\sigma_t$. All models are fitted with the \texttt{arch} 
 Model adequacy is checked on each block separately with Ljung-Box tests~\cite{ljung1978measure}
 on $z_t$ and $z_t^2$ at 10 and 20 lags, an ARCH-LM test at 10 lags, and a Jarque-Bera test
 of normality. The volatility model used for labels and inputs is chosen on the validation
-block, not on training-sample BIC, because the preliminary results in Chapter~4 show that
+block, not on training-sample BIC, because the early run in Section~\ref{sec:prelim} shows that
 the two can disagree. A model passes if every Ljung-Box and ARCH-LM p-value on validation
 exceeds 0.05. Among passing models, the one whose smallest validation p-value is largest is
 kept. The Jarque-Bera test is not part of the rule, since normality is rejected by design
@@ -372,8 +372,7 @@ and the decoder receives it at every step and rebuilds the window through a line
 layer. The hidden size is kept smaller than the window length, so the network cannot simply
 copy its input. Training uses the Adam optimiser with learning rate $10^{-3}$, batches of 64
 windows, mean squared reconstruction error as the loss, and early stopping on the
-validation loss with a patience of 10 epochs and at most 300 epochs. The runs in Chapter~4 made
-before volume was added used a limit of 100, which most of them reached. The threshold $\tau$
+validation loss with a patience of 10 epochs and at most 300 epochs. The runs made before volume was added (Section~\ref{sec:tuning-results} and Appendix~C) used a limit of 100, which most of them reached. The threshold $\tau$
 is the 99th percentile of validation scores. The first pipeline check uses a 20-day window
 and 8 hidden units.
 
@@ -392,7 +391,7 @@ window length, hyperparameters, training data and seeds are identical, so any di
 results comes from the input. The window length and network size are chosen on the
 validation block of the raw-return model and then reused unchanged for the standardized one.
 Validation reconstruction loss alone is not a reliable guide for this choice: on daily
-returns it keeps falling as the network learns to reproduce noise (Chapter~4).
+returns it keeps falling as the network learns to reproduce noise (Sections~\ref{sec:pipeline} and~\ref{sec:tuning-results}).
 
 The settings are therefore chosen by detection performance on the DSEX validation block, using
 injected anomalies. An earlier version of this design used injected anomalies for testing only.
@@ -536,8 +535,27 @@ are therefore also given for the 21 alone.
 
 \textbf{Reading.} Event-based F1 is computed over all stocks together. One detector counts as ahead of another only if the difference is at least 0.05 and
 the 95\% interval of the difference leaves out zero. The interval comes from 10{,}000 bootstrap samples of the 20 stocks, with the five seeds averaged. For the DSE notices the
-same rule is applied to the share of events caught beyond chance. The main comparison uses returns with volume, as in the index test. Stocks
-move together, so the interval is likely to be somewhat too narrow.
+same rule is applied to the share of events caught beyond chance. The main comparison uses returns with volume, as in the index test. Stocks move together, so the interval is likely to be too narrow.
+Section~\ref{sec:range-method} describes a wider one.
+
+\section{Error Ranges for Both Tests}\label{sec:range-method}
+The error ranges fixed before the two tests leave something out. In the index test the standard errors cover the training seeds, not the choice
+of events and days. In the stock test the intervals treat the 20 stocks as independent, although they move together. A second set of ranges was
+therefore computed for both tests on 29 December 2026, after both had been read. It uses the saved flags only. No detector was run
+again, and the verdicts of the pre-set rules stay as they are. The new ranges show how firm those verdicts are.
+
+\textbf{Months.} The test days are grouped by calendar month, 48 for the index and 23 for the stocks. A month is about as long as the 20-day input window.
+Each of 10{,}000 draws takes as many months as there are, with replacement, and every stock and every detector gets the same months. A bad month
+therefore hits all stocks at once, as it does in the market. An event or a run of flagged days belongs to the month of its first day.
+
+\textbf{Stocks and months.} For the stock test each draw also takes 20 stocks with replacement, and a stock-month counts as often as its stock was drawn times
+its month was drawn. This is the pigeonhole bootstrap of Owen~\cite{owen2007pigeonhole}, which resamples the rows and the columns of a table separately. No
+bootstrap is exact for such data, and this one tends to give ranges that are slightly too wide rather than too narrow.
+
+The five seeds are averaged inside each draw, and the 95\% range runs from the 2.5\% to the 97.5\% point of the draws. The calculation is repeated with quarters in place
+of months to see whether the length of the block matters. It was also tried on simulated false alarms in 20 stocks that share bad months. There, intervals over
+stocks alone held the true rate in 52\% of 600 runs, and ranges over stocks and months in 93\%, close to the 95\% they claim. The code is
+\texttt{scripts/18\_interval\_check.py} and the results are in \texttt{reports/intervals/}.
 
 \section{Leakage Controls}
 The design prevents information from the evaluation period reaching any fitted component.
@@ -561,7 +579,7 @@ one configuration file (\texttt{config.yaml}) in the project repository. Seeds h
 roles. The base seed, 42, is set for Python, NumPy and PyTorch at the start of the four scripts that fit
 the volatility models and run the detectors (\texttt{01} to \texttt{04}). Anomaly injection uses 1042 on the test block
 (Section~\ref{sec:injection}) and 2042 to 2061 for tuning. The stock test uses a seed for each stock, 1042 (test) or 2042 to 2046 (tuning) times 1{,}000 plus
-the position of the stock in the list, and seed 42 for the bootstrap. Each deep model and isolation forest is trained once with each of the model
+the position of the stock in the list, and seed 42 for the bootstrap; the ranges of Section~\ref{sec:range-method} also use 42. Each deep model and isolation forest is trained once with each of the model
 seeds 0 to 4 (Section~\ref{sec:seeds}). The tuning and checking scripts draw no other random numbers. The code is public at
 \url{https://github.com/smhasibul0/dse-anomaly-detection}, and its
 \texttt{requirements.txt} gives the lowest package versions the code accepts, not the exact ones used. The result files record the
@@ -577,8 +595,8 @@ The data are daily, so anomalies that begin and end within a trading day are inv
 For the DSE the standardized input also has the predictable part of the return removed by the
 autoregressive mean, so a difference between raw and standardized inputs there cannot be
 credited to volatility scaling alone.
-DSE prices are distorted by floor-price regimes and price limits, and the corporate-action
-adjustment for stocks relies on an inferred rule. Statistical labels depend on the chosen volatility
+DSE prices are distorted by floor-price regimes and price limits, and the correction of stock prices for bonus shares rests on the
+adjusted prices of one dataset and was checked against five announced issues only. Statistical labels depend on the chosen volatility
 model and threshold, and real manipulation cases on the DSE are not publicly labelled, so
 the study cannot claim to detect manipulation.
 
@@ -587,4 +605,5 @@ The method builds a leakage-safe pipeline for global and DSE daily data, removes
 the volatility level from returns with GARCH-family models fitted on training data, labels
 anomalies from three sources fixed in advance, and compares an autoencoder on raw and on
 standardized returns, within and across markets. Evaluation uses event-based and
-point-adjusted scores over five seeds, with results broken down by volatility regime. A second test repeats the comparison on 20 single stocks.
+point-adjusted scores over five seeds, with results broken down by volatility regime. A second test repeats the comparison on 20 single stocks, and a last calculation shows how firm
+the results of both are.

@@ -1,25 +1,11 @@
-Daily stock returns alternate between calm and turbulent periods. Deep anomaly detectors
-trained on raw returns therefore tend to flag whole turbulent periods rather than
-individual abnormal days, and no deep, out-of-sample anomaly detection study was found for the
-Dhaka Stock Exchange (DSE). This thesis tests a volatility-aware approach. Returns are
-standardized by the conditional volatility of GARCH, EGARCH or GJR models fitted on
-training data only, and an LSTM autoencoder trained on the standardized returns is compared
-with the same autoencoder trained on raw returns. Both also read trading volume. Because the DSE has a short clean history,
-detectors are trained on global market indices and transferred to the DSE, both without
-retraining and after fine-tuning. Anomaly labels come from three sources fixed before any detector is scored on DSE test data: known market events, extreme standardized residuals and injected
-anomalies. Detectors are evaluated with event-based F1 alongside point-adjusted F1 over five
-random seeds, with time-based splits and a separate analysis of calm and volatile periods.
-The DSE data are daily values of the DSEX index from 2013, with floor-price periods treated as a separate regime, and
-of 20 liquid stocks in a second test. A preliminary run on S\&P~500 data from
-1999 to 2018 shows why volatility matters: a rule on residuals from a GJR model flagged 9 days,
-none of them in the 2008 to 2009 crisis, against 54 days concentrated in crisis years for a rule
-on raw returns. All detectors were then run once on DSEX data from January 2023 to December 2026.
-On injected anomalies the autoencoder reached a mean event-based F1 of 0.54 on standardized returns and 0.52 on
-raw returns, no more than the spread between seeds, but standardization cut false alarms on volatile days from
-10.1\% to 5.3\%. With volume as an input, an autoencoder trained only on four developed-market indices did as well on the DSE as one trained on
-DSE data; with raw returns alone it did worse. Fine-tuning added nothing measurable. No version of the network was clearly ahead of the simple detectors.
-The highest F1, 0.60, came from the sum of the day's squared standardized return and squared volume input. The autoencoders caught
-4 to 6 of 23 known market events, where chance would give fewer than one. Point-adjusted F1 exceeded
-event-based F1 for 24 of 26 combinations of detector and input. The test on 20 stocks, planned after these results and run once with 180
-injected anomalies, led to the same conclusions. Standardized returns did not raise the score (0.50 against 0.55) but cut false alarms on volatile days from 5.1\% to 3.2\%, while calm days gained almost as many. The
-transferred network was not clearly worse than one trained on the stocks, and no network was ahead of the simple detectors, the best of which scored 0.57.
+Deep anomaly detectors trained on raw stock returns tend to flag whole turbulent periods instead of single abnormal days. This thesis tests whether adjusting returns for
+changing volatility helps, and whether a detector trained on global markets works on the Dhaka Stock Exchange (DSE), where clean history is short. An LSTM autoencoder that
+also reads trading volume is trained on raw returns and on returns standardized by GARCH-family volatility, either on DSE data or on four developed-market indices, and is compared with
+four simple detectors. The labels, the settings and the rules for reading the results were fixed before each test, and each test was run once. The first covers the DSEX index from
+January 2023 to December 2026, with 18 injected anomalies and 23 known market events. The second, planned after the first had been read, covers 20 liquid stocks with 180 injected anomalies.
+
+Standardization did not raise detection. The event-based F1 was 0.54 on standardized and 0.52 on raw returns for the index, and 0.50 and 0.55 for the stocks. It did lower
+false alarms on volatile days, from 10.1\% to 5.3\% on the index and from 5.1\% to 3.2\% on the stocks. With volume as an input, the network trained only on global indices was not clearly
+worse than one trained locally. No network was clearly ahead of the simple detectors, the best of which scored 0.60 on the index and 0.57 on the stocks. The autoencoders caught 4 to 6 of the 23 known events, where
+chance would give fewer than one. Point adjustment raised the score for 24 of 26 combinations of detector and input in both tests. For monitoring the DSE, a simple score that can be
+explained is a sound starting point.

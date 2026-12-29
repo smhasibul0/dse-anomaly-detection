@@ -1,4 +1,4 @@
-\chapter*{}
+\chapter*{}\phantomsection\label{app:a}\addcontentsline{toc}{chapter}{Appendix A}
 
 \begin{center}
     \textbf{\LARGE APPENDIX A}
@@ -16,7 +16,7 @@ Below are lists of contributions in form of publications and presentations: \\
 
 %Appendix B
 %insert here if you have several appendix
-\chapter*{}
+\chapter*{}\phantomsection\label{app:b}\addcontentsline{toc}{chapter}{Appendix B}
 
 \begin{center}
     \textbf{\LARGE APPENDIX B}
@@ -26,3 +26,23 @@ Below are lists of contributions in form of publications and presentations: \\
 
 \noindent Others Contribution: \\
 
+%Appendix C
+\chapter*{}\phantomsection\label{app:c}\addcontentsline{toc}{chapter}{Appendix C}
+\setcounter{section}{0}\setcounter{table}{0}\setcounter{figure}{0}\setcounter{equation}{0}
+\renewcommand{\thesection}{C.\arabic{section}}\renewcommand{\thesubsection}{C.\arabic{section}.\arabic{subsection}}
+\renewcommand{\thetable}{C.\arabic{table}}\renewcommand{\thefigure}{C.\arabic{figure}}
+\renewcommand{\theHsection}{C.\arabic{section}}\renewcommand{\theHsubsection}{C.\arabic{section}.\arabic{subsection}}
+\renewcommand{\theHtable}{C.\arabic{table}}\renewcommand{\theHfigure}{C.\arabic{figure}}
+
+\begin{center}
+    \textbf{\LARGE APPENDIX C}\\[0.5cm]
+    \textbf{\Large Early Runs on the S\&P~500 and India}
+\end{center}
+
+\vspace{0.5cm}
+
+\noindent
+These runs were made before usable DSE data were available. They checked the code and shaped the design (Section~\ref{sec:early}), and their numbers are not the
+thesis results.
+
+\input{backmatters/early_runs}

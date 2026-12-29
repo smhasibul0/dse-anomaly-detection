@@ -58,11 +58,21 @@ concentrated near zero, so a network trained on the raw distribution fits the co
 region and misses the tail. They report a 21\% lower RMSE than the average of existing LSTM-GARCH
 hybrids on S\&P~500 realized volatility.
 
-Both studies use GARCH output to improve a volatility forecast on a single index. Neither
-addresses anomaly detection. The second study's motivation is relevant here: if a network
+Zhao et al.~\cite{zhao2024garch} showed that models of the GARCH family can be
+written as equivalent neural networks and built these into an LSTM for volatility forecasting.
+
+These three studies use GARCH models to improve a volatility forecast. None addresses
+anomaly detection. The motivation of Koo and Kim is relevant here: if a network
 trained on raw values under-fits the tail, a transform that removes the volatility level
-may help a detector separate unusual days from merely turbulent ones. This thesis tests
-that idea with GARCH standardization.
+may help a detector separate unusual days from merely turbulent ones. This thesis tests that idea with GARCH standardization.
+
+The closest study to this one appeared in September 2026. Chegdal et al.~\cite{chegdal2026volatility}
+gave two Transformer detectors the return, the GARCH volatility and the standardized return of each day
+together, on S\&P~500 data from 1980 to 2026, and compared four GARCH-family models. The choice of
+volatility model changed how severe the flagged days looked more than which days were flagged. The
+study has no labelled anomalies and no simple baseline, and it reports no version without the
+volatility inputs, so it does not show whether standardized returns help detection. It also covers one
+developed market, which its authors name as a limitation.
 
 \subsection{Outliers in GARCH Estimation}
 Charles and Darn{\'e}~\cite{charles2005outliers} showed that outliers in daily returns
@@ -107,8 +117,24 @@ statistical comparisons between methods. Takara et al.~\cite{takara2021autoencod
 applied LSTM, bidirectional LSTM and convolutional autoencoders to the IBOVESPA index and
 flagged days with high reconstruction error, without a defined ground truth.
 
-None of these studies adjusts its inputs for volatility clustering, and each is confined to
-a single market.
+Recent work follows the same two routes, deep models and synthetic labels. Poutr{\'e} et
+al.~\cite{poutre2024deep} built a Transformer autoencoder for limit-order-book data and tested it on five NASDAQ
+stocks with inserted manipulation patterns. Yang and Liu~\cite{yang2025robust} trained an LSTM
+autoencoder on windows of daily returns and volume, the same two quantities that this thesis uses, for 38 instruments and tested it on injected
+anomalies. Their autoencoder reached an F1 of 0.67, against 0.49 for a GARCH(1,1) baseline and 0.44 for a
+z-score, and a version combined with a GAN reached 0.74. On the DSE index the network of this thesis also scores above a threshold on
+returns, but not above simple scores that read the return and the volume of the day together (Section~\ref{sec:main}). Yang and Liu do not test such a
+score, and the preprint version read here does not say how training and test periods were split.
+
+Two studies apply unsupervised detection to Dhaka data. Ferdousi and Maeda~\cite{ferdousi2006unsupervised} compared brokers
+with their peer groups to find those that suddenly sell differently. Zaman et
+al.~\cite{zaman2026clustering} clustered about one million daily stock records from 2012 to 2024 and marked 2.0\% of them as suspicious by
+heuristic rules. They had no confirmed cases to test against, and they describe no separate test period. Neither study uses
+a deep model.
+
+Few of these studies allow for volatility clustering, and those that do use simple means: Yang and Liu scale their inputs in
+rolling windows, and Zaman et al.\ add a 30-day standard deviation as a feature. In the texts available for this review, none of them reports false-alarm
+rates for calm and volatile periods separately, and none trains a detector in one market and tests it in another.
 
 \subsection{Deep Time-Series Anomaly Detection Methods}
 Most deep detectors for time series score a point by how poorly a model trained on normal
@@ -145,6 +171,13 @@ al.~\cite{schmidl2022anomaly} compare many detectors on large collections of rea
 synthetic series. Schmidl et al.\ report that no single algorithm wins and that simple
 methods are often competitive. Neither collection includes financial series.
 
+Later work supports the second point more strongly. In the TSB-AD benchmark, Liu and Paparrizos~\cite{liu2024elephant} found more
+than half of the twelve best detectors for single series to be statistical ones, with a method based on principal components first. They
+also advise against point-adjusted F1. Sarfraz et al.~\cite{sarfraz2024position} compared recent deep detectors with simple ones, such as the
+size of the input and the reconstruction error of a principal component model, and report that the simple ones do as well or better on water-plant and server
+data. These two baselines are close to the magnitude score and the linear autoencoder of this thesis. TSB-AD holds one financial set, the stock transactions of a
+single day, and no daily returns.
+
 This thesis therefore reports event-based F1 alongside point-adjusted F1 and PA\%K, and
 includes simple statistical baselines.
 
@@ -160,26 +193,29 @@ rather than detection, and neither transfers into a frontier market such as Bang
 The review points to seven gaps.
 
 \begin{enumerate}
-    \item Hybrid GARCH and deep learning models are used for volatility forecasting
-    \cite{kim2018forecasting,koo2022hybrid}. None of the studies reviewed uses
-    GARCH-standardized returns as the input to a deep anomaly detector.
-    \item Anomaly detectors applied to stock data do not adjust for volatility
+    \item Hybrid GARCH and deep learning models are mostly used for volatility forecasting
+    \cite{kim2018forecasting,koo2022hybrid,zhao2024garch}. One recent study gives standardized returns to deep anomaly
+    detectors~\cite{chegdal2026volatility}, but without labelled anomalies and without a version on raw returns alone. None of the
+    studies reviewed tests whether standardizing the input improves detection.
+    \item Most anomaly detectors for stock data do not adjust for volatility
     clustering~\cite{golmohammadi2015time,takara2021autoencoder}, so calm and turbulent
-    periods are scored on the same scale.
-    \item Published DSE studies fit GARCH-family models in
-    sample~\cite{siddikee2016volatility,haque2021modeling}. None of the studies reviewed
-    applies deep or out-of-sample anomaly detection to the DSE.
+    periods are scored on the same scale. No study reviewed was found to measure what this costs in
+    false alarms.
+    \item Published DSE volatility studies fit GARCH-family models in
+    sample~\cite{siddikee2016volatility,haque2021modeling}. Unsupervised detection has been tried on DSE
+    data with peer groups and clustering~\cite{ferdousi2006unsupervised,zaman2026clustering}. None of the studies reviewed
+    applies a deep detector to the DSE.
     \item Cross-market transfer has been studied for trading and price
     prediction~\cite{koshiyama2022quantnet,nguyen2019novel}, not for anomaly detection into a
     frontier market.
     \item Labels in financial anomaly studies are either very few real cases
-    \cite{leangarun2021stock,chullamonthon2023ensemble} or synthetic
-    \cite{golmohammadi2015time}, and the shortage of public labelled data is a known
+    \cite{leangarun2021stock,chullamonthon2023ensemble} or synthetic \cite{golmohammadi2015time,poutre2024deep,yang2025robust}, and the shortage of public labelled data is a known
     obstacle~\cite{hilal2022financial}.
     \item The inflation caused by point adjustment has been measured on industrial and
     operations benchmarks~\cite{kim2022towards} but, among the studies reviewed, not on financial data.
     \item Large anomaly detection benchmarks contain no financial
-    series~\cite{paparrizos2022tsb,schmidl2022anomaly}.
+    series~\cite{paparrizos2022tsb,schmidl2022anomaly} or only one day of stock
+    transactions~\cite{liu2024elephant}.
 \end{enumerate}
 
 This thesis addresses the first five directly. It compares an autoencoder on raw and on
@@ -190,8 +226,9 @@ anomalies. It addresses the sixth by reporting point-adjusted and unadjusted sco
 side. For the seventh it offers only a first step, a public list of labelled market events for one index.
 
 \section{Summary of Literature Review}
-GARCH-family models have been fitted to DSE volatility in sample, and deep detectors have been tested on
-sensor and operations data. No study reviewed here combines the two for anomaly detection in
-stock markets, and none covers the DSE. Evaluation practice in the field
+GARCH-family models have been fitted to DSE volatility in sample, and deep detectors have been tested mostly on
+sensor and operations data. The one study reviewed that combines the two does not test whether standardized returns improve
+detection. Work on the DSE has used clustering and peer groups, not deep detectors, and no detector reviewed was
+moved from a developed market to a frontier one. Recent benchmarks find simple detectors hard to beat. Evaluation practice in the field
 also overstates performance when point adjustment is used. Chapter~\ref{ch:method} describes
 the data, labels, models and evaluation protocol designed around these gaps.

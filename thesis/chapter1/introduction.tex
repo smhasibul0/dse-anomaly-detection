@@ -22,17 +22,17 @@ many stocks. Little clean data is available to train a detector on the DSE alone
 
 \section{Problem Statement}
 Published DSE volatility studies fit GARCH-family models in
-sample~\cite{siddikee2016volatility,haque2021modeling}, and published anomaly detection
+sample~\cite{siddikee2016volatility,haque2021modeling}, and most published anomaly detection
 studies on stock data do not adjust their inputs for volatility
 clustering~\cite{golmohammadi2015time,takara2021autoencoder}. Among the work reviewed in
-Chapter~2, none applies a deep anomaly detector to the DSE, none uses GARCH-standardized
-returns as a detector's input, and none transfers an anomaly detector from developed markets
+Chapter~2, none applies a deep anomaly detector to the DSE, none tests whether GARCH-standardized
+returns improve a detector, and none transfers an anomaly detector from developed markets
 to a frontier market. A further problem concerns evaluation. Many time-series anomaly
 detection results are reported with point adjustment, which can make random scores look
 competitive~\cite{kim2022towards}, and the size of this effect on financial data is unknown.
 
-As a result, the review found no tested method for flagging abnormal trading days on the DSE that
-accounts for changing volatility, and no estimate of how well such a method would perform.
+As a result, the review found no method for flagging abnormal trading days on the DSE that accounts for changing volatility and has been
+tested against labelled days, and no estimate of how well such a method would perform.
 
 \section{Research Objectives}
 
@@ -93,7 +93,7 @@ For anomaly detection on financial data more generally, it tests whether removin
 volatility level from the input changes which days a deep detector flags, and it measures
 how much point adjustment overstates performance. The code, the list of DSE market events, the dates of 41 DSE notices on single stocks and the labelled
 days are public. DSE prices are not, because their terms of use have not been reviewed. The labels are a step towards a
-financial benchmark, which current collections lack~\cite{paparrizos2022tsb,schmidl2022anomaly}.
+financial benchmark, which current collections lack or barely cover~\cite{paparrizos2022tsb,schmidl2022anomaly,liu2024elephant}.
 
 \section{Definition of Terms}
 \begin{itemize}
@@ -112,5 +112,6 @@ financial benchmark, which current collections lack~\cite{paparrizos2022tsb,schm
 \section{Organization of the Thesis}
 Chapter~2 reviews related work on volatility modelling, financial and time-series anomaly
 detection, evaluation practice and transfer learning. Chapter~3 describes the data
-pipeline, labels, models and evaluation protocol. Chapter~4 reports the preliminary runs, the expected outcomes and
-the results on the DSE test block and on 20 single stocks. Chapter~5 answers the research questions and sets out contributions, limitations and future work.
+pipeline, labels, models and evaluation protocol. Chapter~4 reports how the settings were chosen, the expected outcomes, the results on the DSE test block and on 20 single stocks, and
+how firm those results are. Chapter~5 answers the research questions and sets out contributions, limitations and future work. Appendix~C
+holds the early runs on the S\&P~500 and India.

@@ -28,7 +28,7 @@ latexmk -pdf main.tex
 | Symbols and abbreviations | `frontmatters/symbol.tex`, `frontmatters/abbreviation.tex` |
 | Chapters | `chapter1/` to `chapter5/`, figures in each chapter's `figures/` |
 | References | `backmatters/references.bib` |
-| Appendices | `backmatters/appendix.tex`, page numbers typed by hand in `backmatters/listofappendices.tex` |
+| Appendices | `backmatters/appendix.tex`; the text of Appendix C is `backmatters/early_runs.tex`. Page numbers in `backmatters/listofappendices.tex` fill in by themselves |
 
 Unwritten text is marked `\todo{...}` and shows in the PDF as *[TODO: ...]*. Search for
 `\todo` and `[` placeholders before submission.
@@ -41,7 +41,7 @@ Unwritten text is marked `\todo{...}` and shows in the PDF as *[TODO: ...]*. Sea
   acknowledgment, table of contents, list of tables, list of figures, symbols,
   abbreviations, list of appendices.
 - Five chapters, arabic page numbers: Introduction, Literature Review, Methodology,
-  Results and Analysis, Conclusion. Then References and Appendices A and B.
+  Results and Analysis, Conclusion. Then References and Appendices A and B, to which this thesis adds Appendix C (early runs).
 - Citations: numeric IEEE style (`IEEEtran`), via BibTeX.
 - Figures, tables and equations are numbered by chapter.
 
