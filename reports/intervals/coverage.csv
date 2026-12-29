@@ -1,0 +1,3 @@
+case,month_sd,stock_sd,runs,stocks,months,stocks_and_months
+stocks independent,0.0000,0.5000,600,0.9183,0.5633,0.9633
+stocks share bad months,0.8000,0.3000,600,0.5183,0.8900,0.9283

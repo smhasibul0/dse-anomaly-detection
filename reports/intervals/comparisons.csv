@@ -1,0 +1,273 @@
+test,block,blocks,resampled,measure,question,a,b,difference,low,high,verdict_by_rule,zero_in_range
+index,M,48,months,event F1,standardized vs raw,target-only / std+vol,target-only / raw+vol,0.022075,-0.105054,0.165984,no difference,True
+index,M,48,months,event F1,zero-shot vs best simple,zero-shot / raw+vol,linear AE / raw+vol,-0.011056,-0.139420,0.087368,no difference,True
+index,M,48,months,event F1,fine-tuned vs zero-shot,fine-tuned / raw+vol,zero-shot / raw+vol,0.024126,-0.064354,0.148266,no difference,True
+index,M,48,months,event F1,local vs best simple,target-only / raw+vol,linear AE / raw+vol,-0.037189,-0.097634,0.006733,no difference,True
+index,M,48,months,event F1,zero-shot vs local,zero-shot / raw+vol,target-only / raw+vol,0.026133,-0.082369,0.118706,,True
+index,M,48,months,event F1,zero-shot vs best simple,zero-shot / std+vol,magnitude / std+vol,-0.061618,-0.189583,0.064788,behind,True
+index,M,48,months,event F1,fine-tuned vs zero-shot,fine-tuned / std+vol,zero-shot / std+vol,-0.009936,-0.079809,0.053863,no difference,True
+index,M,48,months,event F1,local vs best simple,target-only / std+vol,magnitude / std+vol,-0.057984,-0.194172,0.079165,behind,True
+index,M,48,months,event F1,zero-shot vs local,zero-shot / std+vol,target-only / std+vol,-0.003634,-0.068019,0.072963,,True
+index,M,48,months,"false alarms, volatile days",standardized vs raw,target-only / std+vol,target-only / raw+vol,-0.048485,-0.090044,-0.014286,,False
+index,M,48,months,"false alarms, calm days",standardized vs raw,target-only / std+vol,target-only / raw+vol,0.004157,-0.000385,0.010899,,True
+index,M,48,months,event F1,standardized vs raw,target-only / std,target-only / raw,-0.003425,-0.231093,0.241273,no difference,True
+index,M,48,months,event F1,zero-shot vs best simple,zero-shot / raw,linear AE / raw,-0.104326,-0.192498,-0.026985,behind,False
+index,M,48,months,event F1,fine-tuned vs zero-shot,fine-tuned / raw,zero-shot / raw,0.034813,-0.003798,0.089007,no difference,True
+index,M,48,months,event F1,local vs best simple,target-only / raw,linear AE / raw,-0.017247,-0.050621,0.015773,no difference,True
+index,M,48,months,event F1,zero-shot vs local,zero-shot / raw,target-only / raw,-0.087079,-0.170521,-0.018305,,False
+index,M,48,months,event F1,zero-shot vs best simple,zero-shot / std,linear AE / std,-0.049471,-0.174176,0.048707,no difference,True
+index,M,48,months,event F1,fine-tuned vs zero-shot,fine-tuned / std,zero-shot / std,0.045314,-0.006333,0.109023,no difference,True
+index,M,48,months,event F1,local vs best simple,target-only / std,linear AE / std,-0.034958,-0.125240,0.026107,no difference,True
+index,M,48,months,event F1,zero-shot vs local,zero-shot / std,target-only / std,-0.014513,-0.136666,0.078063,,True
+index,M,48,months,"false alarms, volatile days",standardized vs raw,target-only / std,target-only / raw,-0.045455,-0.079710,-0.010870,,False
+index,M,48,months,"false alarms, calm days",standardized vs raw,target-only / std,target-only / raw,0.006928,0.000505,0.015418,,False
+index,M,48,months,event F1,with vs without volume,magnitude / raw+vol,magnitude / raw,-0.008922,-0.149490,0.135228,,True
+index,M,48,months,event F1,with vs without volume,linear AE / raw+vol,linear AE / raw,0.051724,-0.110835,0.252177,,True
+index,M,48,months,event F1,with vs without volume,isolation forest / raw+vol,isolation forest / raw,-0.054488,-0.230233,0.108938,,True
+index,M,48,months,event F1,with vs without volume,magnitude / std+vol,magnitude / std,0.094595,-0.075423,0.284349,,True
+index,M,48,months,event F1,with vs without volume,linear AE / std+vol,linear AE / std,0.000334,-0.181125,0.197460,,True
+index,M,48,months,event F1,with vs without volume,isolation forest / std+vol,isolation forest / std,-0.014191,-0.121449,0.127385,,True
+index,M,48,months,event F1,with vs without volume,zero-shot / raw+vol,zero-shot / raw,0.144994,-0.011918,0.330053,,True
+index,M,48,months,event F1,with vs without volume,fine-tuned / raw+vol,fine-tuned / raw,0.134307,-0.003639,0.313021,,True
+index,M,48,months,event F1,with vs without volume,target-only / raw+vol,target-only / raw,0.031782,-0.109501,0.204676,,True
+index,M,48,months,event F1,with vs without volume,zero-shot / std+vol,zero-shot / std,0.068162,-0.089569,0.239043,,True
+index,M,48,months,event F1,with vs without volume,fine-tuned / std+vol,fine-tuned / std,0.012911,-0.116022,0.160834,,True
+index,M,48,months,event F1,with vs without volume,target-only / std+vol,target-only / std,0.057282,-0.092493,0.213670,,True
+stocks,M,23,stocks,event F1,standardized vs raw,stock-trained / std+vol,stock-trained / raw+vol,-0.041872,-0.073706,-0.009283,no difference,False
+stocks,M,23,stocks,event F1,zero-shot vs best simple,zero-shot / raw+vol,linear AE / raw+vol,-0.061414,-0.095187,-0.029195,behind,False
+stocks,M,23,stocks,event F1,fine-tuned vs zero-shot,fine-tuned / raw+vol,zero-shot / raw+vol,0.034513,-0.002000,0.071053,no difference,True
+stocks,M,23,stocks,event F1,local vs best simple,stock-trained / raw+vol,linear AE / raw+vol,-0.028271,-0.067531,0.008401,no difference,True
+stocks,M,23,stocks,event F1,zero-shot vs local,zero-shot / raw+vol,stock-trained / raw+vol,-0.033143,-0.069175,0.001917,no difference,True
+stocks,M,23,stocks,event F1,zero-shot vs best simple,zero-shot / std+vol,magnitude / std+vol,-0.071209,-0.097353,-0.043139,behind,False
+stocks,M,23,stocks,event F1,fine-tuned vs zero-shot,fine-tuned / std+vol,zero-shot / std+vol,-0.001987,-0.028680,0.023509,no difference,True
+stocks,M,23,stocks,event F1,local vs best simple,stock-trained / std+vol,magnitude / std+vol,-0.053628,-0.095406,-0.009288,behind,False
+stocks,M,23,stocks,event F1,zero-shot vs local,zero-shot / std+vol,stock-trained / std+vol,-0.017581,-0.043518,0.008776,no difference,True
+stocks,M,23,stocks,"false alarms, volatile days",standardized vs raw,stock-trained / std+vol,stock-trained / raw+vol,-0.019282,-0.027424,-0.011307,,False
+stocks,M,23,stocks,"false alarms, calm days",standardized vs raw,stock-trained / std+vol,stock-trained / raw+vol,0.006857,0.004912,0.008910,,False
+stocks,M,23,stocks,event F1,standardized vs raw,stock-trained / std,stock-trained / raw,0.010452,-0.035212,0.054679,no difference,True
+stocks,M,23,stocks,event F1,zero-shot vs best simple,zero-shot / raw,threshold rule / raw,-0.088848,-0.117582,-0.061922,behind,False
+stocks,M,23,stocks,event F1,fine-tuned vs zero-shot,fine-tuned / raw,zero-shot / raw,-0.057330,-0.092797,-0.022000,behind,False
+stocks,M,23,stocks,event F1,local vs best simple,stock-trained / raw,threshold rule / raw,-0.107785,-0.150196,-0.069071,behind,False
+stocks,M,23,stocks,event F1,zero-shot vs local,zero-shot / raw,stock-trained / raw,0.018936,-0.010334,0.048166,no difference,True
+stocks,M,23,stocks,event F1,zero-shot vs best simple,zero-shot / std,linear AE / std,-0.024850,-0.066218,0.017176,no difference,True
+stocks,M,23,stocks,event F1,fine-tuned vs zero-shot,fine-tuned / std,zero-shot / std,0.015928,-0.009733,0.043703,no difference,True
+stocks,M,23,stocks,event F1,local vs best simple,stock-trained / std,linear AE / std,-0.019044,-0.075791,0.035045,no difference,True
+stocks,M,23,stocks,event F1,zero-shot vs local,zero-shot / std,stock-trained / std,-0.005806,-0.038533,0.029273,no difference,True
+stocks,M,23,stocks,"false alarms, volatile days",standardized vs raw,stock-trained / std,stock-trained / raw,-0.039900,-0.047435,-0.030853,,False
+stocks,M,23,stocks,"false alarms, calm days",standardized vs raw,stock-trained / std,stock-trained / raw,0.005852,0.004242,0.007549,,False
+stocks,M,23,stocks,event F1,with vs without volume,magnitude / raw+vol,magnitude / raw,0.079134,0.019768,0.141559,,False
+stocks,M,23,stocks,event F1,with vs without volume,linear AE / raw+vol,linear AE / raw,0.145547,0.097306,0.199410,,False
+stocks,M,23,stocks,event F1,with vs without volume,isolation forest / raw+vol,isolation forest / raw,0.002197,-0.032779,0.038919,,True
+stocks,M,23,stocks,event F1,with vs without volume,magnitude / std+vol,magnitude / std,0.136090,0.065717,0.204737,,False
+stocks,M,23,stocks,event F1,with vs without volume,linear AE / std+vol,linear AE / std,0.102613,0.053264,0.155541,,False
+stocks,M,23,stocks,event F1,with vs without volume,isolation forest / std+vol,isolation forest / std,-0.058805,-0.105958,-0.000215,,False
+stocks,M,23,stocks,event F1,with vs without volume,zero-shot / raw+vol,zero-shot / raw,0.083240,0.029691,0.140290,,False
+stocks,M,23,stocks,event F1,with vs without volume,zero-shot / std+vol,zero-shot / std,0.071220,0.008284,0.137217,,False
+stocks,M,23,stocks,event F1,with vs without volume,stock-trained / raw+vol,stock-trained / raw,0.135319,0.098279,0.175543,,False
+stocks,M,23,stocks,event F1,with vs without volume,stock-trained / std+vol,stock-trained / std,0.082996,0.015376,0.157267,,False
+stocks,M,23,stocks,event F1,with vs without volume,fine-tuned / raw+vol,fine-tuned / raw,0.175083,0.132928,0.218584,,False
+stocks,M,23,stocks,event F1,with vs without volume,fine-tuned / std+vol,fine-tuned / std,0.053305,-0.015033,0.124257,,True
+stocks,M,23,months,event F1,standardized vs raw,stock-trained / std+vol,stock-trained / raw+vol,-0.041872,-0.072017,-0.016339,no difference,False
+stocks,M,23,months,event F1,zero-shot vs best simple,zero-shot / raw+vol,linear AE / raw+vol,-0.061414,-0.109158,-0.011803,behind,False
+stocks,M,23,months,event F1,fine-tuned vs zero-shot,fine-tuned / raw+vol,zero-shot / raw+vol,0.034513,-0.008299,0.077288,no difference,True
+stocks,M,23,months,event F1,local vs best simple,stock-trained / raw+vol,linear AE / raw+vol,-0.028271,-0.058906,0.000598,no difference,True
+stocks,M,23,months,event F1,zero-shot vs local,zero-shot / raw+vol,stock-trained / raw+vol,-0.033143,-0.073474,0.007041,no difference,True
+stocks,M,23,months,event F1,zero-shot vs best simple,zero-shot / std+vol,magnitude / std+vol,-0.071209,-0.101910,-0.041856,behind,False
+stocks,M,23,months,event F1,fine-tuned vs zero-shot,fine-tuned / std+vol,zero-shot / std+vol,-0.001987,-0.034062,0.031083,no difference,True
+stocks,M,23,months,event F1,local vs best simple,stock-trained / std+vol,magnitude / std+vol,-0.053628,-0.107980,0.000049,behind,True
+stocks,M,23,months,event F1,zero-shot vs local,zero-shot / std+vol,stock-trained / std+vol,-0.017581,-0.057350,0.021887,no difference,True
+stocks,M,23,months,"false alarms, volatile days",standardized vs raw,stock-trained / std+vol,stock-trained / raw+vol,-0.019282,-0.030708,-0.008668,,False
+stocks,M,23,months,"false alarms, calm days",standardized vs raw,stock-trained / std+vol,stock-trained / raw+vol,0.006857,0.004331,0.009625,,False
+stocks,M,23,months,event F1,standardized vs raw,stock-trained / std,stock-trained / raw,0.010452,-0.042027,0.060634,no difference,True
+stocks,M,23,months,event F1,zero-shot vs best simple,zero-shot / raw,threshold rule / raw,-0.088848,-0.127012,-0.054480,behind,False
+stocks,M,23,months,event F1,fine-tuned vs zero-shot,fine-tuned / raw,zero-shot / raw,-0.057330,-0.079725,-0.032908,behind,False
+stocks,M,23,months,event F1,local vs best simple,stock-trained / raw,threshold rule / raw,-0.107785,-0.139617,-0.078887,behind,False
+stocks,M,23,months,event F1,zero-shot vs local,zero-shot / raw,stock-trained / raw,0.018936,-0.006809,0.043743,no difference,True
+stocks,M,23,months,event F1,zero-shot vs best simple,zero-shot / std,linear AE / std,-0.024850,-0.067426,0.016433,no difference,True
+stocks,M,23,months,event F1,fine-tuned vs zero-shot,fine-tuned / std,zero-shot / std,0.015928,-0.011931,0.043691,no difference,True
+stocks,M,23,months,event F1,local vs best simple,stock-trained / std,linear AE / std,-0.019044,-0.066596,0.024854,no difference,True
+stocks,M,23,months,event F1,zero-shot vs local,zero-shot / std,stock-trained / std,-0.005806,-0.051191,0.043595,no difference,True
+stocks,M,23,months,"false alarms, volatile days",standardized vs raw,stock-trained / std,stock-trained / raw,-0.039900,-0.053041,-0.025790,,False
+stocks,M,23,months,"false alarms, calm days",standardized vs raw,stock-trained / std,stock-trained / raw,0.005852,0.003951,0.008026,,False
+stocks,M,23,months,event F1,with vs without volume,magnitude / raw+vol,magnitude / raw,0.079134,0.028522,0.127279,,False
+stocks,M,23,months,event F1,with vs without volume,linear AE / raw+vol,linear AE / raw,0.145547,0.094618,0.193542,,False
+stocks,M,23,months,event F1,with vs without volume,isolation forest / raw+vol,isolation forest / raw,0.002197,-0.035682,0.037000,,True
+stocks,M,23,months,event F1,with vs without volume,magnitude / std+vol,magnitude / std,0.136090,0.064731,0.220428,,False
+stocks,M,23,months,event F1,with vs without volume,linear AE / std+vol,linear AE / std,0.102613,0.055272,0.153668,,False
+stocks,M,23,months,event F1,with vs without volume,isolation forest / std+vol,isolation forest / std,-0.058805,-0.122242,-0.006596,,False
+stocks,M,23,months,event F1,with vs without volume,zero-shot / raw+vol,zero-shot / raw,0.083240,0.040782,0.123237,,False
+stocks,M,23,months,event F1,with vs without volume,zero-shot / std+vol,zero-shot / std,0.071220,0.017005,0.131534,,False
+stocks,M,23,months,event F1,with vs without volume,stock-trained / raw+vol,stock-trained / raw,0.135319,0.093497,0.175445,,False
+stocks,M,23,months,event F1,with vs without volume,stock-trained / std+vol,stock-trained / std,0.082996,0.026609,0.137752,,False
+stocks,M,23,months,event F1,with vs without volume,fine-tuned / raw+vol,fine-tuned / raw,0.175083,0.126191,0.222130,,False
+stocks,M,23,months,event F1,with vs without volume,fine-tuned / std+vol,fine-tuned / std,0.053305,-0.002507,0.103211,,True
+stocks,M,23,stocks and months,event F1,standardized vs raw,stock-trained / std+vol,stock-trained / raw+vol,-0.041872,-0.095630,0.011842,no difference,True
+stocks,M,23,stocks and months,event F1,zero-shot vs best simple,zero-shot / raw+vol,linear AE / raw+vol,-0.061414,-0.132409,0.006878,behind,True
+stocks,M,23,stocks and months,event F1,fine-tuned vs zero-shot,fine-tuned / raw+vol,zero-shot / raw+vol,0.034513,-0.033530,0.105650,no difference,True
+stocks,M,23,stocks and months,event F1,local vs best simple,stock-trained / raw+vol,linear AE / raw+vol,-0.028271,-0.085782,0.027267,no difference,True
+stocks,M,23,stocks and months,event F1,zero-shot vs local,zero-shot / raw+vol,stock-trained / raw+vol,-0.033143,-0.100006,0.030238,no difference,True
+stocks,M,23,stocks and months,event F1,zero-shot vs best simple,zero-shot / std+vol,magnitude / std+vol,-0.071209,-0.122390,-0.022880,behind,False
+stocks,M,23,stocks and months,event F1,fine-tuned vs zero-shot,fine-tuned / std+vol,zero-shot / std+vol,-0.001987,-0.053486,0.052742,no difference,True
+stocks,M,23,stocks and months,event F1,local vs best simple,stock-trained / std+vol,magnitude / std+vol,-0.053628,-0.136673,0.034031,behind,True
+stocks,M,23,stocks and months,event F1,zero-shot vs local,zero-shot / std+vol,stock-trained / std+vol,-0.017581,-0.081843,0.042113,no difference,True
+stocks,M,23,stocks and months,"false alarms, volatile days",standardized vs raw,stock-trained / std+vol,stock-trained / raw+vol,-0.019282,-0.035229,-0.005250,,False
+stocks,M,23,stocks and months,"false alarms, calm days",standardized vs raw,stock-trained / std+vol,stock-trained / raw+vol,0.006857,0.003265,0.010932,,False
+stocks,M,23,stocks and months,event F1,standardized vs raw,stock-trained / std,stock-trained / raw,0.010452,-0.077642,0.092369,no difference,True
+stocks,M,23,stocks and months,event F1,zero-shot vs best simple,zero-shot / raw,threshold rule / raw,-0.088848,-0.149569,-0.037857,behind,False
+stocks,M,23,stocks and months,event F1,fine-tuned vs zero-shot,fine-tuned / raw,zero-shot / raw,-0.057330,-0.109005,-0.002647,behind,False
+stocks,M,23,stocks and months,event F1,local vs best simple,stock-trained / raw,threshold rule / raw,-0.107785,-0.172258,-0.048765,behind,False
+stocks,M,23,stocks and months,event F1,zero-shot vs local,zero-shot / raw,stock-trained / raw,0.018936,-0.028656,0.065930,no difference,True
+stocks,M,23,stocks and months,event F1,zero-shot vs best simple,zero-shot / std,linear AE / std,-0.024850,-0.099842,0.048651,no difference,True
+stocks,M,23,stocks and months,event F1,fine-tuned vs zero-shot,fine-tuned / std,zero-shot / std,0.015928,-0.030087,0.066319,no difference,True
+stocks,M,23,stocks and months,event F1,local vs best simple,stock-trained / std,linear AE / std,-0.019044,-0.112684,0.070739,no difference,True
+stocks,M,23,stocks and months,event F1,zero-shot vs local,zero-shot / std,stock-trained / std,-0.005806,-0.080585,0.068132,no difference,True
+stocks,M,23,stocks and months,"false alarms, volatile days",standardized vs raw,stock-trained / std,stock-trained / raw,-0.039900,-0.057042,-0.021896,,False
+stocks,M,23,stocks and months,"false alarms, calm days",standardized vs raw,stock-trained / std,stock-trained / raw,0.005852,0.003005,0.009303,,False
+stocks,M,23,stocks and months,event F1,with vs without volume,magnitude / raw+vol,magnitude / raw,0.079134,-0.013970,0.175815,,True
+stocks,M,23,stocks and months,event F1,with vs without volume,linear AE / raw+vol,linear AE / raw,0.145547,0.055582,0.239669,,False
+stocks,M,23,stocks and months,event F1,with vs without volume,isolation forest / raw+vol,isolation forest / raw,0.002197,-0.064590,0.064049,,True
+stocks,M,23,stocks and months,event F1,with vs without volume,magnitude / std+vol,magnitude / std,0.136090,0.019406,0.259112,,False
+stocks,M,23,stocks and months,event F1,with vs without volume,linear AE / std+vol,linear AE / std,0.102613,0.014778,0.198056,,False
+stocks,M,23,stocks and months,event F1,with vs without volume,isolation forest / std+vol,isolation forest / std,-0.058805,-0.153510,0.031522,,True
+stocks,M,23,stocks and months,event F1,with vs without volume,zero-shot / raw+vol,zero-shot / raw,0.083240,0.001864,0.167859,,False
+stocks,M,23,stocks and months,event F1,with vs without volume,zero-shot / std+vol,zero-shot / std,0.071220,-0.021890,0.177950,,True
+stocks,M,23,stocks and months,event F1,with vs without volume,stock-trained / raw+vol,stock-trained / raw,0.135319,0.066086,0.207086,,False
+stocks,M,23,stocks and months,event F1,with vs without volume,stock-trained / std+vol,stock-trained / std,0.082996,-0.011389,0.189565,,True
+stocks,M,23,stocks and months,event F1,with vs without volume,fine-tuned / raw+vol,fine-tuned / raw,0.175083,0.095317,0.254611,,False
+stocks,M,23,stocks and months,event F1,with vs without volume,fine-tuned / std+vol,fine-tuned / std,0.053305,-0.043835,0.152583,,True
+index,Q,16,months,event F1,standardized vs raw,target-only / std+vol,target-only / raw+vol,0.022075,-0.127873,0.155635,no difference,True
+index,Q,16,months,event F1,zero-shot vs best simple,zero-shot / raw+vol,linear AE / raw+vol,-0.011056,-0.128149,0.075749,no difference,True
+index,Q,16,months,event F1,fine-tuned vs zero-shot,fine-tuned / raw+vol,zero-shot / raw+vol,0.024126,-0.057356,0.150049,no difference,True
+index,Q,16,months,event F1,local vs best simple,target-only / raw+vol,linear AE / raw+vol,-0.037189,-0.106038,0.011063,no difference,True
+index,Q,16,months,event F1,zero-shot vs local,zero-shot / raw+vol,target-only / raw+vol,0.026133,-0.082972,0.123008,,True
+index,Q,16,months,event F1,zero-shot vs best simple,zero-shot / std+vol,magnitude / std+vol,-0.061618,-0.201925,0.087428,behind,True
+index,Q,16,months,event F1,fine-tuned vs zero-shot,fine-tuned / std+vol,zero-shot / std+vol,-0.009936,-0.080525,0.052801,no difference,True
+index,Q,16,months,event F1,local vs best simple,target-only / std+vol,magnitude / std+vol,-0.057984,-0.208255,0.112326,behind,True
+index,Q,16,months,event F1,zero-shot vs local,zero-shot / std+vol,target-only / std+vol,-0.003634,-0.066701,0.077093,,True
+index,Q,16,months,"false alarms, volatile days",standardized vs raw,target-only / std+vol,target-only / raw+vol,-0.048485,-0.087612,-0.011650,,False
+index,Q,16,months,"false alarms, calm days",standardized vs raw,target-only / std+vol,target-only / raw+vol,0.004157,0.000000,0.010164,,True
+index,Q,16,months,event F1,standardized vs raw,target-only / std,target-only / raw,-0.003425,-0.297860,0.262888,no difference,True
+index,Q,16,months,event F1,zero-shot vs best simple,zero-shot / raw,linear AE / raw,-0.104326,-0.200000,-0.030383,behind,False
+index,Q,16,months,event F1,fine-tuned vs zero-shot,fine-tuned / raw,zero-shot / raw,0.034813,-0.003252,0.096129,no difference,True
+index,Q,16,months,event F1,local vs best simple,target-only / raw,linear AE / raw,-0.017247,-0.056396,0.021321,no difference,True
+index,Q,16,months,event F1,zero-shot vs local,zero-shot / raw,target-only / raw,-0.087079,-0.180381,-0.015176,,False
+index,Q,16,months,event F1,zero-shot vs best simple,zero-shot / std,linear AE / std,-0.049471,-0.142276,0.068785,no difference,True
+index,Q,16,months,event F1,fine-tuned vs zero-shot,fine-tuned / std,zero-shot / std,0.045314,-0.010417,0.086514,no difference,True
+index,Q,16,months,event F1,local vs best simple,target-only / std,linear AE / std,-0.034958,-0.122963,0.033135,no difference,True
+index,Q,16,months,event F1,zero-shot vs local,zero-shot / std,target-only / std,-0.014513,-0.116835,0.082530,,True
+index,Q,16,months,"false alarms, volatile days",standardized vs raw,target-only / std,target-only / raw,-0.045455,-0.078788,-0.011976,,False
+index,Q,16,months,"false alarms, calm days",standardized vs raw,target-only / std,target-only / raw,0.006928,0.000842,0.013665,,False
+index,Q,16,months,event F1,with vs without volume,magnitude / raw+vol,magnitude / raw,-0.008922,-0.136296,0.120117,,True
+index,Q,16,months,event F1,with vs without volume,linear AE / raw+vol,linear AE / raw,0.051724,-0.172101,0.287287,,True
+index,Q,16,months,event F1,with vs without volume,isolation forest / raw+vol,isolation forest / raw,-0.054488,-0.219005,0.112974,,True
+index,Q,16,months,event F1,with vs without volume,magnitude / std+vol,magnitude / std,0.094595,-0.120776,0.300697,,True
+index,Q,16,months,event F1,with vs without volume,linear AE / std+vol,linear AE / std,0.000334,-0.196970,0.269448,,True
+index,Q,16,months,event F1,with vs without volume,isolation forest / std+vol,isolation forest / std,-0.014191,-0.119520,0.135662,,True
+index,Q,16,months,event F1,with vs without volume,zero-shot / raw+vol,zero-shot / raw,0.144994,-0.049003,0.354401,,True
+index,Q,16,months,event F1,with vs without volume,fine-tuned / raw+vol,fine-tuned / raw,0.134307,-0.054357,0.337614,,True
+index,Q,16,months,event F1,with vs without volume,target-only / raw+vol,target-only / raw,0.031782,-0.169059,0.217261,,True
+index,Q,16,months,event F1,with vs without volume,zero-shot / std+vol,zero-shot / std,0.068162,-0.135686,0.270555,,True
+index,Q,16,months,event F1,with vs without volume,fine-tuned / std+vol,fine-tuned / std,0.012911,-0.139509,0.210596,,True
+index,Q,16,months,event F1,with vs without volume,target-only / std+vol,target-only / std,0.057282,-0.123807,0.260978,,True
+stocks,Q,9,stocks,event F1,standardized vs raw,stock-trained / std+vol,stock-trained / raw+vol,-0.041872,-0.074611,-0.009145,no difference,False
+stocks,Q,9,stocks,event F1,zero-shot vs best simple,zero-shot / raw+vol,linear AE / raw+vol,-0.061414,-0.094872,-0.029401,behind,False
+stocks,Q,9,stocks,event F1,fine-tuned vs zero-shot,fine-tuned / raw+vol,zero-shot / raw+vol,0.034513,-0.002568,0.071924,no difference,True
+stocks,Q,9,stocks,event F1,local vs best simple,stock-trained / raw+vol,linear AE / raw+vol,-0.028271,-0.067429,0.009423,no difference,True
+stocks,Q,9,stocks,event F1,zero-shot vs local,zero-shot / raw+vol,stock-trained / raw+vol,-0.033143,-0.070789,0.001803,no difference,True
+stocks,Q,9,stocks,event F1,zero-shot vs best simple,zero-shot / std+vol,magnitude / std+vol,-0.071209,-0.096928,-0.042908,behind,False
+stocks,Q,9,stocks,event F1,fine-tuned vs zero-shot,fine-tuned / std+vol,zero-shot / std+vol,-0.001987,-0.028618,0.023860,no difference,True
+stocks,Q,9,stocks,event F1,local vs best simple,stock-trained / std+vol,magnitude / std+vol,-0.053628,-0.094804,-0.009652,behind,False
+stocks,Q,9,stocks,event F1,zero-shot vs local,zero-shot / std+vol,stock-trained / std+vol,-0.017581,-0.043483,0.008556,no difference,True
+stocks,Q,9,stocks,"false alarms, volatile days",standardized vs raw,stock-trained / std+vol,stock-trained / raw+vol,-0.019282,-0.027640,-0.011085,,False
+stocks,Q,9,stocks,"false alarms, calm days",standardized vs raw,stock-trained / std+vol,stock-trained / raw+vol,0.006857,0.004914,0.008871,,False
+stocks,Q,9,stocks,event F1,standardized vs raw,stock-trained / std,stock-trained / raw,0.010452,-0.036449,0.054978,no difference,True
+stocks,Q,9,stocks,event F1,zero-shot vs best simple,zero-shot / raw,threshold rule / raw,-0.088848,-0.117925,-0.061828,behind,False
+stocks,Q,9,stocks,event F1,fine-tuned vs zero-shot,fine-tuned / raw,zero-shot / raw,-0.057330,-0.092740,-0.021743,behind,False
+stocks,Q,9,stocks,event F1,local vs best simple,stock-trained / raw,threshold rule / raw,-0.107785,-0.149894,-0.068999,behind,False
+stocks,Q,9,stocks,event F1,zero-shot vs local,zero-shot / raw,stock-trained / raw,0.018936,-0.010218,0.048540,no difference,True
+stocks,Q,9,stocks,event F1,zero-shot vs best simple,zero-shot / std,linear AE / std,-0.024850,-0.065715,0.018002,no difference,True
+stocks,Q,9,stocks,event F1,fine-tuned vs zero-shot,fine-tuned / std,zero-shot / std,0.015928,-0.009722,0.043798,no difference,True
+stocks,Q,9,stocks,event F1,local vs best simple,stock-trained / std,linear AE / std,-0.019044,-0.075694,0.035061,no difference,True
+stocks,Q,9,stocks,event F1,zero-shot vs local,zero-shot / std,stock-trained / std,-0.005806,-0.038771,0.029472,no difference,True
+stocks,Q,9,stocks,"false alarms, volatile days",standardized vs raw,stock-trained / std,stock-trained / raw,-0.039900,-0.047689,-0.030661,,False
+stocks,Q,9,stocks,"false alarms, calm days",standardized vs raw,stock-trained / std,stock-trained / raw,0.005852,0.004233,0.007556,,False
+stocks,Q,9,stocks,event F1,with vs without volume,magnitude / raw+vol,magnitude / raw,0.079134,0.018738,0.140395,,False
+stocks,Q,9,stocks,event F1,with vs without volume,linear AE / raw+vol,linear AE / raw,0.145547,0.096355,0.200352,,False
+stocks,Q,9,stocks,event F1,with vs without volume,isolation forest / raw+vol,isolation forest / raw,0.002197,-0.033031,0.038711,,True
+stocks,Q,9,stocks,event F1,with vs without volume,magnitude / std+vol,magnitude / std,0.136090,0.065717,0.203257,,False
+stocks,Q,9,stocks,event F1,with vs without volume,linear AE / std+vol,linear AE / std,0.102613,0.052080,0.154568,,False
+stocks,Q,9,stocks,event F1,with vs without volume,isolation forest / std+vol,isolation forest / std,-0.058805,-0.106530,0.000896,,True
+stocks,Q,9,stocks,event F1,with vs without volume,zero-shot / raw+vol,zero-shot / raw,0.083240,0.027644,0.140755,,False
+stocks,Q,9,stocks,event F1,with vs without volume,zero-shot / std+vol,zero-shot / std,0.071220,0.007508,0.135877,,False
+stocks,Q,9,stocks,event F1,with vs without volume,stock-trained / raw+vol,stock-trained / raw,0.135319,0.098130,0.175464,,False
+stocks,Q,9,stocks,event F1,with vs without volume,stock-trained / std+vol,stock-trained / std,0.082996,0.014330,0.156982,,False
+stocks,Q,9,stocks,event F1,with vs without volume,fine-tuned / raw+vol,fine-tuned / raw,0.175083,0.133125,0.218251,,False
+stocks,Q,9,stocks,event F1,with vs without volume,fine-tuned / std+vol,fine-tuned / std,0.053305,-0.016100,0.124398,,True
+stocks,Q,9,months,event F1,standardized vs raw,stock-trained / std+vol,stock-trained / raw+vol,-0.041872,-0.073293,-0.008794,no difference,False
+stocks,Q,9,months,event F1,zero-shot vs best simple,zero-shot / raw+vol,linear AE / raw+vol,-0.061414,-0.111539,-0.004414,behind,False
+stocks,Q,9,months,event F1,fine-tuned vs zero-shot,fine-tuned / raw+vol,zero-shot / raw+vol,0.034513,-0.019734,0.086214,no difference,True
+stocks,Q,9,months,event F1,local vs best simple,stock-trained / raw+vol,linear AE / raw+vol,-0.028271,-0.046326,-0.011645,no difference,False
+stocks,Q,9,months,event F1,zero-shot vs local,zero-shot / raw+vol,stock-trained / raw+vol,-0.033143,-0.081343,0.019358,no difference,True
+stocks,Q,9,months,event F1,zero-shot vs best simple,zero-shot / std+vol,magnitude / std+vol,-0.071209,-0.102347,-0.044561,behind,False
+stocks,Q,9,months,event F1,fine-tuned vs zero-shot,fine-tuned / std+vol,zero-shot / std+vol,-0.001987,-0.043792,0.037470,no difference,True
+stocks,Q,9,months,event F1,local vs best simple,stock-trained / std+vol,magnitude / std+vol,-0.053628,-0.114546,0.003202,behind,True
+stocks,Q,9,months,event F1,zero-shot vs local,zero-shot / std+vol,stock-trained / std+vol,-0.017581,-0.062638,0.026971,no difference,True
+stocks,Q,9,months,"false alarms, volatile days",standardized vs raw,stock-trained / std+vol,stock-trained / raw+vol,-0.019282,-0.029187,-0.010194,,False
+stocks,Q,9,months,"false alarms, calm days",standardized vs raw,stock-trained / std+vol,stock-trained / raw+vol,0.006857,0.003778,0.009468,,False
+stocks,Q,9,months,event F1,standardized vs raw,stock-trained / std,stock-trained / raw,0.010452,-0.028991,0.053803,no difference,True
+stocks,Q,9,months,event F1,zero-shot vs best simple,zero-shot / raw,threshold rule / raw,-0.088848,-0.118169,-0.059678,behind,False
+stocks,Q,9,months,event F1,fine-tuned vs zero-shot,fine-tuned / raw,zero-shot / raw,-0.057330,-0.074157,-0.037292,behind,False
+stocks,Q,9,months,event F1,local vs best simple,stock-trained / raw,threshold rule / raw,-0.107785,-0.135598,-0.077337,behind,False
+stocks,Q,9,months,event F1,zero-shot vs local,zero-shot / raw,stock-trained / raw,0.018936,0.006512,0.034154,no difference,False
+stocks,Q,9,months,event F1,zero-shot vs best simple,zero-shot / std,linear AE / std,-0.024850,-0.051661,0.004682,no difference,True
+stocks,Q,9,months,event F1,fine-tuned vs zero-shot,fine-tuned / std,zero-shot / std,0.015928,0.002797,0.032529,no difference,False
+stocks,Q,9,months,event F1,local vs best simple,stock-trained / std,linear AE / std,-0.019044,-0.051768,0.009590,no difference,True
+stocks,Q,9,months,event F1,zero-shot vs local,zero-shot / std,stock-trained / std,-0.005806,-0.039353,0.037828,no difference,True
+stocks,Q,9,months,"false alarms, volatile days",standardized vs raw,stock-trained / std,stock-trained / raw,-0.039900,-0.052880,-0.025559,,False
+stocks,Q,9,months,"false alarms, calm days",standardized vs raw,stock-trained / std,stock-trained / raw,0.005852,0.004399,0.007599,,False
+stocks,Q,9,months,event F1,with vs without volume,magnitude / raw+vol,magnitude / raw,0.079134,0.034634,0.128857,,False
+stocks,Q,9,months,event F1,with vs without volume,linear AE / raw+vol,linear AE / raw,0.145547,0.105307,0.195155,,False
+stocks,Q,9,months,event F1,with vs without volume,isolation forest / raw+vol,isolation forest / raw,0.002197,-0.036597,0.034623,,True
+stocks,Q,9,months,event F1,with vs without volume,magnitude / std+vol,magnitude / std,0.136090,0.056425,0.227956,,False
+stocks,Q,9,months,event F1,with vs without volume,linear AE / std+vol,linear AE / std,0.102613,0.051772,0.165062,,False
+stocks,Q,9,months,event F1,with vs without volume,isolation forest / std+vol,isolation forest / std,-0.058805,-0.139012,0.012044,,True
+stocks,Q,9,months,event F1,with vs without volume,zero-shot / raw+vol,zero-shot / raw,0.083240,0.044159,0.122254,,False
+stocks,Q,9,months,event F1,with vs without volume,zero-shot / std+vol,zero-shot / std,0.071220,0.011610,0.121895,,False
+stocks,Q,9,months,event F1,with vs without volume,stock-trained / raw+vol,stock-trained / raw,0.135319,0.091438,0.189824,,False
+stocks,Q,9,months,event F1,with vs without volume,stock-trained / std+vol,stock-trained / std,0.082996,0.037645,0.128616,,False
+stocks,Q,9,months,event F1,with vs without volume,fine-tuned / raw+vol,fine-tuned / raw,0.175083,0.123015,0.245682,,False
+stocks,Q,9,months,event F1,with vs without volume,fine-tuned / std+vol,fine-tuned / std,0.053305,-0.019338,0.113281,,True
+stocks,Q,9,stocks and months,event F1,standardized vs raw,stock-trained / std+vol,stock-trained / raw+vol,-0.041872,-0.095097,0.013434,no difference,True
+stocks,Q,9,stocks and months,event F1,zero-shot vs best simple,zero-shot / raw+vol,linear AE / raw+vol,-0.061414,-0.134259,0.012254,behind,True
+stocks,Q,9,stocks and months,event F1,fine-tuned vs zero-shot,fine-tuned / raw+vol,zero-shot / raw+vol,0.034513,-0.041504,0.110326,no difference,True
+stocks,Q,9,stocks and months,event F1,local vs best simple,stock-trained / raw+vol,linear AE / raw+vol,-0.028271,-0.077232,0.022423,no difference,True
+stocks,Q,9,stocks and months,event F1,zero-shot vs local,zero-shot / raw+vol,stock-trained / raw+vol,-0.033143,-0.104289,0.037600,no difference,True
+stocks,Q,9,stocks and months,event F1,zero-shot vs best simple,zero-shot / std+vol,magnitude / std+vol,-0.071209,-0.119962,-0.024184,behind,False
+stocks,Q,9,stocks and months,event F1,fine-tuned vs zero-shot,fine-tuned / std+vol,zero-shot / std+vol,-0.001987,-0.059059,0.057530,no difference,True
+stocks,Q,9,stocks and months,event F1,local vs best simple,stock-trained / std+vol,magnitude / std+vol,-0.053628,-0.140934,0.037055,behind,True
+stocks,Q,9,stocks and months,event F1,zero-shot vs local,zero-shot / std+vol,stock-trained / std+vol,-0.017581,-0.085403,0.047141,no difference,True
+stocks,Q,9,stocks and months,"false alarms, volatile days",standardized vs raw,stock-trained / std+vol,stock-trained / raw+vol,-0.019282,-0.034075,-0.005499,,False
+stocks,Q,9,stocks and months,"false alarms, calm days",standardized vs raw,stock-trained / std+vol,stock-trained / raw+vol,0.006857,0.003087,0.011041,,False
+stocks,Q,9,stocks and months,event F1,standardized vs raw,stock-trained / std,stock-trained / raw,0.010452,-0.072131,0.086492,no difference,True
+stocks,Q,9,stocks and months,event F1,zero-shot vs best simple,zero-shot / raw,threshold rule / raw,-0.088848,-0.143148,-0.039612,behind,False
+stocks,Q,9,stocks and months,event F1,fine-tuned vs zero-shot,fine-tuned / raw,zero-shot / raw,-0.057330,-0.106680,-0.005336,behind,False
+stocks,Q,9,stocks and months,event F1,local vs best simple,stock-trained / raw,threshold rule / raw,-0.107785,-0.171193,-0.052048,behind,False
+stocks,Q,9,stocks and months,event F1,zero-shot vs local,zero-shot / raw,stock-trained / raw,0.018936,-0.021815,0.061032,no difference,True
+stocks,Q,9,stocks and months,event F1,zero-shot vs best simple,zero-shot / std,linear AE / std,-0.024850,-0.092898,0.046758,no difference,True
+stocks,Q,9,stocks and months,event F1,fine-tuned vs zero-shot,fine-tuned / std,zero-shot / std,0.015928,-0.023038,0.060049,no difference,True
+stocks,Q,9,stocks and months,event F1,local vs best simple,stock-trained / std,linear AE / std,-0.019044,-0.106447,0.066924,no difference,True
+stocks,Q,9,stocks and months,event F1,zero-shot vs local,zero-shot / std,stock-trained / std,-0.005806,-0.075862,0.068880,no difference,True
+stocks,Q,9,stocks and months,"false alarms, volatile days",standardized vs raw,stock-trained / std,stock-trained / raw,-0.039900,-0.058010,-0.020151,,False
+stocks,Q,9,stocks and months,"false alarms, calm days",standardized vs raw,stock-trained / std,stock-trained / raw,0.005852,0.003220,0.009079,,False
+stocks,Q,9,stocks and months,event F1,with vs without volume,magnitude / raw+vol,magnitude / raw,0.079134,-0.008612,0.178584,,True
+stocks,Q,9,stocks and months,event F1,with vs without volume,linear AE / raw+vol,linear AE / raw,0.145547,0.060520,0.240164,,False
+stocks,Q,9,stocks and months,event F1,with vs without volume,isolation forest / raw+vol,isolation forest / raw,0.002197,-0.059609,0.063162,,True
+stocks,Q,9,stocks and months,event F1,with vs without volume,magnitude / std+vol,magnitude / std,0.136090,0.019290,0.263232,,False
+stocks,Q,9,stocks and months,event F1,with vs without volume,linear AE / std+vol,linear AE / std,0.102613,0.012378,0.201092,,False
+stocks,Q,9,stocks and months,event F1,with vs without volume,isolation forest / std+vol,isolation forest / std,-0.058805,-0.162039,0.043686,,True
+stocks,Q,9,stocks and months,event F1,with vs without volume,zero-shot / raw+vol,zero-shot / raw,0.083240,0.007752,0.169743,,False
+stocks,Q,9,stocks and months,event F1,with vs without volume,zero-shot / std+vol,zero-shot / std,0.071220,-0.024354,0.166929,,True
+stocks,Q,9,stocks and months,event F1,with vs without volume,stock-trained / raw+vol,stock-trained / raw,0.135319,0.062401,0.216772,,False
+stocks,Q,9,stocks and months,event F1,with vs without volume,stock-trained / std+vol,stock-trained / std,0.082996,-0.004457,0.183774,,True
+stocks,Q,9,stocks and months,event F1,with vs without volume,fine-tuned / raw+vol,fine-tuned / raw,0.175083,0.090547,0.269267,,False
+stocks,Q,9,stocks and months,event F1,with vs without volume,fine-tuned / std+vol,fine-tuned / std,0.053305,-0.053685,0.156715,,True

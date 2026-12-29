@@ -127,7 +127,7 @@ regimes:
 known_events:
   final: true        # accepted by Hasib on 2026-12-27, before any score on the DSE test block
 
-# How the scores on the DSE test block are read (thesis Section 4.7). Written on 2026-12-27, after
+# How the scores on the DSE test block are read (thesis Section 4.5). Written on 2026-12-27, after
 # the event list was final and before any detector was scored on that block.
 test_reading:
   main_inputs: ["raw+vol", "std+vol"]   # return and volume; returns alone are a comparison
@@ -180,3 +180,13 @@ stocks:
     min_notice_gap: 0.05       # over stocks (bootstrap) leaves out zero; same for the share of
     bootstrap: 10000           # notice events caught beyond chance
     bootstrap_seed: 42
+
+# Error ranges that respect days (thesis Section 3.13). Added on 2026-12-29, after both tests had been
+# read, because the ranges above treat stocks that move together as independent (stock test) or cover
+# training seeds only (index test). Computed from the saved flags; no detector is run, and the verdicts
+# under test_reading and stocks.reading are not replaced.
+intervals:
+  block: "M"                   # calendar months: about 20 trading days, the length of the input window
+  check_block: "Q"             # quarters, to see whether the result depends on the block length
+  draws: 10000
+  seed: 42
