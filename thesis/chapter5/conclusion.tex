@@ -95,6 +95,9 @@ would take news data rather than a better detector.
 \begin{itemize}
     \item \textbf{New test data.} Both test blocks have been used and cannot guide further choices. Index days after 2 December 2026 and stock days after 22 January 2026 are unseen. The magnitude
     score, the linear autoencoder and the transferred network can be run on them with every setting unchanged.
+    \item \textbf{Daily use.} The magnitude score with volatility-adjusted returns and volume also exists as a small program that scores one day at a time, from that
+    day's close and volume. Replayed on the 484 validation days of 2021 and 2022, it gave the same five alarms as the code used in this study. It has not been run on
+    new days. That needs a permitted source of the closing value and the volume, and rules for judging the alarms, written before the first new day is scored.
     \item \textbf{More stocks.} Usable daily histories exist for 207 companies (Section~\ref{sec:dse-data}). Smaller and less traded stocks, where manipulation is more likely to matter,
     have not been tested.
     \item \textbf{Independent labels.} A second person should check the event list against its sources without seeing prices or detector output.
