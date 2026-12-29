@@ -1,0 +1,39 @@
+{
+  "detector": "magnitude score on volatility-adjusted return and volume",
+  "market": "DSEX",
+  "returns_scale": 100,
+  "volatility": {
+    "const": 0.004163833563528484,
+    "ar1": 0.19768479839843747,
+    "omega": -0.030150626585028366,
+    "alpha": 0.39659623752718487,
+    "gamma": -0.07155293008966933,
+    "beta": 0.9427890646287661
+  },
+  "volume": {
+    "baseline_days": 20,
+    "min_days": 15,
+    "mean": 0.007872551002127526,
+    "sd": 0.3477820196548251
+  },
+  "score": {
+    "return_mean": 0.9945513410930814,
+    "volume_mean": 0.9941641274288734,
+    "limit": 11.352559120008308
+  },
+  "first_state": {
+    "date": "2020-12-30",
+    "ret": 0.8142752504125994,
+    "z": 0.9818073951488911,
+    "log_var": -0.518754438167062
+  },
+  "fitted_on": "2013-01-28 to 2020-12-30",
+  "limit_from": "2021-01-03 to 2022-12-29",
+  "replay_until": "2022-12-31",
+  "start": null,
+  "checks": {
+    "market_close": "14:30",
+    "max_move": 10,
+    "max_volume_ratio": 30
+  }
+}

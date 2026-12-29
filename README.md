@@ -47,6 +47,8 @@ scripts/15_stock_test.py      second test on 20 stocks: tune (validation), dry (
 scripts/16_read_stock_test.py pre-set comparisons, intervals over stocks and DSE notices (thesis Section 4.7)
 scripts/17_stock_test_figure.py  figure of the stock test
 scripts/18_interval_check.py  wider error ranges for both tests from the saved flags (thesis Section 4.8)
+scripts/19_daily_replay.py   freeze one detector for daily use (daily/settings.json) and replay 2021 to 2022 one day at a time
+scripts/daily_detector.py    score one trading day after the close; locked until daily.start is set (reports/daily/README.md)
 src/panel.py                  stock series, inputs, injected anomalies inside the price limits, pooled scores, bootstrap
 tests/test_panel.py           made-up cases with known answers for src/panel.py and src/stocks.py
 tests/test_intervals.py       made-up cases for src/intervals.py

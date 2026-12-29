@@ -190,3 +190,13 @@ intervals:
   check_block: "Q"             # quarters, to see whether the result depends on the block length
   draws: 10000
   seed: 42
+
+# Daily use of one detector (scripts/19_daily_replay.py, scripts/daily_detector.py): the magnitude
+# score on volatility-adjusted returns and volume. Its numbers are frozen in daily/settings.json.
+# While `start` is empty, no day after the validation block can be scored. Setting it opens the
+# unused index days, so the rules of the fresh test have to be written down first.
+daily:
+  start: null
+  market_close: "14:30"        # Dhaka time; a day is scored only after this
+  max_move: 10                 # % move of the index that has to be confirmed by hand (largest in 2013 to 2022: 9.8)
+  max_volume_ratio: 30         # as volume.yahoo_max_ratio; 2013 to 2022 stay between 1/16 and 4.2
